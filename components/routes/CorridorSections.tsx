@@ -75,6 +75,74 @@ function build(c: Corridor, l: L): Data {
       : ["عرض سعر مكتوب قبل الالتزام", "منسّق واحد لعدة سيارات", "سعر ثابت متفق عليه مسبقاً", "إلغاء مجاني حتى 24 ساعة قبل الاستلام"],
   };
 
+  // Madinah → Makkah has its own copy (2026-11-30, seo/GSC-DIAGNOSIS-2026-11-30.md):
+  // the page was "Crawled – currently not indexed" while sharing ~59% of its text
+  // with makkah-to-madinah. Facts: 430 km / ~4 h (routes.ts); Dhul Hulaifah (Abyar Ali)
+  // ~14 km from Masjid an-Nabawi on the road south-west (ZIYARAT_STOPS); train ~2.5 h
+  // station to station and Makkah station not beside the Haram (guides.ts / existing
+  // madinah-airport-to-makkah FAQ). No religious rulings — stopping is the passenger's call.
+  if (c === "madinah-to-makkah") {
+    return {
+      ...common,
+      eyebrow: en ? "From the Prophet's City to Makkah" : "من مدينة الرسول ﷺ إلى مكة المكرمة",
+      title: en ? "Madinah to Makkah by private car: Abyar Ali on the way, your Makkah hotel at the end" : "من المدينة المنورة إلى مكة بسيارة خاصة: آبار علي في الطريق وفندقك في مكة في النهاية",
+      lead: en
+        ? "Most pilgrims make this drive after their days in Madinah, on the way to Umrah. Dhul Hulaifah (Abyar Ali) sits on the road south-west of the city, about 14 km from Masjid an-Nabawi, so it comes at the start of the journey; the car stops there if you ask, and whether you need to is your own decision. After roughly 430 km of highway the driver brings you to the nearest permitted point to your Makkah hotel, since cars cannot always reach the Haram gates."
+        : "يقطع أغلب المعتمرين هذا الطريق بعد أيامهم في المدينة المنورة متجهين إلى العمرة. يقع ذو الحليفة (آبار علي) على الطريق جنوب غرب المدينة، على بعد نحو 14 كم من المسجد النبوي، فيأتي في بداية الرحلة؛ تتوقف السيارة عنده إن طلبت، وقرار التوقف يعود إليك. وبعد نحو 430 كم من الطريق السريع يوصلك السائق إلى أقرب نقطة مسموحة من فندقك في مكة، إذ لا تصل السيارات دائماً إلى أبواب الحرم.",
+      chips: en
+        ? [["Distance", "~430 km"], ["Abyar Ali", "~14 km from the Haram"], ["Fare", "Fixed before booking"], ["Free waiting", "15–30 minutes"]]
+        : [["المسافة", "نحو 430 كم"], ["آبار علي", "نحو 14 كم من الحرم"], ["السعر", "ثابت قبل الحجز"], ["انتظار مجاني", "15–30 دقيقة"]],
+      cmpEyebrow: en ? "Before you choose" : "قبل أن تختار",
+      cmpTitle: en ? "Going on to Makkah: private car, Haramain train or bus?" : "إلى مكة: سيارة خاصة أم قطار الحرمين أم حافلة؟",
+      cmpIntro: en
+        ? "The train is quickest between Madinah and Makkah stations, but Makkah station is not beside the Haram, so you still need a car for the last part with your luggage. A private car starts at your Madinah hotel and ends at your Makkah hotel."
+        : "القطار أسرع بين محطتي المدينة ومكة، لكن محطة مكة ليست بجوار الحرم، فستحتاج سيارة للجزء الأخير مع حقائبك. أما السيارة الخاصة فتبدأ من فندقك في المدينة وتنتهي عند فندقك في مكة.",
+      chartNote: en
+        ? "Approximate travel times. Train time is station to station; check the current timetable with the operator."
+        : "أوقات تقريبية. وقت القطار بين المحطتين فقط؛ تحقق من الجدول الحالي لدى المشغّل.",
+      modes: en
+        ? [
+            { icon: Car, name: "Private car", time: "4–5 h, hotel to hotel", pct: 68, best: true, pros: ["Stops at Abyar Ali if you ask", "Your Madinah luggage stays in one vehicle", "Drop-off at the nearest permitted point to your Makkah hotel"], cons: ["Slower than the train on the main stretch", "Costs more than a single train seat"] },
+            { icon: Train, name: "Haramain train", time: "~2.5 h, station to station", pct: 36, open: "+ car from Makkah station", pros: ["Fastest between the two stations", "Fine for one or two light travellers"], cons: ["Makkah station is not beside the Haram", "Luggage size and weight limits", "Fixed timetable"] },
+            { icon: Bus, name: "Intercity bus", time: "~6–7 h", pct: 96, pros: ["Lowest cost"], cons: ["Slowest option", "Fixed schedule and stops", "A long day before Umrah"] },
+          ]
+        : [
+            { icon: Car, name: "سيارة خاصة", time: "4–5 ساعات، من فندق إلى فندق", pct: 68, best: true, pros: ["تتوقف عند آبار علي إن طلبت", "حقائبك من المدينة في سيارة واحدة", "التوصيل إلى أقرب نقطة مسموحة من فندقك في مكة"], cons: ["أبطأ من القطار في الجزء الرئيسي", "أعلى تكلفة من مقعد قطار واحد"] },
+            { icon: Train, name: "قطار الحرمين", time: "نحو ساعتين ونصف بين المحطتين", pct: 36, open: "+ سيارة من محطة مكة", pros: ["الأسرع بين المحطتين", "مناسب لشخص أو اثنين بحقائب خفيفة"], cons: ["محطة مكة ليست بجوار الحرم", "قيود على حجم الحقائب ووزنها", "جدول ثابت"] },
+            { icon: Bus, name: "حافلة بين المدن", time: "نحو 6–7 ساعات", pct: 96, pros: ["الأقل تكلفة"], cons: ["الأبطأ", "جدول ومحطات ثابتة", "يوم طويل قبل العمرة"] },
+          ],
+      fitEyebrow: en ? "Who takes this road" : "من يسلك هذا الطريق",
+      fitTitle: en ? "Four common Madinah to Makkah trips" : "أربع رحلات شائعة من المدينة إلى مكة",
+      fits: en
+        ? [
+            { icon: Users, who: "Family finishing Madinah and starting Umrah", pick: "Private SUV or van", why: "Leave after checkout, stop at Abyar Ali if you wish, and arrive at your Makkah hotel without changing vehicle." },
+            { icon: Plane, who: "Just landed at Madinah Airport (MED)", pick: "Madinah Airport to Makkah", why: "Planned around your flight, straight from arrivals to Makkah." },
+            { icon: Clock, who: "Arriving in Makkah late at night", pick: "Private car", why: "Bookings run 24/7, so the arrival time follows your plan, not a timetable." },
+            { icon: Train, who: "One traveller with a cabin bag", pick: "Haramain train", why: "Quickest on the main stretch; book a short car ride from Makkah station to the hotel." },
+          ]
+        : [
+            { icon: Users, who: "عائلة أنهت زيارة المدينة وتبدأ العمرة", pick: "سيارة دفع رباعي أو فان خاصة", why: "انطلق بعد مغادرة الفندق، وتوقف عند آبار علي إن شئت، وصِل إلى فندقك في مكة دون تبديل السيارة." },
+            { icon: Plane, who: "وصلت للتو إلى مطار المدينة", pick: "من مطار المدينة إلى مكة", why: "يُرتَّب حسب رحلتك، من صالة الوصول مباشرة إلى مكة." },
+            { icon: Clock, who: "الوصول إلى مكة في وقت متأخر ليلاً", pick: "سيارة خاصة", why: "الحجز متاح على مدار الساعة، فيتبع وقت الوصول خطتك لا جدول القطار." },
+            { icon: Train, who: "مسافر واحد بحقيبة يد", pick: "قطار الحرمين", why: "الأسرع في الجزء الرئيسي؛ احجز مشواراً قصيراً من محطة مكة إلى الفندق." },
+          ],
+      grpTitle: en ? "Umrah groups moving from Madinah to Makkah" : "مجموعات العمرة المنتقلة من المدينة إلى مكة",
+      links: en
+        ? [
+            { href: "/guides/dhul-hulaifah-miqat-madinah", label: "Dhul Hulaifah (Abyar Ali)", desc: "Where the Miqat is and how the stop works on this road." },
+            { href: "/routes/madinah-airport-to-makkah", label: "Madinah Airport to Makkah", desc: "Straight from MED arrivals to Makkah." },
+            { href: "/distance/makkah-to-madinah", label: "Makkah–Madinah distance", desc: "Kilometres, driving time and the road." },
+            { href: `/routes/${rev}`, label: `${to} to ${from}`, desc: "The same journey in the other direction." },
+          ]
+        : [
+            { href: "/guides/dhul-hulaifah-miqat-madinah", label: "ذو الحليفة (آبار علي)", desc: "موقع الميقات وكيف يتم التوقف على هذا الطريق." },
+            { href: "/routes/madinah-airport-to-makkah", label: "من مطار المدينة إلى مكة", desc: "من صالة الوصول مباشرة إلى مكة." },
+            { href: "/distance/makkah-to-madinah", label: "المسافة بين مكة والمدينة", desc: "الكيلومترات ووقت القيادة والطريق." },
+            { href: `${pre}/routes/${rev}`, label: `من ${to} إلى ${from}`, desc: "الرحلة نفسها بالاتجاه المعاكس." },
+          ],
+    };
+  }
+
   if (holy) {
     return {
       ...common,
@@ -141,7 +209,9 @@ function build(c: Corridor, l: L): Data {
   const airportHref = toMadinah ? "/routes/jeddah-airport-to-madinah" : "/routes/madinah-to-jeddah-airport";
   return {
     ...common,
-    eyebrow: en ? "Red Sea coast to the Prophet's City" : "من ساحل البحر الأحمر إلى مدينة الرسول ﷺ",
+    eyebrow: toMadinah
+      ? (en ? "Red Sea coast to the Prophet's City" : "من ساحل البحر الأحمر إلى مدينة الرسول ﷺ")
+      : (en ? "From the Prophet's City to the Red Sea coast" : "من مدينة الرسول ﷺ إلى ساحل البحر الأحمر"),
     title: en ? `${from} to ${to} by private car: about 420 km, one vehicle all the way` : `من ${from} إلى ${to} بسيارة خاصة: نحو 420 كم في سيارة واحدة`,
     lead: en
       ? toMadinah
@@ -155,37 +225,61 @@ function build(c: Corridor, l: L): Data {
       : [["المسافة", "نحو 420 كم"], ["وقت القيادة", "نحو 4 ساعات"], ["السعر", "ثابت قبل الحجز"], ["انتظار مجاني", "15–30 دقيقة"]],
     cmpEyebrow: en ? "Honest comparison" : "مقارنة صريحة",
     cmpTitle: en ? `Private car or Haramain train from ${from} to ${to}?` : `سيارة خاصة أم قطار الحرمين من ${from} إلى ${to}؟`,
-    cmpIntro: en
-      ? "The Haramain train links Jeddah's Al Sulaymaniyah station and the airport station with Madinah. It is faster between stations; a private car is simpler when you count the trips to and from the stations."
-      : "يربط قطار الحرمين محطة السليمانية في جدة ومحطة المطار بالمدينة المنورة. هو أسرع بين المحطتين، والسيارة الخاصة أبسط إذا حسبت الانتقال من المحطات وإليها.",
-    chartNote: en
-      ? "Approximate travel times. Train time is from the Jeddah Airport station to Madinah station; check the current timetable with the operator."
-      : "أوقات تقريبية. وقت القطار من محطة مطار جدة إلى محطة المدينة؛ تحقق من الجدول الحالي لدى المشغّل.",
+    cmpIntro: toMadinah
+      ? (en
+        ? "The Haramain train links Jeddah's Al Sulaymaniyah station and the airport station with Madinah. It is faster between stations; a private car is simpler when you count the trips to and from the stations."
+        : "يربط قطار الحرمين محطة السليمانية في جدة ومحطة المطار بالمدينة المنورة. هو أسرع بين المحطتين، والسيارة الخاصة أبسط إذا حسبت الانتقال من المحطات وإليها.")
+      : (en
+        ? "Leaving Madinah, the train runs from Madinah station to Jeddah's Al Sulaymaniyah station and the airport station. You still need a car from your Madinah hotel to the station and from Sulaymaniyah to your Jeddah address; a private car does the whole trip in one vehicle."
+        : "عند المغادرة من المدينة يسير القطار من محطة المدينة إلى محطة السليمانية في جدة ومحطة المطار، لكنك تحتاج سيارة من فندقك في المدينة إلى المحطة ومن السليمانية إلى عنوانك في جدة؛ أما السيارة الخاصة فتقطع الرحلة كلها في مركبة واحدة."),
+    chartNote: toMadinah
+      ? (en
+        ? "Approximate travel times. Train time is from the Jeddah Airport station to Madinah station; check the current timetable with the operator."
+        : "أوقات تقريبية. وقت القطار من محطة مطار جدة إلى محطة المدينة؛ تحقق من الجدول الحالي لدى المشغّل.")
+      : (en
+        ? "Approximate times. The train figure is Madinah station to Jeddah, station to station; confirm the timetable with the operator before you plan around it."
+        : "أوقات تقريبية. رقم القطار من محطة المدينة إلى جدة بين المحطتين فقط؛ تأكد من الجدول لدى المشغّل قبل أن تبني خطتك عليه."),
     modes: en
       ? [
-          { icon: Car, name: "Private car", time: "~4 h driving, address to address", pct: 82, best: true, pros: ["Pickup from your Jeddah address", "All luggage stays in the vehicle", "You choose the departure time and stops"], cons: ["Slower than the train on the main stretch", "Costs more than a single train seat"] },
-          { icon: Train, name: "Haramain train", time: "~2–2.5 h, station to station", pct: 48, open: "+ transfers and waiting", pros: ["Fastest between stations", "Good for light daytime travel"], cons: ["Car needed in Jeddah and in Madinah", "Luggage limits apply", "Fixed timetable"] },
+          { icon: Car, name: "Private car", time: "~4 h driving, address to address", pct: 82, best: true, pros: toMadinah ? ["Pickup from your Jeddah address", "All luggage stays in the vehicle", "You choose the departure time and stops"] : ["Pickup at your Madinah hotel", "Drop-off at your Jeddah hotel, home or office", "You choose the departure time and stops"], cons: ["Slower than the train on the main stretch", "Costs more than a single train seat"] },
+          { icon: Train, name: "Haramain train", time: "~2–2.5 h, station to station", pct: 48, open: "+ transfers and waiting", pros: toMadinah ? ["Fastest between stations", "Good for light daytime travel"] : ["Quick on the main stretch", "Works for a day trip with a small bag"], cons: toMadinah ? ["Car needed in Jeddah and in Madinah", "Luggage limits apply", "Fixed timetable"] : ["Taxi to Madinah station first, then from Al Sulaymaniyah", "Luggage limits apply", "You leave when the train does"] },
         ]
       : [
-          { icon: Car, name: "سيارة خاصة", time: "نحو 4 ساعات قيادة، من العنوان إلى العنوان", pct: 82, best: true, pros: ["الاستلام من عنوانك في جدة", "كل الحقائب معك في السيارة", "تحدد وقت الانطلاق والتوقفات"], cons: ["أبطأ من القطار في الجزء الرئيسي", "أعلى تكلفة من مقعد قطار واحد"] },
-          { icon: Train, name: "قطار الحرمين", time: "نحو ساعتين إلى ساعتين ونصف بين المحطتين", pct: 48, open: "+ الانتقال والانتظار", pros: ["الأسرع بين المحطتين", "مناسب للسفر الخفيف نهاراً"], cons: ["يلزم سيارة في جدة وفي المدينة", "قيود على الحقائب", "جدول ثابت"] },
+          { icon: Car, name: "سيارة خاصة", time: "نحو 4 ساعات قيادة، من العنوان إلى العنوان", pct: 82, best: true, pros: toMadinah ? ["الاستلام من عنوانك في جدة", "كل الحقائب معك في السيارة", "تحدد وقت الانطلاق والتوقفات"] : ["الاستلام من فندقك في المدينة", "التوصيل إلى فندقك أو منزلك أو مكتبك في جدة", "تحدد وقت الانطلاق والتوقفات"], cons: ["أبطأ من القطار في الجزء الرئيسي", "أعلى تكلفة من مقعد قطار واحد"] },
+          { icon: Train, name: "قطار الحرمين", time: "نحو ساعتين إلى ساعتين ونصف بين المحطتين", pct: 48, open: "+ الانتقال والانتظار", pros: toMadinah ? ["الأسرع بين المحطتين", "مناسب للسفر الخفيف نهاراً"] : ["سريع في الجزء الرئيسي", "مناسب لرحلة قصيرة بحقيبة صغيرة"], cons: toMadinah ? ["يلزم سيارة في جدة وفي المدينة", "قيود على الحقائب", "جدول ثابت"] : ["تاكسي إلى محطة المدينة أولاً ثم من السليمانية", "قيود على الحقائب", "تغادر حين يغادر القطار"] },
         ],
     fitEyebrow: en ? "Which one fits you" : "أيها يناسبك",
-    fitTitle: en ? "Four common Jeddah–Madinah trips" : "أربع رحلات شائعة بين جدة والمدينة",
+    fitTitle: toMadinah
+      ? (en ? "Four common Jeddah–Madinah trips" : "أربع رحلات شائعة بين جدة والمدينة")
+      : (en ? "Four common reasons to drive from Madinah to Jeddah" : "أربعة أسباب شائعة للسفر من المدينة إلى جدة"),
     fits: en
       ? [
           { icon: Plane, who: toMadinah ? "Landing at JED and going straight to Madinah" : "Finishing Ziyarah and flying home from JED", pick: "Airport transfer", why: "Booked against your flight number, with meet & greet at arrivals and help with luggage." },
-          { icon: Users, who: "Family or group with several suitcases", pick: "Private SUV or van", why: "One vehicle from door to door, with stops whenever you need them." },
-          { icon: Briefcase, who: "Business visit with a meeting time", pick: "Private car", why: "Leave from your office or hotel at a time that fits the meeting, with a written quote for your company." },
-          { icon: Clock, who: "Solo traveller with a cabin bag", pick: "Haramain train", why: "Quickest if you are near a station at both ends and travel in the daytime." },
+          toMadinah
+            ? { icon: Users, who: "Family or group with several suitcases", pick: "Private SUV or van", why: "One vehicle from door to door, with stops whenever you need them." }
+            : { icon: Users, who: "Staying on in Jeddah after Madinah", pick: "Private SUV or van", why: "From your Madinah hotel to a Corniche hotel or family home in Jeddah, with every suitcase in one vehicle." },
+          toMadinah
+            ? { icon: Briefcase, who: "Business visit with a meeting time", pick: "Private car", why: "Leave from your office or hotel at a time that fits the meeting, with a written quote for your company." }
+            : { icon: Briefcase, who: "Meetings in Jeddah after a Madinah visit", pick: "Private car", why: "Set the departure from Madinah around your Jeddah appointment, with a written quote for your company." },
+          toMadinah
+            ? { icon: Clock, who: "Solo traveller with a cabin bag", pick: "Haramain train", why: "Quickest if you are near a station at both ends and travel in the daytime." }
+            : { icon: Clock, who: "Short visit to Jeddah with one small bag", pick: "Haramain train", why: "Fine if your Jeddah stop is near Al Sulaymaniyah and you travel in daylight." },
         ]
       : [
           { icon: Plane, who: toMadinah ? "تصل إلى مطار جدة وتتجه مباشرة إلى المدينة" : "تنهي الزيارة وتغادر من مطار جدة", pick: "نقل المطار", why: "يُحجز حسب رقم رحلتك، مع استقبال في صالة الوصول ومساعدة في الحقائب." },
-          { icon: Users, who: "عائلة أو مجموعة بعدة حقائب", pick: "سيارة دفع رباعي أو فان خاصة", why: "سيارة واحدة من الباب إلى الباب مع توقفات متى احتجت." },
-          { icon: Briefcase, who: "زيارة عمل مرتبطة بموعد اجتماع", pick: "سيارة خاصة", why: "انطلق من مكتبك أو فندقك في وقت يناسب الاجتماع، مع عرض سعر مكتوب لشركتك." },
-          { icon: Clock, who: "مسافر واحد بحقيبة يد", pick: "قطار الحرمين", why: "الأسرع إذا كنت قريباً من المحطة في الطرفين وتسافر نهاراً." },
+          toMadinah
+            ? { icon: Users, who: "عائلة أو مجموعة بعدة حقائب", pick: "سيارة دفع رباعي أو فان خاصة", why: "سيارة واحدة من الباب إلى الباب مع توقفات متى احتجت." }
+            : { icon: Users, who: "البقاء في جدة بعد المدينة", pick: "سيارة دفع رباعي أو فان خاصة", why: "من فندقك في المدينة إلى فندق على الكورنيش أو منزل العائلة في جدة، وكل الحقائب في سيارة واحدة." },
+          toMadinah
+            ? { icon: Briefcase, who: "زيارة عمل مرتبطة بموعد اجتماع", pick: "سيارة خاصة", why: "انطلق من مكتبك أو فندقك في وقت يناسب الاجتماع، مع عرض سعر مكتوب لشركتك." }
+            : { icon: Briefcase, who: "اجتماعات في جدة بعد زيارة المدينة", pick: "سيارة خاصة", why: "حدد موعد الانطلاق من المدينة حسب موعدك في جدة، مع عرض سعر مكتوب لشركتك." },
+          toMadinah
+            ? { icon: Clock, who: "مسافر واحد بحقيبة يد", pick: "قطار الحرمين", why: "الأسرع إذا كنت قريباً من المحطة في الطرفين وتسافر نهاراً." }
+            : { icon: Clock, who: "زيارة قصيرة لجدة بحقيبة صغيرة", pick: "قطار الحرمين", why: "مناسب إن كانت وجهتك في جدة قريبة من السليمانية وتسافر نهاراً." },
         ],
-    grpTitle: en ? "Group, family and corporate transfers between Jeddah and Madinah" : "نقل المجموعات والعائلات والشركات بين جدة والمدينة",
+    grpTitle: toMadinah
+      ? (en ? "Group, family and corporate transfers between Jeddah and Madinah" : "نقل المجموعات والعائلات والشركات بين جدة والمدينة")
+      : (en ? "Groups heading back to Jeddah after Madinah" : "المجموعات العائدة إلى جدة بعد المدينة"),
     links: en
       ? [
           { href: airportHref, label: toMadinah ? "Jeddah Airport to Madinah" : "Madinah to Jeddah Airport", desc: "The airport version, planned around your flight." },

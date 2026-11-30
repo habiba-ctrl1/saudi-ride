@@ -1154,7 +1154,7 @@ const ROUTE_CONTENT: Record<string, { tldr: string; tldrFacts: { label: string; 
       { question: "How much is a taxi from Madinah airport to my hotel?", answer: "The fare is fixed, confirmed on WhatsApp for a sedan, confirmed before booking, with meet & greet at arrivals and larger vehicles for families." },
       { question: "Will the driver meet me at arrivals?", answer: "Yes. We track your flight and your driver waits in the arrivals hall, then helps with your luggage to the car." },
       { question: "Is the airport transfer available for late-night flights?", answer: "Yes, we are available 24/7, so your driver is ready even for late-night or early-morning arrivals at MED." },
-      { question: "Is there a car service or cab from Madinah airport?", answer: "Yes — our licensed car service (cab) meets you at Prince Mohammad Bin Abdulaziz Airport (MED) arrivals and drives you directly to your Madinah hotel, fixed confirmed on WhatsApp." },
+      { question: "Is there a car service or cab from Madinah airport?", answer: "Yes. A pre-booked private car from our partner network meets you at Prince Mohammad Bin Abdulaziz Airport (MED) arrivals and drives you directly to your Madinah hotel, with the fare confirmed on WhatsApp first." },
     ],
   },
   "madinah-to-makkah": {
@@ -1598,7 +1598,7 @@ const ROUTE_CONTENT: Record<string, { tldr: string; tldrFacts: { label: string; 
 
   // ─── Madinah corridors ───
   "madinah-to-jeddah": {
-    tldr: "A taxi from Madinah to Jeddah is about 420 km and takes roughly 4 hours via the Haramain highway. The fare is confirmed on WhatsApp before booking, door-to-door from your Madinah hotel, with rest stops on request.",
+    tldr: "Leaving Madinah for Jeddah city — a Corniche hotel, Al-Balad, a family home or an office — is about 420 km and roughly 4 hours of driving. The car collects you at your Madinah hotel, carries all your luggage, and stops when you ask. Flying out instead? The Madinah to Jeddah Airport page plans the trip around your flight.",
     tldrFacts: [
       { label: "Distance", value: "~420 km" },
       { label: "Time", value: "~4 hours" },
@@ -1609,6 +1609,9 @@ const ROUTE_CONTENT: Record<string, { tldr: string; tldrFacts: { label: string; 
       { question: "How far is Madinah from Jeddah?", answer: "Madinah to Jeddah is about 420 km — roughly a 4-hour drive on the Haramain highway." },
       { question: "How much is a taxi from Madinah to Jeddah?", answer: "The exact fare is confirmed on WhatsApp before booking, based on your vehicle choice — sedan, SUV, or van for families and luggage." },
       { question: "Do you pick up from my Madinah hotel?", answer: "Yes. We provide door-to-door pickup from your hotel near Masjid an-Nabawi and take you directly to your Jeddah address, 24/7." },
+      { question: "I am flying out of Jeddah. Is this the right page?", answer: "If you are going straight to King Abdulaziz International Airport (JED), book the Madinah to Jeddah Airport transfer instead — it is about 410 km and planned around your flight time. This page is for drop-offs in Jeddah city." },
+      { question: "Where in Jeddah can you drop me?", answer: "Anywhere in the city: a Corniche hotel, Al-Balad, a family home or an office. Give us the address or hotel name when you book." },
+      { question: "Is the train quicker than a car to Jeddah?", answer: "Between stations, yes. But you need a car from your Madinah hotel to Madinah station and from Jeddah's Al Sulaymaniyah station to your address. With luggage or a family, one private car is usually simpler." },
     ],
   },
   "madinah-to-yanbu": {
@@ -3127,7 +3130,7 @@ export default async function RouteDetailsPage({ params }: PageProps) {
                 <CheckCircle2 className="h-5 w-5 text-[#C9A84C] shrink-0 mt-0.5" />
                 <div>
                   <h4 className="font-bold text-sm">Clear, All-Inclusive Pricing</h4>
-                  <p className="text-xs text-[#6B7280] mt-1">Your fare is confirmed with you on WhatsApp before booking. No hidden fees, no surge pricing, tolls and taxes included.</p>
+                  <p className="text-xs text-[#6B7280] mt-1">Your fare is confirmed with you on WhatsApp before booking. No hidden fees and no surge pricing.</p>
                 </div>
               </li>
               <li className="flex gap-4">
