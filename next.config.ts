@@ -44,6 +44,21 @@ const nextConfig: NextConfig = {
         destination: "/locations/dhahran",
         permanent: true,
       },
+      // 2026-12-01 (owner-approved B1, seo-growth/14-implementation-log.md): Movenpick
+      // hotel page had 0 impressions in 6 months, 73% text overlap with the other JED
+      // hotel pages and was "Discovered – not indexed". Hotel pages that rank (Swissotel,
+      // Pullman, Hilton, Fairmont, Conrad: pos 5–8) are kept. Target is the main JED→Makkah
+      // page (no unverified claim that Hajar Tower belongs to the Clock Tower page).
+      {
+        source: "/routes/jeddah-airport-to-movenpick-makkah",
+        destination: "/routes/jeddah-airport-to-makkah",
+        permanent: true,
+      },
+      {
+        source: "/ar/routes/jeddah-airport-to-movenpick-makkah",
+        destination: "/ar/routes/jeddah-airport-to-makkah",
+        permanent: true,
+      },
     ];
 
     // Business decision (2026-08-02): we don't recruit drivers — the network

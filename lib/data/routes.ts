@@ -216,19 +216,6 @@ export const ROUTES_DATA = [
     descriptionAr: "نقل مباشر من المطار إلى فندق هيلتون سويتس مكة، بجوار الحرم في مشروع جبل عمر.",
     slug: "jeddah-airport-to-hilton-suites-makkah",
   },
-  {
-    fromCity: "Jeddah Airport",
-    toCity: "Movenpick Hajar Tower Makkah",
-    fromCityAr: "مطار جدة",
-    toCityAr: "موفنبيك برج هاجر مكة",
-    distance: 80,
-    duration: 60,
-    basePrice: 249,
-    popular: false,
-    description: "Direct airport transfer to Movenpick Hajar Tower Makkah, overlooking Masjid al-Haram.",
-    descriptionAr: "نقل مباشر من المطار إلى فندق موفنبيك برج هاجر مكة، المطل على المسجد الحرام.",
-    slug: "jeddah-airport-to-movenpick-makkah",
-  },
 
   // --- FROM RIYADH (10 routes) ---
   {

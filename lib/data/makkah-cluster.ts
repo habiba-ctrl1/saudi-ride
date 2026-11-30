@@ -171,7 +171,6 @@ export const MAKKAH_HOTEL_ROUTES: { slug: string; hotel: string }[] = [
   { slug: "jeddah-airport-to-pullman-zamzam-makkah", hotel: "Pullman Zamzam Makkah" },
   { slug: "jeddah-airport-to-hilton-suites-makkah", hotel: "Hilton Suites Makkah" },
   { slug: "jeddah-airport-to-conrad-makkah", hotel: "Conrad Makkah" },
-  { slug: "jeddah-airport-to-movenpick-makkah", hotel: "Movenpick Hajar Tower Makkah" },
   { slug: "jeddah-airport-to-makkah-clock-tower", hotel: "Makkah Clock Tower hotels" },
 ];
 
@@ -415,6 +414,6 @@ export const MAKKAH_CLUSTER_ROUTE_SLUGS = [
   "makkah-to-madinah", "madinah-to-makkah", "makkah-to-taif", "taif-to-makkah", "riyadh-to-makkah", "makkah-to-riyadh",
   "madinah-airport-to-makkah", "makkah-to-madinah-airport", "makkah-to-kaec", "makkah-to-yanbu",
   "jeddah-airport-to-swissotel-makkah", "jeddah-airport-to-fairmont-makkah", "jeddah-airport-to-pullman-zamzam-makkah",
-  "jeddah-airport-to-hilton-suites-makkah", "jeddah-airport-to-conrad-makkah", "jeddah-airport-to-movenpick-makkah",
+  "jeddah-airport-to-hilton-suites-makkah", "jeddah-airport-to-conrad-makkah",
   "jeddah-airport-to-makkah-clock-tower", "makkah-clock-tower-to-madinah-markaziyah", "makkah-hotels-to-taif-resorts",
 ];

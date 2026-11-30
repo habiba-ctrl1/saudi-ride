@@ -988,21 +988,6 @@ const ROUTE_CONTENT: Record<string, { tldr: string; tldrFacts: { label: string; 
       { question: "Is the vehicle suitable for families with luggage?", answer: "Yes, SUVs and vans are available with ample luggage space, ideal for families travelling to Hilton Suites Makkah." },
     ],
   },
-  "jeddah-airport-to-movenpick-makkah": {
-    tldr: "A taxi from Jeddah Airport (JED) to Movenpick Hajar Tower Makkah is about 80 km and takes roughly 1 hour. The fare is fixed, confirmed on WhatsApp available 24/7, with drop-off at the hotel overlooking Masjid al-Haram.",
-    tldrFacts: [
-      { label: "Distance", value: "~80 km" },
-      { label: "Time", value: "~1 hour" },
-      { label: "Fare", value: "On WhatsApp" },
-      { label: "Hours", value: "24/7" },
-    ],
-    faqs: [
-      { question: "How far is Movenpick Hajar Tower Makkah from Jeddah airport?", answer: "About 80 km — roughly a 1-hour drive on the Makkah Expressway. The hotel overlooks Masjid al-Haram." },
-      { question: "How much is a taxi from Jeddah airport to Movenpick Makkah?", answer: "The fare is fixed, confirmed on WhatsApp for a sedan, with SUVs and vans available for families and extra luggage. Confirmed before booking, no surge, tolls included." },
-      { question: "Does a Jeddah pickup involve a Miqat stop?", answer: "A pickup in Jeddah does not by itself involve a Miqat stop. Whether a Miqat matters for you depends on where you travelled from and on your own religious circumstances, which we cannot advise on. If your plans include a stop, tell us when you book and we will plan it." },
-      { question: "Is the taxi available for early-morning or late-night flights?", answer: "Yes, we are available 24/7 with flight tracking, so your driver is waiting regardless of arrival time." },
-    ],
-  },
   "jeddah-to-makkah": {
     tldr: "A taxi from Jeddah city to Makkah is about 85 km and takes around 1 hour 10 minutes. The fare is fixed, confirmed on WhatsApp available 24/7, with door-to-door pickup from any Jeddah hotel or address.",
     tldrFacts: [
@@ -1974,7 +1959,6 @@ const MAKKAH_HOTEL_ROUTES: { slug: string; hotel: string }[] = [
   { slug: "jeddah-airport-to-pullman-zamzam-makkah", hotel: "Pullman Zamzam Makkah" },
   { slug: "jeddah-airport-to-conrad-makkah", hotel: "Conrad Makkah" },
   { slug: "jeddah-airport-to-hilton-suites-makkah", hotel: "Hilton Suites Makkah" },
-  { slug: "jeddah-airport-to-movenpick-makkah", hotel: "Movenpick Hajar Tower Makkah" },
   { slug: "jeddah-airport-to-makkah-clock-tower", hotel: "Makkah Clock Tower Hotels (Abraj Al Bait)" },
 ];
 

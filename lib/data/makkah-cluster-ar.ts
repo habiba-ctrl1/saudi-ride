@@ -119,7 +119,6 @@ export const AR_MAKKAH_HOTELS: { slug: string; hotel: string }[] = [
   { slug: "jeddah-airport-to-pullman-zamzam-makkah", hotel: "بولمان زمزم مكة" },
   { slug: "jeddah-airport-to-hilton-suites-makkah", hotel: "هيلتون سويتس مكة" },
   { slug: "jeddah-airport-to-conrad-makkah", hotel: "كونراد مكة" },
-  { slug: "jeddah-airport-to-movenpick-makkah", hotel: "موفنبيك برج هاجر مكة" },
   { slug: "jeddah-airport-to-makkah-clock-tower", hotel: "فنادق برج الساعة بمكة" },
 ];
 

@@ -67,7 +67,6 @@ export const AIRPORT_DETAILS: Record<string, { name: string, code: string, nameA
       { href: "/routes/jeddah-airport-to-pullman-zamzam-makkah", label: "JED to Pullman Zamzam Makkah" },
       { href: "/routes/jeddah-airport-to-conrad-makkah", label: "JED to Conrad Makkah" },
       { href: "/routes/jeddah-airport-to-hilton-suites-makkah", label: "JED to Hilton Suites Makkah" },
-      { href: "/routes/jeddah-airport-to-movenpick-makkah", label: "JED to Movenpick Makkah" },
       { href: "/fleet/gmc-yukon-xl", label: "GMC Yukon XL — Premium SUV" },
       { href: "/fleet/hyundai-staria", label: "Hyundai Staria — VIP Van" },
       { href: "/fleet/toyota-camry", label: "Toyota Camry — Executive Sedan" },
