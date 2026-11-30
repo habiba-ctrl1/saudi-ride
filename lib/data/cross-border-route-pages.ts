@@ -362,6 +362,7 @@ export const CROSS_BORDER_ROUTE_PAGES: Record<string, CrossBorderRoutePageData> 
       { question: "Is it better to fly from Tabuk to Amman?", answer: "For one person with light luggage a flight can be quicker overall, if one suits your dates. For families, groups or heavy luggage the car is simpler: door to door with one fare and no airport transfers." },
     ],
     related: [
+      { href: "/routes/amman-to-tabuk", label: "Return: Amman to Tabuk" },
       { href: "/routes/tabuk-to-petra", label: "Tabuk to Petra on the same road" },
       { href: "/routes/tabuk-to-wadi-rum", label: "Tabuk to Wadi Rum" },
       { href: "/routes/tabuk-to-aqaba", label: "Tabuk to Aqaba by the coast" },
@@ -615,6 +616,7 @@ export const CROSS_BORDER_ROUTE_PAGES: Record<string, CrossBorderRoutePageData> 
       { question: "What documents do I need?", answer: "A valid passport and the right to enter Jordan; Saudi residents generally also need a valid exit and re-entry visa. Check official sources before travel — we do not arrange visas." },
     ],
     related: [
+      { href: "/routes/amman-to-alula", label: "Return: Amman to AlUla" },
       { href: "/routes/alula-to-aqaba", label: "AlUla to Aqaba by the coast" },
       { href: "/routes/tabuk-to-petra", label: "Tabuk to Petra" },
       { href: "/routes/tabuk-to-amman", label: "Tabuk to Amman" },
@@ -669,6 +671,7 @@ export const CROSS_BORDER_ROUTE_PAGES: Record<string, CrossBorderRoutePageData> 
       { question: "What documents do we need?", answer: "A valid passport and the right to enter Jordan for every passenger; residents of Saudi Arabia generally also need a valid exit and re-entry visa. Check official sources before travel." },
     ],
     related: [
+      { href: "/routes/amman-to-madinah", label: "Return: Amman to Madinah" },
       { href: "/routes/tabuk-to-amman", label: "Shorter: Tabuk to Amman" },
       { href: "/routes/madinah-to-tabuk", label: "Madinah to Tabuk" },
       { href: "/locations/madinah", label: "Madinah chauffeur service" },
