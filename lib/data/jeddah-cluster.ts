@@ -334,13 +334,15 @@ export const JEDDAH_PAGES: Record<string, ClusterPage> = {
     kind: "service",
     name: "Private Driver",
     nameAr: "سائق خاص",
-    title: "Private Driver in Jeddah | Chauffeur by the Hour or Day",
-    metaDescription: "Hire a private driver in Jeddah by the hour or for a full day — meetings, Al-Balad and Corniche sightseeing, shopping or a Makkah day. Fare agreed first.",
+    // 2026-11-30 (seo-growth/14-implementation-log.md): page not indexed and unranked, so no
+    // ranking risk; GSC 3m "chauffeur service jeddah/in jeddah" 256 impr landed on the hub at pos ~80.
+    title: "Chauffeur Service in Jeddah | Private Driver by the Hour or Day",
+    metaDescription: "Chauffeur service in Jeddah by the hour or full day: meetings, Al-Balad and the Corniche, shopping or a Makkah day, with the car waiting. Fare agreed first.",
     h1: "Private Driver & Chauffeur Service in Jeddah",
     eyebrow: "Car with driver · Jeddah",
     heroImage: "/gallery/business-transfer.webp",
     heroAlt: "Business traveller working on a laptop in the back seat of a chauffeured car",
-    intro: `A private driver in Jeddah is a car and chauffeur booked for a block of hours or a whole day. The car waits outside every stop — a meeting in Al Rawdah, a walk through Al-Balad, dinner on the Corniche — so you never re-book a ride. ${FREE_WAIT} of free waiting applies to single transfers; on hourly hire the waiting is the point. The fare is agreed before booking.`,
+    intro: `A private driver in Jeddah — a chauffeur service booked for a block of hours or a whole day — is one car and one driver for all your stops. The car waits outside every stop — a meeting in Al Rawdah, a walk through Al-Balad, dinner on the Corniche — so you never re-book a ride. ${FREE_WAIT} of free waiting applies to single transfers; on hourly hire the waiting is the point. The fare is agreed before booking.`,
     facts: [
       { label: "Typical day", value: "Al-Balad · Corniche · malls" },
       { label: "Driver", value: "Waits at the old-town edge or mall door" },

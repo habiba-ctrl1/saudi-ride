@@ -789,13 +789,15 @@ export const RIYADH_PAGES: Record<string, RiyadhPage> = {
     kind: "service",
     name: "Private Driver",
     nameAr: "سائق خاص",
-    title: "Private Driver in Riyadh | Hourly & Full-Day Chauffeur",
-    metaDescription: "Hire a private driver in Riyadh by the hour or full day — meetings across KAFD, Olaya and the Diplomatic Quarter, shopping or events. Fare agreed first.",
-    h1: "Private Driver in Riyadh — Hourly & Full-Day Chauffeur",
+    // 2026-11-30: page not indexed and unranked; Semrush SA "chauffeur service in riyadh" 260/mo
+    // (KD 23) vs "private driver riyadh" 20/mo. Q-E1 resolved on the no-ranking-risk basis.
+    title: "Chauffeur Service in Riyadh | Private Driver by the Hour or Day",
+    metaDescription: "Chauffeur service in Riyadh by the hour or full day: KAFD, Olaya and Diplomatic Quarter meetings, shopping or events, with the car waiting. Fare agreed first.",
+    h1: "Chauffeur Service & Private Driver in Riyadh",
     eyebrow: "Car with driver · Riyadh",
     heroImage: "/gallery/airport-meet.webp",
     heroAlt: "Chauffeur in a suit holding a sign that reads \"We'll wait for you\" beside a black car",
-    intro: "A private driver in Riyadh is a car and chauffeur booked for a block of hours or a full day. The driver waits between stops — outside a KAFD tower, a mall in Olaya or an embassy in the Diplomatic Quarter — so you never re-book a ride. The fare for the whole block is agreed before booking, with no meter and no surge.",
+    intro: "A private driver in Riyadh — a chauffeur service booked for a block of hours or a full day — is one car and one driver for the whole schedule. The driver waits between stops — outside a KAFD tower, a mall in Olaya or an embassy in the Diplomatic Quarter — so you never re-book a ride. The fare for the whole block is agreed before booking, with no meter and no surge.",
     facts: [
       { label: "Typical day", value: "KAFD · Olaya · Diplomatic Quarter" },
       { label: "Driver", value: "Waits near the tower or lobby" },

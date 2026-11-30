@@ -193,7 +193,7 @@ export function MakkahHubAr() {
           </ol>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href={wa(AR_MAKKAH_TRIPS[3].waPrefill)} target="_blank" rel="noopener noreferrer" className={GREEN}><MessageCircle className="h-4 w-4" aria-hidden="true" /> احجز سيارة زيارات مكة</a>
-            <Link href={ZIY_PATH} className={OUTLINE}>تفاصيل خدمة الزيارات <ArrowLeft className="h-4 w-4" aria-hidden="true" /></Link>
+            <Link href={ZIY_PATH} className={OUTLINE}>مزارات مكة بالسيارة <ArrowLeft className="h-4 w-4" aria-hidden="true" /></Link>
           </div>
         </section>
 
@@ -296,14 +296,14 @@ export function MakkahZiyaratAr() {
       <section aria-labelledby="answer-heading" className="section-container relative z-10 -mt-8 max-w-6xl">
         <div className="rounded-[2rem] border border-[#16A34A]/15 bg-white p-6 md:p-9">
           <p id="speakable-summary" className="text-[1.05rem] leading-relaxed text-[#1F2937] md:text-lg">
-            تاكسي زيارات مكة سيارة وسائق خاص يُحجز لنصف يوم أو يوم كامل. تنقلك بين المواقع التي تختارها وتنتظرك عند كل محطة وتستلمك من فندقك. هي خدمة نقل وليست جولة بمرشد.
+            تاكسي زيارات مكة سيارة وسائق خاص يُحجز لنصف يوم أو يوم كامل لجولة على مزارات مكة التي تختارها: تنقلك بين المواقع وتنتظرك عند كل محطة وتستلمك من فندقك. هي خدمة نقل وليست جولة بمرشد.
           </p>
         </div>
       </section>
 
       <div className="section-container max-w-6xl space-y-20 py-20 md:space-y-28 md:py-28">
         <section aria-labelledby="sites-heading">
-          <Head id="sites-heading" eyebrow="المواقع" title="مواقع زيارات مكة التي تصلها السيارة" intro="أنت تختار المواقع. المواقع تقريبية بالنسبة للمسجد الحرام." />
+          <Head id="sites-heading" eyebrow="المواقع" title="أشهر مزارات مكة المكرمة التي تصلها السيارة" intro="أنت تختار المواقع. المواقع تقريبية بالنسبة للمسجد الحرام." />
           <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {AR_MAKKAH_ZIYARAT_STOPS.map((s) => (
               <li key={s.name} className="rounded-2xl border border-[#E5E7EB] bg-white p-5"><p className="font-heading text-base font-bold">{s.name}</p><p className="mt-2 text-sm leading-relaxed text-[#4B5563]">{s.note}</p></li>
