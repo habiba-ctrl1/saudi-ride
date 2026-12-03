@@ -1,0 +1,82 @@
+{
+  "version": 3,
+  "middleware": {
+    "/": {
+      "files": [
+        "server/edge-runtime-webpack.js",
+        "server/middleware.js"
+      ],
+      "name": "middleware",
+      "page": "/",
+      "matchers": [
+        {
+          "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?(?:\\/((?!api|_next\\/static|_next\\/image|favicon.ico).*))(\\.json|\\.rsc|\\.segments\\/.+\\.segment\\.rsc)?[\\/#\\?]?$",
+          "originalSource": "/((?!api|_next/static|_next/image|favicon.ico).*)"
+        },
+        {
+          "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/api\\/admin(?:\\/((?:[^\\/#\\?]+?)(?:\\/(?:[^\\/#\\?]+?))*))?(\\.json|\\.rsc|\\.segments\\/.+\\.segment\\.rsc)?[\\/#\\?]?$",
+          "originalSource": "/api/admin/:path*"
+        },
+        {
+          "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/api\\/vendor(?:\\/((?:[^\\/#\\?]+?)(?:\\/(?:[^\\/#\\?]+?))*))?(\\.json|\\.rsc|\\.segments\\/.+\\.segment\\.rsc)?[\\/#\\?]?$",
+          "originalSource": "/api/vendor/:path*"
+        }
+      ],
+      "wasm": [],
+      "assets": [],
+      "env": {
+        "__NEXT_BUILD_ID": "_CHWeKBFCGdi2WCHK3iVk",
+        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "VhkITLvTBCTmSsir0/RuxR4dJIpLOSt9uzOEn1Xx9ug=",
+        "__NEXT_PREVIEW_MODE_ID": "4551c5732d7054e8726d9b8acdeb071f",
+        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "7fccb5c0f6a45e64b7d87d173412c04efa8b7332f9393ec3f376db79fc6d8147",
+        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "743e2644721e68dde542feac91c9d85a0a21776296269f310d56335e27c3c14b"
+      }
+    }
+  },
+  "functions": {
+    "/opengraph-image/route": {
+      "files": [
+        "server/middleware-build-manifest.js",
+        "server/middleware-react-loadable-manifest.js",
+        "server/next-font-manifest.js",
+        "server/interception-route-rewrite-manifest.js",
+        "server/edge-runtime-webpack.js",
+        "server/app/opengraph-image/route.js"
+      ],
+      "name": "app/opengraph-image/route",
+      "page": "/opengraph-image/route",
+      "matchers": [
+        {
+          "regexp": "^/opengraph\\-image$",
+          "originalSource": "/opengraph-image"
+        }
+      ],
+      "wasm": [
+        {
+          "name": "wasm_77d9faebf7af9e421806970ce10a58e9d83116d7",
+          "filePath": "server/edge-chunks/wasm_77d9faebf7af9e421806970ce10a58e9d83116d7.wasm"
+        },
+        {
+          "name": "wasm_ef4866ecae192fd87727067cf2c0c0cf9fb8b020",
+          "filePath": "server/edge-chunks/wasm_ef4866ecae192fd87727067cf2c0c0cf9fb8b020.wasm"
+        }
+      ],
+      "assets": [
+        {
+          "name": "noto-sans-v27-latin-regular.5dda3fca77107598.ttf",
+          "filePath": "server/edge-chunks/asset_noto-sans-v27-latin-regular.5dda3fca77107598.ttf"
+        }
+      ],
+      "env": {
+        "__NEXT_BUILD_ID": "_CHWeKBFCGdi2WCHK3iVk",
+        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "VhkITLvTBCTmSsir0/RuxR4dJIpLOSt9uzOEn1Xx9ug=",
+        "__NEXT_PREVIEW_MODE_ID": "4551c5732d7054e8726d9b8acdeb071f",
+        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "7fccb5c0f6a45e64b7d87d173412c04efa8b7332f9393ec3f376db79fc6d8147",
+        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "743e2644721e68dde542feac91c9d85a0a21776296269f310d56335e27c3c14b"
+      }
+    }
+  },
+  "sortedMiddleware": [
+    "/"
+  ]
+}
