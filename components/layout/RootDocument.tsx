@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { Providers } from "@/components/providers";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { AnalyticsScripts } from "@/components/analytics/AnalyticsScripts";
+import { WhatsAppRefTagger } from "@/components/analytics/WhatsAppRefTagger";
 import { websiteSchema, howToSchema } from "@/lib/schema";
 
 const manrope = Manrope({
@@ -208,6 +209,7 @@ export function RootDocument({
             {children}
           </SiteShell>
           <AnalyticsScripts />
+          <WhatsAppRefTagger />
         </Providers>
       </body>
     </html>

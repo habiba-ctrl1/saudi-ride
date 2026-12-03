@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Car, BarChart3, LogOut, Tag, FileText, Receipt, UserCheck, CalendarClock, CalendarDays,
-  Users, DollarSign, Newspaper, BookOpen, Inbox, AlertTriangle, Star,
+  Users, DollarSign, Newspaper, BookOpen, Inbox, AlertTriangle, Star, MessageCircle,
 } from "lucide-react";
 
 type Item = { name: string; href: string; icon: React.ComponentType<{ className?: string }> };
@@ -17,6 +17,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
       { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
       { name: "Lead Inbox", href: "/admin/leads", icon: Inbox },
       { name: "Follow-ups", href: "/admin/follow-ups", icon: CalendarClock },
+      { name: "WhatsApp Leads", href: "/admin/wa-leads", icon: MessageCircle },
       { name: "Quotes & Bookings", href: "/admin/quotations", icon: FileText },
       { name: "Calendar", href: "/admin/calendar", icon: CalendarDays },
       { name: "Needs Review", href: "/admin/review", icon: AlertTriangle },
