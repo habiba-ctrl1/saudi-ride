@@ -5,7 +5,7 @@ export type QuotationStatus = "new" | "quoted" | "confirmed" | "assigned" | "com
 export type QuotationPaymentStatus = "unpaid" | "partial" | "paid";
 export type TripType = "one_way" | "round_trip" | "event" | "multi_day" | "airport_transfer" | "hourly";
 export type QuoteStage = "draft" | "ready" | "sent" | "follow_up" | "accepted" | "rejected" | "expired";
-export type LeadSource = "website" | "whatsapp" | "referral" | "event_management";
+export type LeadSource = "website" | "whatsapp" | "referral" | "event_management" | "email";
 
 export type QuotationRow = {
   id: string;

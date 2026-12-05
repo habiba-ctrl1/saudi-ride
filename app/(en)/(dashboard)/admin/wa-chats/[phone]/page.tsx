@@ -13,20 +13,20 @@ export default async function WaChatPage({ params }: { params: Promise<{ phone: 
   return (
     <div className="space-y-4">
       <div>
-        <Link href="/admin/wa-chats" className="text-xs text-[#7C8088] hover:text-[#F5F0E8]">← All chats</Link>
-        <h1 className="text-xl font-bold text-[#F5F0E8]">{name || `+${phone}`}</h1>
-        <p className="text-xs text-[#7C8088]">
+        <Link href="/admin/wa-chats" className="text-xs text-slate-500 hover:text-slate-900">← All chats</Link>
+        <h1 className="text-xl font-bold text-slate-900">{name || `+${phone}`}</h1>
+        <p className="text-xs text-slate-500">
           +{phone} · {messages.length} messages ·{" "}
-          <a href={`https://wa.me/${phone}`} target="_blank" rel="noopener noreferrer" className="text-[#C9A84C]">Open in WhatsApp</a>
+          <a href={`https://wa.me/${phone}`} target="_blank" rel="noopener noreferrer" className="text-emerald-700">Open in WhatsApp</a>
         </p>
       </div>
       <div className="mx-auto max-w-2xl space-y-2">
-        {messages.length === 0 && <p className="text-xs text-[#7C8088]">No messages stored for this number.</p>}
+        {messages.length === 0 && <p className="text-xs text-slate-500">No messages stored for this number.</p>}
         {messages.map((m, i) => (
           <div key={i} className={`flex ${m.direction === "out" ? "justify-end" : "justify-start"}`}>
-            <div className={`max-w-[80%] rounded-xl px-3 py-2 text-xs ${m.direction === "out" ? "bg-[#16A34A]/20 text-[#F5F0E8]" : "bg-white/5 text-[#F5F0E8]"}`}>
+            <div className={`max-w-[80%] rounded-xl px-3 py-2 text-xs ${m.direction === "out" ? "bg-emerald-100 text-slate-900" : "bg-slate-100 text-slate-900"}`}>
               <div className="whitespace-pre-wrap break-words">{m.body}</div>
-              <div className="mt-1 text-[10px] text-[#7C8088]">
+              <div className="mt-1 text-[10px] text-slate-500">
                 {ksa(m.sent_at)}{m.source === "history" ? " · imported" : ""}{m.ref ? ` · ${m.ref}` : ""}
               </div>
             </div>

@@ -13,8 +13,8 @@ export default async function WaLeadsPage({ searchParams }: { searchParams: Prom
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold text-[#F5F0E8]">WhatsApp Leads</h1>
-        <p className="text-xs text-[#7C8088]">
+        <h1 className="text-xl font-bold text-slate-900">WhatsApp Leads</h1>
+        <p className="text-xs text-slate-500">
           Every WhatsApp button on the website adds a code like <b>Ref: W-7K3QX</b> to the customer&apos;s message. Search that code here to see
           which page the customer came from, then mark what happened. The table below shows which landing pages bring chats and bookings.
         </p>

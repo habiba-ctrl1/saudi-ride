@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Car, BarChart3, LogOut, Tag, FileText, Receipt, UserCheck, CalendarClock, CalendarDays,
-  Users, DollarSign, Newspaper, BookOpen, Inbox, AlertTriangle, Star, MessageCircle,
+  Users, DollarSign, Newspaper, BookOpen, Inbox, AlertTriangle, Star, MessageCircle, ClipboardList,
 } from "lucide-react";
 
 type Item = { name: string; href: string; icon: React.ComponentType<{ className?: string }> };
@@ -14,14 +14,19 @@ const GROUPS: { title: string; items: Item[] }[] = [
   {
     title: "Daily work",
     items: [
-      { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
-      { name: "Lead Inbox", href: "/admin/leads", icon: Inbox },
+      { name: "Ride Desk", href: "/admin/desk", icon: ClipboardList },
       { name: "Follow-ups", href: "/admin/follow-ups", icon: CalendarClock },
-      { name: "WhatsApp Chats", href: "/admin/wa-chats", icon: MessageCircle },
-      { name: "WhatsApp Leads", href: "/admin/wa-leads", icon: BarChart3 },
-      { name: "Quotes & Bookings", href: "/admin/quotations", icon: FileText },
+      { name: "All bookings", href: "/admin/quotations", icon: FileText },
       { name: "Calendar", href: "/admin/calendar", icon: CalendarDays },
       { name: "Needs Review", href: "/admin/review", icon: AlertTriangle },
+      { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
+    ],
+  },
+  {
+    title: "Leads & tracking",
+    items: [
+      { name: "Lead Inbox", href: "/admin/leads", icon: Inbox },
+      { name: "WhatsApp Leads", href: "/admin/wa-leads", icon: MessageCircle },
     ],
   },
   {
@@ -44,6 +49,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
 ];
 
 const MORE: Item[] = [
+  { name: "WhatsApp Chats (API)", href: "/admin/wa-chats", icon: MessageCircle },
   { name: "Enquiry history", href: "/admin/enquiries", icon: Inbox },
   { name: "Schedule", href: "/admin/schedule", icon: CalendarDays },
   { name: "Corporate Invoice", href: "/admin/corporate-invoice", icon: Receipt },

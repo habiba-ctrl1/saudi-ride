@@ -29,7 +29,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="invoice-${row.quote_reference}.pdf"`,
+      // ?inline=1 lets the admin preview the PDF in the page before sending it.
+      "Content-Disposition": `${new URL(request.url).searchParams.get("inline") === "1" ? "inline" : "attachment"}; filename="quotation-${row.quote_reference}.pdf"`,
     },
   });
 }
