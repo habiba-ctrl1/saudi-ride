@@ -47,11 +47,11 @@ const FAQS = [
   },
   {
     q: "Can I bring excess luggage?",
-    a: "Yes. Unlike trains or flights, booking a private SUV (like a Chevrolet Suburban) allows you to bring significantly more luggage without strict weight limits."
+    a: "Yes. A private car has no airline-style weight limit. A full-size SUV such as a GMC Yukon XL carries far more bags than a sedan, and a van suits larger groups. Send your passenger and bag count and we suggest the right vehicle, and the driver helps load your luggage."
   },
   {
     q: "Are the vehicles comfortable for 5+ hour drives?",
-    a: "We deploy our premium fleet for intercity trips. All vehicles feature advanced climate control, comfortable leather seating, and complimentary bottled water."
+    a: "Yes. Intercity trips use air-conditioned executive sedans, full-size SUVs and vans from our partner network, chosen for your group size and luggage. On long drives the driver stops for prayer, meals and rest when you need."
   }
 ];
 

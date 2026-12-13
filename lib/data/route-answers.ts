@@ -143,6 +143,28 @@ export const ROUTE_ANSWERS: Record<string, RouteAnswers> = {
     ],
   },
 
+  // 2026-12-13 C2: 44% Jaccard with taif-to-makkah, crawled-not-indexed. Makkah-side
+  // planning only. Roads + Miqat wording: same verified sources as lib/data/taif-routes.ts
+  // (visitsaudi, saudipedia; Qarn al-Manazil at As-Sail Al-Kabir, no rulings).
+  // No new numbers: distance/time stay in routes.ts.
+  "makkah-to-taif": {
+    heading: "Leaving Makkah for Taif: what to plan",
+    intro:
+      "Most people who book this trip are staying near the Haram and want a cooler day in the mountains, or are moving on to a Taif hotel. The three things to settle before you book are the pickup point in Makkah, the road up, and whether you will need the Miqat on the way back.",
+    qa: [
+      { q: "Where does the driver collect us near the Haram?", a: "At your hotel, or at the nearest point cars are allowed to reach. Around prayer times some roads near the Haram close, so send your hotel name when you book and the driver confirms the exact meeting point on WhatsApp." },
+      { q: "When is the best time to leave Makkah?", a: "Leaving in the morning gives you the whole day in Taif's cooler air and a return to Makkah by evening. Thursday and Friday afternoons are the busiest on the climb, so start earlier on a weekend." },
+      { q: "We will do another Umrah when we come back. Where is the Miqat?", a: "Coming from Taif, the Miqat is Qarn al-Manazil at As-Sail Al-Kabir, on the Al Sail road. If you plan to enter Ihram on the way back, ask for the return on the Al Sail road with a stop there. Whether it applies to you is your own decision." },
+      { q: "Can the same car bring us back to Makkah the same day?", a: "Yes. Book a timed return, or hire the driver by the hour so the car stays with you between stops in Taif. Both are quoted as one fixed fare before you book." },
+    ],
+    links: [
+      { href: "/locations/taif", label: "Private transport around Taif" },
+      { href: "/routes/makkah-hotels-to-taif-resorts", label: "From a Makkah hotel to a Taif resort" },
+      { href: "/locations/makkah/private-driver", label: "Hire a driver by the hour in Makkah" },
+      { href: "/guides/meeqat-locations", label: "Where each Miqat is" },
+    ],
+  },
+
   // Crawled, not indexed. 832 km OSRM vs 840 in routes.ts — same figure rounded.
   "madinah-to-riyadh": {
     heading: "Who takes a car from Madinah to Riyadh?",
