@@ -24,6 +24,8 @@ const post: BlogPost = {
     { label: "Riyadh to Dubai private car", href: "/routes/riyadh-to-dubai" },
     { label: "Dubai to Riyadh (return direction)", href: "/routes/dubai-to-riyadh" },
     { label: "Riyadh to Abu Dhabi", href: "/routes/riyadh-to-abudhabi" },
+    // 2026-12-13 L4: UAE hub was "Discovered – not indexed"; this post has 1.8k impr/28d.
+    { label: "Every Saudi-to-UAE road route", href: "/cross-border/saudi-to-uae" },
     { label: "Cross-border transfers", href: "/services/border-crossings" },
     { label: "Long-distance transfers", href: "/services/long-distance" },
   ],

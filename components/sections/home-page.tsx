@@ -1390,6 +1390,18 @@ export function HomePage() {
             );
           })}
         </div>
+
+        {/* 2026-12-13 L1 (seo/PROPOSAL-INDEXING-KUWAIT-2026-12-13.md): crawlable links from the
+            homepage to the 3 cross-border hubs GSC lists as "Discovered – not indexed".
+            EN only (AR hubs not in the approved scope). */}
+        {language === "en" && (
+          <nav aria-label="Cross-border routes by country" className="mt-8 flex flex-wrap items-center gap-2">
+            <span className="text-sm font-semibold text-[#475569]">Cross-border by road:</span>
+            <Link href="/cross-border/saudi-to-qatar" className="chip min-h-[44px]">Saudi Arabia to Qatar by car</Link>
+            <Link href="/cross-border/saudi-to-uae" className="chip min-h-[44px]">Saudi to UAE private transfer</Link>
+            <Link href="/cross-border/saudi-to-jordan" className="chip min-h-[44px]">Saudi to Jordan by road</Link>
+          </nav>
+        )}
       </section>
 
       {/* SECTION 7 — FLEET PREVIEW */}

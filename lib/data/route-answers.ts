@@ -61,6 +61,8 @@ export const ROUTE_ANSWERS: Record<string, RouteAnswers> = {
       { href: "/routes/riyadh-to-jeddah", label: "Opposite direction: Riyadh to Jeddah" },
       { href: "/locations/jeddah/corniche", label: "Pickups on Jeddah Corniche" },
       { href: "/locations/riyadh/olaya", label: "Arriving in Olaya, Riyadh" },
+      // 2026-12-13 L6: jeddah-to-dammam had only 4 inbound links ("Discovered – not indexed").
+      { href: "/routes/jeddah-to-dammam", label: "Jeddah to Dammam, coast to coast" },
     ],
   },
 
@@ -272,6 +274,8 @@ export const ROUTE_ANSWERS: Record<string, RouteAnswers> = {
       { href: "/routes/madinah-to-alula", label: "First leg: Madinah to AlUla" },
       { href: "/routes/tabuk-to-aqaba", label: "Onward: Tabuk to Aqaba" },
       { href: "/routes/medinah-to-amman", label: "Madinah to Amman by road" },
+      // 2026-12-13 L3: Jordan hub was "Discovered – not indexed"; this page has ~1k impr/28d.
+      { href: "/cross-border/saudi-to-jordan", label: "Continuing from Tabuk to Jordan" },
     ],
   },
 

@@ -48,6 +48,13 @@ function relatedArRoutes(slug: string) {
     .filter((x): x is { slug: string; label: string } => x !== null);
 }
 
+// 2026-12-13 L2 (seo/PROPOSAL-INDEXING-KUWAIT-2026-12-13.md): one targeted link from a strong
+// AR route page to its corridor hub, which GSC lists as "Discovered – not indexed".
+// /ar/routes/riyadh-to-doha = 1,454 impr/28d. Add slugs here only with evidence.
+const AR_HUB_LINKS: Record<string, { href: string; label: string }> = {
+  "riyadh-to-doha": { href: "/ar/cross-border/saudi-to-qatar", label: "جميع رحلات السعودية إلى قطر بالسيارة" },
+};
+
 export interface ArabicRouteContent {
   slug: string;
   /** Hero pill text, e.g. "الرحلة التنفيذية الأكثر طلباً". */
@@ -485,6 +492,16 @@ export function ArabicRoutePage({ content }: { content: ArabicRouteContent }) {
               </Link>
             ))}
           </div>
+          {AR_HUB_LINKS[content.slug] && (
+            <p className="mt-6 text-center">
+              <Link
+                href={AR_HUB_LINKS[content.slug].href}
+                className="inline-flex min-h-[44px] items-center text-sm font-bold text-[#16A34A] hover:underline"
+              >
+                {AR_HUB_LINKS[content.slug].label}
+              </Link>
+            </p>
+          )}
         </section>
       )}
 

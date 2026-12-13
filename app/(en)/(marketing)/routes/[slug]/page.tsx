@@ -2010,6 +2010,8 @@ const EP_RIYADH_LINKS: Record<string, { heading: string; links: { href: string; 
       { href: "/airports/king-khalid-riyadh", label: "Arriving at King Khalid International Airport (RUH)" },
       { href: "/routes/alkhobar-to-riyadh", label: "Starting in Al Khobar instead" },
       { href: "/locations/dammam", label: "Car service within Dammam" },
+      // 2026-12-13 L6b: dammam-to-jeddah had only 6 inbound links ("Discovered – not indexed").
+      { href: "/routes/dammam-to-jeddah", label: "Dammam to Jeddah across the Kingdom" },
     ],
   },
   "alkhobar-to-riyadh": {
