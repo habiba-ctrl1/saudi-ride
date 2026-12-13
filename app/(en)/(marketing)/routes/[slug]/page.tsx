@@ -2145,7 +2145,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "riyadh-to-manama": "Riyadh to Bahrain by Car — Private Driver to Manama, 450 km",
     "riyadh-to-abudhabi": "Riyadh to Abu Dhabi by Road — Private Car with Driver, 850 km",
     "abudhabi-to-riyadh": "Abu Dhabi to Riyadh Private Car with Driver | UAE to Saudi",
-    "jubail-to-kuwait": "Jubail to Kuwait City Private Transfer | Khafji Border",
+    // 2026-12-13 owner-approved QW1-C (seo/PROPOSAL-INDEXING-KUWAIT-2026-12-13.md).
+    // Was "Jubail to Kuwait City Private Transfer | Khafji Border" — GSC 12mo 1.3% CTR at pos 9.0.
+    "jubail-to-kuwait": "Jubail to Kuwait by Road — Private Car, 375 km via Khafji",
     "dammam-airport-to-doha": "Dammam Airport to Doha Private Transfer | DMM to Qatar",
     "alkhobar-to-doha": "Al Khobar to Doha Private Transfer | Khobar to Qatar by Car",
     "doha-to-alahsa": "Doha to Al Ahsa Private Transfer | Qatar to Hofuf by Car",
@@ -2169,8 +2171,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "alkhobar-to-manama": "Taxi Al Khobar to Bahrain — King Fahd Causeway Fare & Booking",
     "doha-to-dammam": "Taxi Doha, Qatar to Dammam — Salwa Border Fare & Booking",
     "doha-to-riyadh": "Taxi Doha, Qatar to Riyadh — Cross-Border Fare & Booking",
-    "kuwait-to-dammam": "Taxi Kuwait to Dammam — Khafji Border Fare, Distance & Booking",
-    "kuwait-to-riyadh": "Kuwait to Riyadh Taxi — Private Cross-Border Car & Chauffeur",
+    // 2026-12-13 owner-approved QW1-D / QW1-B (seo/PROPOSAL-INDEXING-KUWAIT-2026-12-13.md).
+    // Were "Taxi Kuwait to Dammam — Khafji Border Fare, Distance & Booking" (2.8% CTR, pos 10.5)
+    // and "Kuwait to Riyadh Taxi — Private Cross-Border Car & Chauffeur" (2.6% CTR, pos 10.1).
+    "kuwait-to-dammam": "Kuwait to Dammam by Road — 436 km Private Taxi via Khafji",
+    "kuwait-to-riyadh": "Kuwait to Riyadh by Car — Private Taxi with Driver, 650 km",
     "alahsa-to-doha": "Taxi Al Ahsa to Doha, Qatar — Shortest Salwa Border Route",
     "jeddah-to-makkah": "Jeddah to Makkah (Mecca) Taxi Service — Fare on WhatsApp",
     "madinah-to-jeddah-airport": "Taxi Madinah to Jeddah Airport — Fare Confirmed on WhatsApp",
@@ -2235,7 +2240,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "dammam-to-makkah": "Dammam to Makkah private car — about 1,280 km, around 12 hours, from Dammam, Khobar or Dhahran to your Makkah hotel. Fixed fare on WhatsApp; Miqat stop planned.",
     "jeddah-to-kaec": "Jeddah to KAEC (King Abdullah Economic City) taxi — 120 km, about 1 hr 20 min. Get your exact fare confirmed on WhatsApp before booking. Corporate sedans, 24/7.",
     // 2026-11-13 (Batch 5): had a bespoke title but generic description (pos 8.7, 1.8% CTR). 375 km / 3h35 from routes.ts.
-    "jubail-to-kuwait": "Private car with driver, Jubail to Kuwait City — ~375 km up the coast via the Al Khafji–Nuwaiseeb border, about 3 hours 35 minutes plus border time. Border fees included.",
+    // 2026-12-13 QW1 (Kuwait CTR pass): descriptions for jubail/kuwait-to-dammam/kuwait-to-riyadh/
+    // riyadh-to-kuwait mirror GSC "by road / by car / distance by road" queries. km + drive time from
+    // routes.ts (375/215, 436/250, 650/390). riyadh-to-kuwait title deliberately unchanged (5.2% CTR).
+    "jubail-to-kuwait": "Jubail to Kuwait City by road — about 375 km, roughly 3 h 35 min plus border time via Al Khafji–Nuwaiseeb. Private car, fixed fare, border fees included.",
     // 2026-11-13 (Batch 4): description-only (title protected, pos 13). Distances/times from lib/data/routes.ts.
     "riyadh-to-alula": "Private car from Riyadh to AlUla — about 1,050 km, roughly 10 hours, door to door with rest and prayer stops. One fare agreed on WhatsApp before booking.",
     "riyadh-to-makkah": "Private car from Riyadh to Makkah — about 870 km, roughly 8 hours, door to door with rest and prayer stops. Sedan, SUV or van, one fare agreed before booking.",
@@ -2259,8 +2267,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "alkhobar-to-manama": "Al Khobar to Bahrain private car across the King Fahd Causeway — ~50 km, about 50 min. Pickups in Khobar & Dhahran. Causeway toll included, 24/7.",
     "doha-to-dammam": "Doha to Dammam private car via Abu Samra and Salwa — ~400 km, home, compound or DMM airport drop-off. Fixed fare, border fees included.",
     "doha-to-riyadh": "Doha to Riyadh private car via Abu Samra and Salwa — ~580 km, door to door or to RUH airport. Fixed fare in writing, border fees included.",
-    "kuwait-to-dammam": "Kuwait to Dammam private car — ~436 km via Nuwaiseeb–Al Khafji to Dammam, Khobar, Dhahran or DMM airport. Fixed fare, border fees included.",
-    "kuwait-to-riyadh": "Kuwait to Riyadh private car with driver — ~650 km via Nuwaiseeb–Al Khafji to KAFD, Olaya or RUH. Corporate invoicing, border fees included.",
+    "kuwait-to-dammam": "Kuwait to Dammam distance by road: about 436 km, roughly 4 h 10 min plus border time via Nuwaiseeb–Al Khafji. Private car to Dammam, Khobar or DMM, fixed fare.",
+    "kuwait-to-riyadh": "Kuwait to Riyadh by car with a private driver — about 650 km, around 6½ hours plus border time, to KAFD, Olaya or RUH. Border fees included.",
     // 2026-11-16 (approved): distance-led — GSC 3mo "al ahsa to qatar distance" 109 impr pos 7.7, 0 clicks; page CTR 2.6%.
     "alahsa-to-doha": "Al Ahsa to Doha is about 265 km, around 3 hours by road via Salwa, the shortest Saudi road into Qatar. Private car, fixed fare, border fees included.",
     // 2026-11-16 (approved): these three used the generic fallback description.
@@ -2277,7 +2285,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "dammam-to-kuwait": "Private car with driver, Dammam to Kuwait City — ~436 km along the coast via Al Khafji–Nuwaiseeb. Fixed fare in writing, border fees included.",
     "dammam-to-manama": "Private car with driver, Dammam to Manama (Bahrain) — ~70 km across the King Fahd Causeway, from home, hotel or the station. Causeway toll included, 24/7.",
     "dammam-to-doha": "Private car with driver, Dammam to Doha (Qatar) — ~400 km via Al Ahsa and the Salwa border. Fixed fare in writing, border fees included, 24/7.",
-    "riyadh-to-kuwait": "Private car with driver, Riyadh to Kuwait City — ~650 km via Al Khafji–Nuwaiseeb, the shortest crossing. Fixed fare, border fees included.",
+    "riyadh-to-kuwait": "Riyadh to Kuwait by road with a private driver — about 650 km, around 6½ hours plus border time via Al Khafji–Nuwaiseeb. Fixed fare, border fees included.",
     "dammam-to-dubai": "Private car with driver, Dammam to Dubai (UAE) — ~890 km via Al Batha–Ghuwaifat and past Abu Dhabi. Fixed fare in writing, border fees included.",
     "tabuk-to-aqaba": "Private transfer, Tabuk to Aqaba, Jordan — ~270 km via Haql and the Al Durrah crossing. Fixed fare in writing, border fees included, 24/7.",
     "aqaba-to-tabuk": "Private transfer, Aqaba, Jordan to Tabuk — ~270 km via the Al Durrah crossing and Haql. Fixed fare in writing, border fees included, 24/7.",
