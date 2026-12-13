@@ -18,7 +18,7 @@ const TIP_ICON: Record<Tip["icon"], typeof Clock> = {
 };
 
 const VEHICLES = [
-  { name: "Executive Sedan", note: "Toyota Camry / Ford — 2025–26", img: "/fleet/toyota-camry.webp", icon: Car },
+  { name: "Executive Sedan", note: "Toyota Camry / Ford Taurus", img: "/fleet/toyota-camry.webp", icon: Car },
   { name: "Family SUV", note: "GMC Yukon", img: "/fleet/gmc-yukon-xl.webp", icon: Users },
   { name: "Group Van", note: "Hyundai Staria", img: "/fleet/hyundai-staria.webp", icon: Briefcase },
 ];

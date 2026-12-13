@@ -156,6 +156,9 @@ export const ROUTE_ANSWERS: Record<string, RouteAnswers> = {
       { q: "Is there a natural halfway stop between Madinah and Riyadh?", a: "The Qassim region, around Buraydah, is the usual place for a longer meal or prayer break. Ask for the stop when you book so it is included in the plan." },
       { q: "Should I fly instead?", a: "For one or two people with light bags, flying is quicker. A car is simpler for larger families, elderly travellers who want one seat from hotel to home, or heavy luggage." },
       { q: "Can you drop me at King Khalid International Airport?", a: "Yes. Share the flight time and choose a departure from Madinah with a wide margin, since this is a long road day before a flight." },
+      // 2026-12-13 C1: Madinah-side questions the forward page does not answer.
+      { q: "Can we make one last visit in Madinah before leaving?", a: "Yes. A short stop, for example at Quba Mosque, can be added before the car leaves the city. Tell us when you book so the pickup time and the fare include it." },
+      { q: "We are a large family with Umrah luggage. Which vehicle fits?", a: "Zamzam cartons and several suitcases fill a sedan quickly. A full-size SUV suits most families of up to seven; a van suits bigger groups. Send the number of people and bags and we suggest the vehicle before quoting." },
     ],
     links: [
       { href: "/routes/riyadh-to-madinah", label: "Riyadh to Madinah" },

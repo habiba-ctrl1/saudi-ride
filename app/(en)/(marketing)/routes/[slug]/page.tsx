@@ -1628,17 +1628,22 @@ const ROUTE_CONTENT: Record<string, { tldr: string; tldrFacts: { label: string; 
     ],
   },
   "madinah-to-riyadh": {
-    tldr: "A taxi from Madinah to Riyadh is about 840 km and takes roughly 7.5 hours. The fare is fixed, confirmed on WhatsApp door-to-door, with prayer and rest stops included on the long-distance journey.",
+    // 2026-12-13 C1 (seo/PROPOSAL-INDEXING-KUWAIT-2026-12-13.md): was a near-mirror of
+    // riyadh-to-madinah (70% overlap, GSC "Crawled – currently not indexed"). Rewritten from the
+    // Madinah side. Facts: 840 km / 450 min (routes.ts); luggage help, 24 h free cancellation,
+    // fixed fare, 15–30 min free waiting (seo/facts.md).
+    tldr: "Madinah to Riyadh is about 840 km by road — roughly 7.5 hours of driving, plus prayer and meal stops. A private car collects you from your hotel in the Markaziyah area around Masjid an-Nabawi, a home in Madinah or Madinah Airport (MED), and drives to any Riyadh address or King Khalid International Airport (RUH). One fixed fare is agreed on WhatsApp before you book.",
     tldrFacts: [
       { label: "Distance", value: "~840 km" },
-      { label: "Time", value: "~7.5 hours" },
+      { label: "Driving time", value: "~7.5 hours" },
+      { label: "Pickup", value: "Hotel, home or MED" },
       { label: "Fare", value: "On WhatsApp" },
-      { label: "Hours", value: "24/7" },
     ],
     faqs: [
-      { question: "How long is the drive from Madinah to Riyadh?", answer: "Madinah to Riyadh is about 840 km — roughly a 7.5-hour drive, with prayer and rest stops along the way." },
-      { question: "How much is a taxi from Madinah to Riyadh?", answer: "The fare is fixed, confirmed on WhatsApp for a sedan, confirmed before booking, with SUVs and vans for families and luggage." },
-      { question: "Is this comfortable for families?", answer: "Yes. We use spacious, air-conditioned SUVs and vans for long trips, and the driver takes regular rest stops for comfort." },
+      { question: "What time should we leave Madinah for Riyadh?", answer: "Most travellers leave in the early morning, after Fajr, so they reach Riyadh in the afternoon even with stops. If you are flying out of RUH, work back from the flight: allow the full road day plus a wide margin, and we confirm the pickup time with you on WhatsApp." },
+      { question: "Can the driver collect us from a hotel next to Masjid an-Nabawi?", answer: "Yes. Send the hotel name and the driver confirms the closest point the car can reach in the Markaziyah area, then helps carry your luggage to the vehicle. Pickups close to prayer times can take longer, so leave a little slack." },
+      { question: "Where in Riyadh can you drop us?", answer: "Any address in Riyadh: a home in the north or east of the city, a hotel in Olaya or on King Fahd Road, an office in KAFD, or the departures area at King Khalid International Airport (RUH)." },
+      { question: "How is the Madinah to Riyadh fare set?", answer: "It is one fixed price for the whole vehicle — sedan, SUV or van — agreed on WhatsApp before you book. There is no meter and no surge, and cancellation is free up to 24 hours before pickup." },
     ],
   },
   "madinah-to-tabuk": {
@@ -2392,8 +2397,8 @@ export default async function RouteDetailsPage({ params }: PageProps) {
   const distanceGuide = DISTANCE_GUIDES.find((d) => d.routeSlug === slug);
 
   const vehicles = [
-    { name: "Executive Sedan", note: "Latest Toyota Camry / Ford — 2025–26 models", key: "SEDAN", pax: 3, luggage: 2, img: "/fleet/toyota-camry.webp" },
-    { name: "Family SUV", note: "GMC Yukon / Suburban — spacious & premium", key: "SUV", pax: fleetCapacity("gmc-yukon-xl").passengers, luggage: fleetCapacity("gmc-yukon-xl").luggage, img: "/fleet/gmc-yukon-xl.webp" },
+    { name: "Executive Sedan", note: "Toyota Camry / Ford Taurus — executive sedan", key: "SEDAN", pax: 3, luggage: 2, img: "/fleet/toyota-camry.webp" },
+    { name: "Family SUV", note: "GMC Yukon XL / Cadillac Escalade — spacious & premium", key: "SUV", pax: fleetCapacity("gmc-yukon-xl").passengers, luggage: fleetCapacity("gmc-yukon-xl").luggage, img: "/fleet/gmc-yukon-xl.webp" },
     { name: "Luxury VIP", note: "Mercedes S-Class / Lexus — subject to route", key: "LUXURY", pax: 3, luggage: 3, img: "/fleet/mercedes-s-class.webp" },
     { name: "Group Van", note: "Hyundai Staria — comfortable for groups", key: "VAN", pax: 7, luggage: 7, img: "/fleet/hyundai-staria.webp" },
   ];
