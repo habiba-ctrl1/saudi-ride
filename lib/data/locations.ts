@@ -36,6 +36,7 @@ export const CITY_DETAILS: Record<string, { name: string, nameAr: string, image:
       { question: "Is taxi available in Makkah 24/7?", answer: "Yes, transfers in Makkah are available around the clock for hotel transfers, airport returns, intercity trips, and Ziyarat — with your fare confirmed before you book, no surge." }
     ],
     relatedLinks: [
+      { href: "/routes/makkah-to-abha", label: "Makkah to Abha private car" },
       { href: "/routes/jeddah-airport-to-makkah", label: "Jeddah Airport to Makkah taxi" },
       { href: "/routes/makkah-to-madinah", label: "Makkah to Madinah private transfer" },
       { href: "/distance/makkah-to-madinah", label: "Makkah to Madinah distance & driving time guide" },
@@ -78,6 +79,7 @@ export const CITY_DETAILS: Record<string, { name: string, nameAr: string, image:
       { question: "Is taxi available in Madinah 24/7?", answer: "Yes, trips run around the clock in Madinah for airport transfers, hotel pickups, Ziyarat, and intercity trips — with your fare confirmed before you book, no surge." }
     ],
     relatedLinks: [
+      { href: "/routes/tabuk-to-madinah", label: "Tabuk to Madinah private car" },
       { href: "/routes/madinah-to-makkah", label: "Madinah to Makkah private transfer" },
       { href: "/distance/makkah-to-madinah", label: "Madinah to Makkah distance & driving time guide" },
       { href: "/services/umrah-transport", label: "Umrah taxi & transport service" },
@@ -136,6 +138,10 @@ export const CITY_DETAILS: Record<string, { name: string, nameAr: string, image:
       { title: "Available 24/7", desc: "Early flight, late meeting, or a midnight airport arrival — Riyadh transfers run around the clock." }
     ],
     relatedLinks: [
+      { href: "/routes/riyadh-to-tabuk", label: "Riyadh to Tabuk private car" },
+      { href: "/routes/riyadh-to-jazan", label: "Riyadh to Jazan private car" },
+      { href: "/routes/riyadh-to-najran", label: "Riyadh to Najran private car" },
+      { href: "/routes/riyadh-to-yanbu", label: "Riyadh to Yanbu private car" },
       { href: "/locations/riyadh/private-driver", label: "Hire a private driver by the hour in Riyadh" },
       { href: "/locations/riyadh/hotel-transfer", label: "Riyadh hotel transfer — Olaya, KAFD & Diplomatic Quarter" },
       { href: "/routes/riyadh-to-abha", label: "Riyadh to Abha private car for summer trips" },
@@ -198,6 +204,8 @@ export const CITY_DETAILS: Record<string, { name: string, nameAr: string, image:
       { title: "Miqat stop for Ihram on request", desc: "Tell your driver in advance and they'll stop on the Jeddah–Makkah road before continuing to the Haram." }
     ],
     relatedLinks: [
+      { href: "/routes/jeddah-to-tabuk", label: "Jeddah to Tabuk private car" },
+      { href: "/routes/taif-to-jeddah", label: "Taif to Jeddah private car" },
       { href: "/routes/jeddah-to-madinah", label: "Jeddah to Madinah taxi" },
       { href: "/routes/jeddah-to-kaec", label: "Jeddah to KAEC (King Abdullah Economic City) taxi" },
       { href: "/routes/jeddah-airport-to-makkah", label: "Jeddah Airport to Makkah taxi" },
@@ -421,6 +429,7 @@ export const CITY_DETAILS: Record<string, { name: string, nameAr: string, image:
       { question: "Is taxi available in Taif 24/7?", answer: "Yes, we operate around the clock in Taif for airport transfers, day trips, and mountain tours — with your fare confirmed on WhatsApp before you book." }
     ],
     relatedLinks: [
+      { href: "/routes/taif-to-jeddah", label: "Taif to Jeddah private car" },
       { href: "/services/makkah-ziyarat", label: "Makkah Ziyarat tours (combine with a Taif day trip)" },
       { href: "/routes/taif-to-makkah", label: "Taif to Makkah private car" },
       { href: "/services/business-executive", label: "Private chauffeur & executive transport" },
@@ -590,6 +599,8 @@ export const CITY_DETAILS: Record<string, { name: string, nameAr: string, image:
       { question: "Can I travel from Abha to Jizan or Najran by private car?", answer: "Yes. Abha to Jizan is about 200 km by road and Najran to Abha about 247 km. Each is a fixed-fare private transfer confirmed on WhatsApp before you book." }
     ],
     relatedLinks: [
+      { href: "/routes/abha-to-riyadh", label: "Abha to Riyadh private car" },
+      { href: "/routes/makkah-to-abha", label: "Makkah to Abha private car" },
       { href: "/airports/abha-regional", label: "Abha airport (AHB) pickups" },
       { href: "/routes/riyadh-to-abha", label: "Riyadh to Abha private car" },
       { href: "/routes/abha-to-jizan", label: "Abha to Jizan private transfer" },
@@ -634,6 +645,7 @@ export const CITY_DETAILS: Record<string, { name: string, nameAr: string, image:
       { question: "Can a company book transfers in Jizan with an invoice?", answer: "Yes. Email an RFQ for a written quote. Corporate invoicing can be arranged through our sister company." }
     ],
     relatedLinks: [
+      { href: "/routes/riyadh-to-jazan", label: "Riyadh to Jazan private car" },
       { href: "/airports/jizan-regional", label: "Jizan airport (GIZ) transfers" },
       { href: "/routes/abha-to-jizan", label: "Abha to Jizan private transfer" },
       { href: "/routes/jazan-to-jeddah", label: "Jazan to Jeddah and JED airport by private car" },
@@ -677,6 +689,9 @@ export const CITY_DETAILS: Record<string, { name: string, nameAr: string, image:
       { question: "Is executive transport available in Tabuk 24/7?", answer: "Yes, we provide round-the-clock taxi and executive car service in Tabuk for airport transfers, NEOM business trips, and cross-border journeys — with your fare confirmed on WhatsApp before you book." }
     ],
     relatedLinks: [
+      { href: "/routes/riyadh-to-tabuk", label: "Riyadh to Tabuk private car" },
+      { href: "/routes/jeddah-to-tabuk", label: "Jeddah to Tabuk private car" },
+      { href: "/routes/tabuk-to-madinah", label: "Tabuk to Madinah private car" },
       { href: "/locations/neom", label: "NEOM transportation guide" },
       { href: "/routes/tabuk-airport-to-neom", label: "Tabuk Airport to NEOM transfer" },
       { href: "/cross-border/saudi-to-jordan", label: "Tabuk to Jordan — Al Durrah border transfers" },

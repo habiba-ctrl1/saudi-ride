@@ -127,6 +127,7 @@ export const AR_MADINAH_CORRIDORS: { slug: string; label: string; note: string }
   { slug: "riyadh-to-madinah", label: "الرياض ← المدينة", note: "من الرياض إلى فندقك في المدينة في مركبة واحدة." },
   { slug: "madinah-to-yanbu", label: "المدينة ← ينبع", note: "غرباً إلى ساحل البحر الأحمر." },
   { slug: "madinah-to-tabuk", label: "المدينة ← تبوك", note: "شمال غرب باتجاه تبوك ثم نيوم." },
+  { slug: "tabuk-to-madinah", label: "تبوك ← المدينة", note: "من تبوك جنوباً إلى فندقك في المدينة." },
 ];
 
 export const AR_ZIYARAT_STOPS = ZIYARAT_STOPS.filter((s) => s.id !== "dhul-hulayfah").map((s) => ({
