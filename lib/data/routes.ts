@@ -752,6 +752,24 @@ export const ROUTES_DATA = [
     descriptionAr: "نقل العودة من مدينة الجبيل الصناعية إلى مطار الملك فهد الدولي.",
     slug: "jubail-to-dammam-airport",
   },
+  // Added 2026-12-14. GSC: "jubail to riyadh taxi fare / price" shows up on
+  // /locations/jubail (pos 27-55) with no route page to answer it. Road figure
+  // is an estimate from two published route planners (Rome2Rio ~452 km / 4h06,
+  // Himmera ~474 km / 4h15, read 2026-12-14); OSRM was not reachable. One page
+  // covers both directions, so there is no riyadh-to-jubail twin.
+  {
+    fromCity: "Jubail",
+    toCity: "Riyadh",
+    fromCityAr: "الجبيل",
+    toCityAr: "الرياض",
+    distance: 460,
+    duration: 250,
+    basePrice: 0,
+    popular: false,
+    description: "Private car with a driver from Jubail Industrial City to Riyadh — door to door from your camp, hotel or site to your Riyadh office, hotel or King Khalid International Airport.",
+    descriptionAr: "سيارة خاصة مع سائق من الجبيل إلى الرياض — من الباب إلى الباب.",
+    slug: "jubail-to-riyadh",
+  },
   {
     fromCity: "Dammam Airport",
     toCity: "Dhahran",

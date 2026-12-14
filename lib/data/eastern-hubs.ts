@@ -335,6 +335,7 @@ export const JUBAIL_HUB: RegionalHubConfig = {
     { slug: "dammam-airport-to-jubail", label: "DMM Airport → Jubail", note: "Arrivals heading north to Jubail." },
     { slug: "jubail-to-dammam-airport", label: "Jubail → DMM Airport", note: "Departures, planned back from the flight." },
     { slug: "jubail-to-kuwait", label: "Jubail → Kuwait City", note: "North along the coast through the Kuwait border." },
+    { slug: "jubail-to-riyadh", label: "Jubail → Riyadh", note: "Door to door to the capital or RUH airport." },
   ],
   routesFootnote: "For Dammam, Al Khobar and Dhahran, use the hub: Dammam & Eastern Province.",
   compare: {
@@ -380,6 +381,7 @@ export const JUBAIL_HUB: RegionalHubConfig = {
   related: [
     { href: "/routes/dammam-airport-to-jubail", label: "Dammam Airport to Jubail transfer" },
     { href: "/routes/jubail-to-kuwait", label: "Jubail to Kuwait City private transfer" },
+    { href: "/routes/jubail-to-riyadh", label: "Jubail to Riyadh private car" },
     { href: "/cross-border/saudi-to-kuwait", label: "Jubail and Eastern Province to Kuwait by car" },
     { href: "/locations/dammam", label: "Dammam & Eastern Province" },
     { href: "/locations/dhahran", label: "Dhahran visitor transport" },

@@ -108,6 +108,13 @@ const LEAD_FORM_CONFIG: Record<string, { heading: string; blurb: string; pickup:
     pickup: "Dammam",
     dropoff: "Makkah",
   },
+  "jubail-to-riyadh": {
+    heading: "Get your Jubail to Riyadh quote",
+    blurb:
+      "Send your pickup in Jubail (camp, hotel or site gate), your Riyadh address or flight, the date and how many people and bags. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Jubail",
+    dropoff: "Riyadh",
+  },
   "dammam-to-riyadh": {
     heading: "Get your Dammam to Riyadh quote",
     blurb:
@@ -583,6 +590,14 @@ Thank you.`,
     waPrefill: `Salam! Corporate transfer enquiry — Riyadh / Dammam (Eastern Province).\n• Company: \n• Trip(s) & dates: \n• Passengers per trip: \n• Vehicle (Executive sedan / SUV / Van): \n• Email (for written quote): \n• Invoicing needed (VAT / PO)? : `,
     emailSubject: "Corporate transfer RFQ — Riyadh–Dammam",
     emailBody: `Hello Taxi Saudi Arabia team,\n\nWe'd like a written quote for corporate transfers on the Riyadh–Dammam / Eastern Province corridor.\n\n• Company name: \n• Contact name & role: \n• Trip(s) & dates: \n• Passengers per trip: \n• Vehicle preference (Executive sedan / SUV / Van): \n• VAT number: \n• PO reference: \n\nPlease confirm invoicing details and a fixed fare before booking.\n\nThank you.`,
+  },
+  "jubail-to-riyadh": {
+    heading: "Moving engineers or a project team between Jubail and Riyadh?",
+    intro:
+      "Contractors and visiting teams can get a written quote by email: executive sedans, full-size SUVs and vans through our partner network, one point of contact, and a fixed fare before booking. Give the company and site name so the pickup point is agreed in advance; site access is arranged by your host. Corporate invoicing can be arranged through our sister company.",
+    waPrefill: `Salam! Corporate transfer enquiry — Jubail to Riyadh.\n• Company: \n• Pickup (camp / hotel / site gate): \n• Riyadh drop-off (office / hotel / RUH flight): \n• Trip(s) & dates: \n• Passengers & equipment: \n• Vehicle (Executive sedan / SUV / Van): \n• Email (for written quote): \n• Invoicing needed (VAT / PO)? : `,
+    emailSubject: "Corporate transfer RFQ — Jubail to Riyadh",
+    emailBody: `Hello Taxi Saudi Arabia team,\n\nWe'd like a written quote for corporate transfers between Jubail and Riyadh.\n\n• Company name: \n• Contact name & role: \n• Pickup in Jubail (camp / hotel / site): \n• Riyadh drop-off: \n• Trip(s) & dates: \n• Passengers per trip: \n• Vehicle preference (Executive sedan / SUV / Van): \n• VAT number: \n• PO reference: \n\nPlease confirm invoicing details and a fixed fare before booking.\n\nThank you.`,
   },
   "dammam-to-riyadh": {
     heading: "Sending staff from the Eastern Province to Riyadh?",
@@ -1373,6 +1388,26 @@ const ROUTE_CONTENT: Record<string, { tldr: string; tldrFacts: { label: string; 
       { question: "Does this route also serve Dammam and Dhahran?", answer: "Yes. Al Khobar, Dammam, and Dhahran form one metro area, so we can drop you anywhere across the three cities — just confirm your district." },
     ],
   },
+  // Added 2026-12-14. Distance/time are estimates (see routes.ts comment); the
+  // copy says "about" and names the range. Business facts as for dammam-to-riyadh.
+  "jubail-to-riyadh": {
+    tldr: "A private car from Jubail to Riyadh is about 450 to 475 km by road, roughly 4 to 4.5 hours, down the coast towards Dammam and then west on Highway 40. The driver collects you from your camp, hotel or site gate in Jubail and takes you to your Riyadh office, hotel or King Khalid International Airport (RUH). The car is for your party only, and the fare is fixed and confirmed on WhatsApp before you book. The same trip runs from Riyadh to Jubail.",
+    tldrFacts: [
+      { label: "Distance", value: "~450–475 km" },
+      { label: "Time", value: "~4–4.5 hours" },
+      { label: "Pickup", value: "Camp · hotel · site gate" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Jubail from Riyadh by road?", answer: "About 450 to 475 km, which is roughly 4 to 4.5 hours of driving. The exact figure depends on where in Jubail you start (Jubail City, Industrial City I or II) and where in Riyadh you are going." },
+      { question: "How much is a taxi from Jubail to Riyadh?", answer: "The fare depends on the vehicle and your exact pickup and drop-off points. Send them on WhatsApp with the date and passenger count, and we confirm one fixed fare for the whole car before you book. There is no meter and no surge." },
+      { question: "Can you collect me from a camp or a plant gate in Jubail Industrial City?", answer: "Yes. Give us the company and site name when you ask for a quote, and we agree the pickup point with you in advance. Access to a site is arranged by your host, so the driver meets you at the gate or the point your host gives." },
+      { question: "Can the driver take me straight to Riyadh airport for a flight?", answer: "Yes. The drop-off can be King Khalid International Airport (RUH). Share your flight time and we work the Jubail pickup back from it, with a margin for a drive of more than four hours." },
+      { question: "Do you also run Riyadh to Jubail?", answer: "Yes. The same private car runs in the other direction, from your Riyadh address or RUH arrivals to your hotel, camp or site in Jubail. Ask for a quote with the Riyadh pickup and the Jubail address." },
+      { question: "Which vehicle suits tools, samples or extra luggage?", answer: "An executive sedan suits one to three people with normal bags. A full-size SUV or a van suits a small crew, more luggage or equipment cases. Tell us what you are carrying and we confirm the right category." },
+      { question: "How do I pay, and can I cancel?", answer: "You can pay cash to the driver or by bank transfer, and an electronic receipt is available on request. Cancellation is free up to 24 hours before pickup." },
+    ],
+  },
   // Added 2026-11-16. Distance/time mirror riyadh-to-dammam in lib/data/routes.ts.
   // Business facts (cancellation, payment, languages, invoicing wording) are
   // from seo/facts.md / CLAUDE.md sections 14 and 17 only.
@@ -2006,6 +2041,16 @@ const MORE_RIYADH_ROUTES: { slug: string; label: string; distance: number; price
 
 
 const EP_RIYADH_LINKS: Record<string, { heading: string; links: { href: string; label: string }[] }> = {
+  "jubail-to-riyadh": {
+    heading: "Planning the Jubail to Riyadh trip",
+    links: [
+      { href: "/locations/jubail", label: "Private cars in and around Jubail" },
+      { href: "/routes/jubail-to-dammam-airport", label: "Flying instead: Jubail to Dammam Airport (DMM)" },
+      { href: "/routes/dammam-to-riyadh", label: "Starting in Dammam: Dammam to Riyadh taxi" },
+      { href: "/airports/king-khalid-riyadh", label: "Going on to a flight at King Khalid Airport (RUH)" },
+      { href: "/routes/riyadh-to-dammam", label: "Riyadh to the Eastern Province" },
+    ],
+  },
   "dammam-to-riyadh": {
     heading: "Planning the Dammam to Riyadh trip",
     links: [
@@ -2014,6 +2059,7 @@ const EP_RIYADH_LINKS: Record<string, { heading: string; links: { href: string; 
       { href: "/blog/riyadh-to-dammam-taxi-price-train-or-flight", label: "Car, train or flight between Riyadh and Dammam" },
       { href: "/airports/king-khalid-riyadh", label: "Arriving at King Khalid International Airport (RUH)" },
       { href: "/routes/alkhobar-to-riyadh", label: "Starting in Al Khobar instead" },
+      { href: "/routes/jubail-to-riyadh", label: "Starting in Jubail: Jubail to Riyadh" },
       { href: "/locations/dammam", label: "Car service within Dammam" },
       // 2026-12-13 L6b: dammam-to-jeddah had only 6 inbound links ("Discovered – not indexed").
       { href: "/routes/dammam-to-jeddah", label: "Dammam to Jeddah across the Kingdom" },
@@ -2169,6 +2215,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "jeddah-airport-to-makkah": "Taxi Jeddah Airport to Makkah — Fare, Distance & Booking",
     "makkah-to-madinah": "Taxi Makkah to Madinah — Fare on WhatsApp",
     "riyadh-to-dammam": "Riyadh to Dammam Taxi | Private Car & Chauffeur",
+    // 2026-12-14: new page; GSC shows "jubail to riyadh taxi fare / price" with no page to answer it.
+    "jubail-to-riyadh": "Jubail to Riyadh Taxi — Private Car with Driver, About 460 km",
     // 2026-12-14: top query is "dammam to riyadh taxi price one way" (pos ~9, 0 clicks); route page ranks ~16 for "dammam to riyadh taxi".
     "dammam-to-riyadh": "Dammam to Riyadh Taxi — One Way, 410 km, Private Car",
     "alkhobar-to-riyadh": "Al Khobar to Riyadh Taxi | Private Car with Driver",
@@ -2249,6 +2297,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "bahrain-to-dammam-airport": "Bahrain to Dammam Airport taxi — private car over the King Fahd Causeway to DMM departures, ~105 km, timed for check-in. Causeway toll included.",
     "riyadh-to-taif": "Private car from Riyadh to Taif — about 785 km on Highway 40, roughly 8 hours, door to door with rest stops. One fixed fare agreed on WhatsApp before booking.",
     "riyadh-to-dammam": "Private Riyadh to Dammam transfer by sedan, SUV or van. Fixed fare agreed on WhatsApp before booking. Free cancellation up to 24 hours before pickup.",
+    "jubail-to-riyadh": "Jubail to Riyadh taxi: private car from your camp, hotel or site gate to Riyadh or RUH airport. About 450–475 km, 4–4.5 hours. Fixed fare on WhatsApp, 24/7.",
     "dammam-to-riyadh": "Dammam to Riyadh taxi, one way: ~410 km, about 4 hours, door to door from Dammam, Khobar or Dhahran. Fixed fare on WhatsApp, free cancellation up to 24 hours.",
     "alkhobar-to-riyadh": "Al Khobar to Riyadh taxi — about 400 km, roughly 3 hr 40 min, from your Khobar address to Riyadh or RUH airport. Fixed fare confirmed on WhatsApp before booking.",
     "dammam-to-makkah": "Dammam to Makkah private car — about 1,280 km, around 12 hours, from Dammam, Khobar or Dhahran to your Makkah hotel. Fixed fare on WhatsApp; Miqat stop planned.",
@@ -2701,7 +2750,7 @@ export default async function RouteDetailsPage({ params }: PageProps) {
 
                 <h1 className="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight tracking-tight text-white">
                   {route.fromCity} <span className="text-[#FACC15]">to</span> {route.toCity}
-                  {slug === "riyadh-to-dammam" || slug === "dammam-to-riyadh" || slug === "alkhobar-to-riyadh" || slug === "dammam-to-makkah" || slug === "kuwait-to-dammam" || slug === "kuwait-to-riyadh" ? " Taxi" : MAKKAH_ROUTE_META[slug] ? " Private Transfer" : ""}
+                  {slug === "riyadh-to-dammam" || slug === "dammam-to-riyadh" || slug === "jubail-to-riyadh" || slug === "alkhobar-to-riyadh" || slug === "dammam-to-makkah" || slug === "kuwait-to-dammam" || slug === "kuwait-to-riyadh" ? " Taxi" : MAKKAH_ROUTE_META[slug] ? " Private Transfer" : ""}
                 </h1>
 
                 <p className="text-sm sm:text-base text-white/85 leading-relaxed font-normal max-w-lg">
