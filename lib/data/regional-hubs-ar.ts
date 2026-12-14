@@ -490,6 +490,7 @@ export const AR_RIYADH_HUB: ArHubConfig = {
   related: [
     { href: arRouteHref("riyadh-airport-to-city"), label: "تاكسي مطار الرياض إلى المدينة" },
     { href: arRouteHref("riyadh-to-dammam"), label: "من الرياض إلى الدمام" },
+    { href: arRouteHref("riyadh-to-jeddah"), label: "من الرياض إلى جدة" },
     { href: "/ar/routes/riyadh-to-kuwait", label: "من الرياض إلى الكويت" },
     { href: "/ar/routes/riyadh-to-abudhabi", label: "من الرياض إلى أبوظبي" },
     { href: "/ar/locations/dammam", label: "تاكسي الدمام والخبر" },
