@@ -138,6 +138,7 @@ export const CITY_DETAILS: Record<string, { name: string, nameAr: string, image:
     relatedLinks: [
       { href: "/locations/riyadh/private-driver", label: "Hire a private driver by the hour in Riyadh" },
       { href: "/locations/riyadh/hotel-transfer", label: "Riyadh hotel transfer — Olaya, KAFD & Diplomatic Quarter" },
+      { href: "/routes/riyadh-to-abha", label: "Riyadh to Abha private car for summer trips" },
       { href: "/airports/king-khalid-riyadh", label: "King Khalid International Airport (RUH) transfers" },
       { href: "/services/car-recovery/riyadh", label: "Riyadh car recovery & tow truck (satha)" },
       { href: "/locations/riyadh/diriyah", label: "Riyadh to Diriyah taxi & heritage transfer" },
@@ -251,6 +252,7 @@ export const CITY_DETAILS: Record<string, { name: string, nameAr: string, image:
       { href: "/locations/jubail", label: "Jubail — Industrial City taxi & corporate accounts" },
       { href: "/cross-border/saudi-to-bahrain", label: "Dammam to Bahrain and other causeway transfers" },
       { href: "/cross-border/saudi-to-qatar", label: "Eastern Province to Doha, Qatar by car" },
+      { href: "/routes/dammam-to-alahsa", label: "Dammam to Al Ahsa (Hofuf) private car" },
       { href: "/locations/alkhobar", label: "Al Khobar taxi & Bahrain causeway transfers" },
       { href: "/distance/riyadh-to-dammam", label: "Riyadh to Dammam distance & driving time guide" },
       { href: "/routes/dammam-to-manama", label: "Dammam to Manama, Bahrain taxi" },
@@ -589,6 +591,7 @@ export const CITY_DETAILS: Record<string, { name: string, nameAr: string, image:
     ],
     relatedLinks: [
       { href: "/airports/abha-regional", label: "Abha airport (AHB) pickups" },
+      { href: "/routes/riyadh-to-abha", label: "Riyadh to Abha private car" },
       { href: "/routes/abha-to-jizan", label: "Abha to Jizan private transfer" },
       { href: "/routes/najran-to-abha", label: "Najran to Abha private transfer" },
       { href: "/routes/abha-to-jeddah", label: "Abha to Jeddah car with driver" },
