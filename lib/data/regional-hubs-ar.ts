@@ -176,6 +176,7 @@ export const AR_DAMMAM_HUB: ArHubConfig = {
     { href: arRouteHref("riyadh-to-dammam"), label: "تاكسي من الرياض إلى الدمام" },
     { href: arRouteHref("dammam-airport-to-bahrain"), label: "مطار الدمام إلى البحرين" },
     { href: arRouteHref("alkhobar-to-doha"), label: "من الخبر إلى الدوحة" },
+    { href: arRouteHref("dammam-to-alahsa"), label: "من الدمام إلى الأحساء" },
     // 2026-12-14: Rampify/GSC list these three Arabic cross-border pages as
     // unknown to Google; this hub is their closest parent. Direct /ar paths
     // because arRouteHref only knows AR_ROUTE_CONTENT, not the cross-border set.
@@ -498,6 +499,8 @@ export const AR_RIYADH_HUB: ArHubConfig = {
     { href: arRouteHref("riyadh-to-dammam"), label: "من الرياض إلى الدمام" },
     { href: arRouteHref("riyadh-to-jeddah"), label: "من الرياض إلى جدة" },
     { href: arRouteHref("riyadh-to-alkhobar"), label: "من الرياض إلى الخبر" },
+    { href: arRouteHref("riyadh-to-buraydah"), label: "من الرياض إلى القصيم وبريدة" },
+    { href: arRouteHref("riyadh-to-abha"), label: "من الرياض إلى أبها" },
     { href: "/ar/routes/riyadh-to-kuwait", label: "من الرياض إلى الكويت" },
     { href: "/ar/routes/riyadh-to-abudhabi", label: "من الرياض إلى أبوظبي" },
     { href: "/ar/locations/dammam", label: "تاكسي الدمام والخبر" },
