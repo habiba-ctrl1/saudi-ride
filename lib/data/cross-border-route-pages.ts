@@ -1982,6 +1982,19 @@ export const CROSS_BORDER_ROUTE_PAGES: Record<string, CrossBorderRoutePageData> 
       { label: "Drop-off", title: "Kuwait City", desc: "Salmiya, Kuwait City centre, Hawalli or Kuwait International Airport.", km: 436, kind: "destination" },
     ],
     dropoffs: { ...KUWAIT_DROPOFFS, intro: "From Dammam you enter Kuwait at Nuwaiseeb and reach Fahaheel and Ahmadi first, then the city." },
+    // 2026-12-14 C5: owner confirmed partners cover Al Khobar and Al Ahsa → Kuwait (seo/facts.md).
+    // Dammam row = routes.ts (436 km, 4h 10m). Other rows = routes.ts figure + OSRM difference
+    // vs Dammam centre (Khobar +18 km/+12 min, Hofuf +133 km/+87 min to Kuwait City,
+    // measured 2026-12-14), rounded to 5 km / 10 min. Same Al Khafji–Nuwaiseeb crossing.
+    pickupPoints: {
+      heading: "Distance to Kuwait City by Eastern Province pickup",
+      intro: "The same car and driver can start from Dammam, Al Khobar or Al Ahsa. All three use the Al Khafji–Nuwaiseeb crossing; only the first leg changes.",
+      rows: [
+        { name: "Dammam", km: 436, drive: "4h 10m" },
+        { name: "Al Khobar / Dhahran", km: 455, drive: "4h 20m" },
+        { name: "Al Ahsa (Hofuf)", km: 570, drive: "5h 40m" },
+      ],
+    },
     whoBooks: [
       { title: "Families visiting Kuwait", desc: "SUV or van with luggage, door to door." },
       { title: "Business travellers", desc: "Executive sedan, written quote for companies." },
@@ -1997,6 +2010,7 @@ export const CROSS_BORDER_ROUTE_PAGES: Record<string, CrossBorderRoutePageData> 
       { question: "Is there a cheaper option?", answer: "Yes — border drop-off at the Saudi side of Al Khafji at a lower fare; you arrange your own onward transport." },
       { question: "What is included in the fare?", answer: "The car, the driver, vehicle border crossing fees and 15–30 minutes of free waiting. Personal visa fees are not included." },
       { question: "Can I travel from Al Khobar or Dhahran to Kuwait?", answer: "Yes. Pickups in Al Khobar and Dhahran are booked on this route with your exact address; the road north is the same." },
+      { question: "Can I go from Al Ahsa (Hofuf) to Kuwait by car?", answer: "Yes. The driver collects you in Hofuf or anywhere in Al Ahsa and drives north to the Al Khafji–Nuwaiseeb crossing. It is about 570 km to Kuwait City, roughly 5 hours 40 minutes of driving plus border time, so a morning start is best." },
     ],
     related: [
       { href: "/routes/kuwait-to-dammam", label: "Return: Kuwait to Dammam" },
