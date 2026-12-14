@@ -1044,7 +1044,18 @@ export const CROSS_BORDER_ROUTE_PAGES: Record<string, CrossBorderRoutePageData> 
       { question: "How long is the drive from DMM to Doha?", answer: "Roughly 4 hours 10 minutes of driving plus border time." },
       { question: "Are border fees included?", answer: "Yes, vehicle border crossing fees are included in the fixed fare." },
       { question: "What documents do I need?", answer: "A valid passport or accepted ID and the right to enter Qatar for every passenger. Check official sources before travel — we do not arrange visas." },
+      // 2026-12-14 C3: airport-specific questions the city-to-Doha pages do not answer.
+      { question: "My flight lands late at night. Can I still go straight to Doha?", answer: "Yes, transfers run 24 hours. After a long flight, some travellers prefer a night in Dammam or Al Khobar and an early start; tell us which you want and we plan the pickup around it." },
+      { question: "Where does the driver meet me at DMM?", answer: "In the arrivals area after you collect your bags and clear customs. The driver's contact and the meeting point are confirmed with you on WhatsApp before you land." },
     ],
+    // 2026-12-14 C3: honest comparison (CLAUDE.md §15). No flight prices or times claimed.
+    tradeOff: {
+      heading: "Fly into Dammam and drive, or fly straight to Doha?",
+      body: [
+        "If a direct flight to Hamad International Airport suits your dates and budget, it is usually the simpler choice for one or two people with light bags.",
+        "Landing at DMM and driving makes sense when the Dammam flight is the better option for you, when you have business in the Eastern Province on the way, or when a family with a lot of luggage would rather keep everything in one car from the airport to the door in Doha.",
+      ],
+    },
     related: [
       { href: "/routes/dammam-airport-to-bahrain", label: "Dammam Airport to Bahrain" },
       { href: "/routes/dammam-to-doha", label: "Dammam city to Doha" },
@@ -1577,7 +1588,18 @@ export const CROSS_BORDER_ROUTE_PAGES: Record<string, CrossBorderRoutePageData> 
       { question: "Where in Bahrain can you pick me up?", answer: "Anywhere on the island — Manama, Seef, Juffair, Muharraq, Riffa and elsewhere." },
       { question: "Is the causeway toll included?", answer: "Yes, the causeway toll for the vehicle is included in the fixed fare." },
       { question: "What documents do I need to cross into Saudi Arabia?", answer: "A valid passport or accepted ID and the right to enter Saudi Arabia for every passenger. Check official sources before travel." },
+      // 2026-12-14 C3: departure-specific questions.
+      { question: "Can you collect me the night before an early-morning DMM flight?", answer: "Yes. Some travellers cross the causeway the evening before and stay near the airport or in Al Khobar; others leave Bahrain in the early hours. Tell us your flight time and we plan whichever you prefer." },
+      { question: "Can the same driver collect me when I fly back into DMM?", answer: "Yes. Book the return from Dammam Airport to Bahrain at the same time and share the return flight number, so the pickup is timed to your landing." },
     ],
+    // 2026-12-14 C3: honest comparison (CLAUDE.md §15). No flight prices or schedules claimed.
+    tradeOff: {
+      heading: "Fly from Dammam or from Bahrain International?",
+      body: [
+        "If your airline flies from Bahrain International Airport at a time that suits you, that avoids the causeway and is usually the easier option.",
+        "DMM makes sense when its flight, fare or destination works better for your trip. Then the main thing is timing: causeway queues vary, so leave a wide margin before check-in.",
+      ],
+    },
     related: [
       { href: "/routes/dammam-airport-to-bahrain", label: "Arriving: Dammam Airport to Bahrain" },
       { href: "/routes/manama-to-dammam", label: "Bahrain to Dammam city" },
