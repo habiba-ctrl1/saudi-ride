@@ -129,6 +129,83 @@ const LEAD_FORM_CONFIG: Record<string, { heading: string; blurb: string; pickup:
     pickup: "Dammam",
     dropoff: "Al Ahsa",
   },
+  "abha-to-riyadh": {
+    heading: "Get your Abha to Riyadh quote",
+    blurb:
+      "Send your pickup in Abha, Khamis Mushait or Al Soudah, your Riyadh address or flight, the date, and how many people and bags. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Abha",
+    dropoff: "Riyadh",
+  },
+  "riyadh-to-tabuk": {
+    heading: "Get your Riyadh to Tabuk quote",
+    blurb:
+      "Send your Riyadh pickup, your address in Tabuk, the date, how many people and bags, and whether you want to break the trip overnight. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Riyadh",
+    dropoff: "Tabuk",
+  },
+  "riyadh-to-jazan": {
+    heading: "Get your Riyadh to Jazan quote",
+    blurb:
+      "Send your Riyadh pickup, your address in Jazan, the date, how many people and bags, and whether you want an overnight stop in Abha. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Riyadh",
+    dropoff: "Jazan",
+  },
+  "jeddah-to-tabuk": {
+    heading: "Get your Jeddah to Tabuk quote",
+    blurb:
+      "Send your Jeddah pickup or flight, your address in Tabuk, the date, how many people and bags, and whether you want an overnight stop. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Jeddah",
+    dropoff: "Tabuk",
+  },
+  "hail-to-riyadh": {
+    heading: "Get your Hail to Riyadh quote",
+    blurb:
+      "Send your pickup in Hail, your Riyadh address or flight, the date, and how many people and bags. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Hail",
+    dropoff: "Riyadh",
+  },
+  "alahsa-to-riyadh": {
+    heading: "Get your Al Ahsa to Riyadh quote",
+    blurb:
+      "Send your pickup in Hofuf or Mubarraz, your Riyadh address or flight, the date, and whether you need the car back the same day. We confirm one fixed fare on WhatsApp before you book.",
+    pickup: "Al Ahsa",
+    dropoff: "Riyadh",
+  },
+  "taif-to-jeddah": {
+    heading: "Get your Taif to Jeddah quote",
+    blurb:
+      "Send your pickup in Taif, Al Hada or Al Shafa, your Jeddah address or flight, the date, and how many people and bags. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Taif",
+    dropoff: "Jeddah",
+  },
+  "tabuk-to-madinah": {
+    heading: "Get your Tabuk to Madinah quote",
+    blurb:
+      "Send your pickup in Tabuk, your hotel in Madinah or your flight, the date, and how many people and bags. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Tabuk",
+    dropoff: "Madinah",
+  },
+  "riyadh-to-yanbu": {
+    heading: "Get your Riyadh to Yanbu quote",
+    blurb:
+      "Send your Riyadh pickup, your address or site in Yanbu, the date, how many people and bags, and whether you want a stop in Madinah. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Riyadh",
+    dropoff: "Yanbu",
+  },
+  "riyadh-to-najran": {
+    heading: "Get your Riyadh to Najran quote",
+    blurb:
+      "Send your Riyadh pickup, your address in Najran, the date, and how many people and bags. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Riyadh",
+    dropoff: "Najran",
+  },
+  "makkah-to-abha": {
+    heading: "Get your Makkah to Abha quote",
+    blurb:
+      "Send your hotel in Makkah, your address in Abha, Khamis Mushait or Al Soudah, the date, and how many people and bags. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Makkah",
+    dropoff: "Abha",
+  },
   "jubail-to-riyadh": {
     heading: "Get your Jubail to Riyadh quote",
     blurb:
@@ -1474,6 +1551,197 @@ const ROUTE_CONTENT: Record<string, { tldr: string; tldrFacts: { label: string; 
       { question: "How do I pay, and can I cancel?", answer: "You can pay cash to the driver or by bank transfer, and an electronic receipt is available on request. Cancellation is free up to 24 hours before pickup." },
     ],
   },
+  // Added 2026-12-15. Return of riyadh-to-abha, same figures (Himmera 954 km / 7h49, Rome2Rio ~946 km).
+  "abha-to-riyadh": {
+    tldr: "A private car from Abha to Riyadh is about 950 km by road, roughly 8 hours of driving plus rest and prayer stops, north-east out of the Asir mountains to the capital. The driver collects you from your home or hotel in Abha, Khamis Mushait or Al Soudah and takes you to your Riyadh address or King Khalid International Airport (RUH). The car is for your party only, and the fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~950 km" },
+      { label: "Driving", value: "~8 hrs + stops" },
+      { label: "Pickup", value: "Abha · Khamis Mushait · Al Soudah" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Abha from Riyadh by car?", answer: "About 950 km, which is roughly 8 hours of driving. With rest, prayer and meal stops, most families spend a full day on the road." },
+      { question: "Is a private car better than flying from Abha to Riyadh?", answer: "The flight is quicker in the air. A private car makes more sense when you are five or more people, have a lot of luggage, are travelling with older relatives or small children, or want to stop where you like. It also runs door to door, with no trips to and from the airport." },
+      { question: "Can you collect us from Khamis Mushait or Al Soudah?", answer: "Yes. Khamis Mushait is next to Abha and Al Soudah is in the mountains above the city. Send the address or hotel name when you ask for a quote." },
+      { question: "Do you have a car for seven people with luggage?", answer: "Yes. A GMC Yukon XL takes up to seven people with luggage, and a Hyundai Staria suits larger families, through our partner network. Tell us how many people and bags, and we confirm the right car for your date." },
+      { question: "Can you drop us at Riyadh airport for a flight?", answer: "Yes. The drop-off can be King Khalid International Airport (RUH). Share your flight time and we plan the Abha pickup back from it, with a wide margin for a drive of about 8 hours." },
+      { question: "How do I pay, and can I cancel?", answer: "You can pay cash to the driver or by bank transfer, and an electronic receipt is available on request. Cancellation is free up to 24 hours before pickup." },
+    ],
+  },
+  // Added 2026-12-15. Himmera 1,311 km / 11h21; Rome2Rio ~1,355 km / 12h53 (read 2026-12-15).
+  "riyadh-to-tabuk": {
+    tldr: "A private car from Riyadh to Tabuk is about 1,300 to 1,350 km by road, roughly 11 to 13 hours of driving before stops, north-west across the Kingdom. Most travellers either start very early or break the trip overnight on the way. The driver collects you in Riyadh and takes you to your address in Tabuk, and the fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~1,300–1,350 km" },
+      { label: "Driving", value: "~11–13 hrs + stops" },
+      { label: "Overnight stop", value: "On request" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Tabuk from Riyadh by road?", answer: "About 1,300 to 1,350 km depending on the route, which is roughly 11 to 13 hours of driving before rest and prayer stops." },
+      { question: "Can we split the drive into two days?", answer: "Yes. On a trip this long, many families prefer an overnight stop on the way. Tell us when you ask for a quote and we price the trip with the stop included." },
+      { question: "Is a private car worth it instead of flying to Tabuk?", answer: "Flying is faster. A private car suits you better when you are moving a family with a lot of luggage, need a car at each end, or want to stop along the way. It also runs door to door." },
+      { question: "Do you have a car for seven people with luggage?", answer: "Yes. A GMC Yukon XL takes up to seven people with luggage, and a Hyundai Staria suits larger families, through our partner network. Tell us how many people and bags, and we confirm the right car for your date." },
+      { question: "Do you drive from Tabuk back to Riyadh too?", answer: "Yes. The same private car runs in the other direction. Send your Tabuk pickup and your Riyadh address or flight time." },
+      { question: "How do I pay, and can I cancel?", answer: "You can pay cash to the driver or by bank transfer, and an electronic receipt is available on request. Cancellation is free up to 24 hours before pickup." },
+    ],
+  },
+  // Added 2026-12-15. Roads General Authority via Sabq: fastest route Riyadh–Al Rein–Bisha–Abha–Al Darb–Jazan 1,107 km / ~11h35.
+  "riyadh-to-jazan": {
+    tldr: "A private car from Riyadh to Jazan is about 1,110 km on the fastest road through Bisha and Abha, roughly 11.5 hours of driving before stops. Many families break the trip overnight in Abha. The driver collects you in Riyadh and takes you to your address in Jazan, and the fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~1,110 km" },
+      { label: "Driving", value: "~11.5 hrs + stops" },
+      { label: "Route", value: "Bisha · Abha · Al Darb" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Jazan from Riyadh by car?", answer: "About 1,110 km on the fastest road through Bisha, Abha and Al Darb, which the Roads General Authority puts at about 11 hours 35 minutes of driving. Other routes through Wadi Al Dawasir are longer." },
+      { question: "Can we stop overnight in Abha?", answer: "Yes. Abha sits on the way, about two thirds of the trip. Ask for the overnight stop when you request a quote and we price it in." },
+      { question: "Do you also drive from Jazan to Riyadh?", answer: "Yes. The same private car runs north from your Jazan address to your home, hotel or King Khalid International Airport in Riyadh." },
+      { question: "Do you have a car for seven people with luggage?", answer: "Yes. A GMC Yukon XL takes up to seven people with luggage, and a Hyundai Staria suits larger families, through our partner network. Tell us how many people and bags, and we confirm the right car for your date." },
+      { question: "Can you continue from Jazan to other places in the south?", answer: "Yes. Tell us the full plan, for example Jazan then Abha, and we quote the whole trip in one go." },
+      { question: "How do I pay, and can I cancel?", answer: "You can pay cash to the driver or by bank transfer, and an electronic receipt is available on request. Cancellation is free up to 24 hours before pickup." },
+    ],
+  },
+  // Added 2026-12-15. Rome2Rio Jeddah→Tabuk 974 km / 12h51 and Tabuk→Jeddah 976 km / 12h52 (read 2026-12-15).
+  "jeddah-to-tabuk": {
+    tldr: "A private car from Jeddah to Tabuk is about 975 km by road, roughly 13 hours of travel, north up the west of the Kingdom. It is a long single day, so many travellers break it overnight on the way. The driver collects you from your Jeddah address or King Abdulaziz International Airport (JED) and takes you to your address in Tabuk, and the fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~975 km" },
+      { label: "Travel time", value: "~13 hrs" },
+      { label: "Pickup", value: "Jeddah · JED airport" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Tabuk from Jeddah by road?", answer: "About 975 km. Route planners put the drive at about 13 hours, so plan for a full day with rest and prayer stops, or an overnight break." },
+      { question: "Can you pick us up at Jeddah airport?", answer: "Yes. Send your flight number and arrival time. We track the flight and the driver meets you at arrivals before the drive north." },
+      { question: "Can we stop in Madinah on the way?", answer: "Yes. Tell us where you want to stop and for how long, and we quote the whole trip with the stop included." },
+      { question: "Do you have a car for seven people with luggage?", answer: "Yes. A GMC Yukon XL takes up to seven people with luggage, and a Hyundai Staria suits larger families, through our partner network. Tell us how many people and bags, and we confirm the right car for your date." },
+      { question: "Do you drive from Tabuk to Jeddah as well?", answer: "Yes. The same private car runs south from your Tabuk address to your Jeddah address or to JED for a flight." },
+      { question: "How do I pay, and can I cancel?", answer: "You can pay cash to the driver or by bank transfer, and an electronic receipt is available on request. Cancellation is free up to 24 hours before pickup." },
+    ],
+  },
+  // Added 2026-12-15. Return of riyadh-to-hail, same figures (600 km / 330 min).
+  "hail-to-riyadh": {
+    tldr: "A private car from Hail to Riyadh is about 600 km, roughly 5.5 hours of driving south on the highway through Qassim. The driver collects you from your home or hotel in Hail and takes you to your Riyadh address or King Khalid International Airport (RUH). The car is for your party only, and the fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~600 km" },
+      { label: "Driving", value: "~5.5 hrs" },
+      { label: "Drop-off", value: "Riyadh · RUH airport" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Hail from Riyadh by road?", answer: "About 600 km, which is roughly 5.5 hours of driving before rest and prayer stops." },
+      { question: "Can you take us straight to Riyadh airport?", answer: "Yes. Share your flight time and we plan the Hail pickup back from it, with a margin for a drive of more than five hours." },
+      { question: "Can we stop in Buraydah on the way?", answer: "Yes. Buraydah in Qassim is on the way. Tell us where and for how long, and we include the stop in the quote." },
+      { question: "Do you also drive from Riyadh to Hail?", answer: "Yes. The same private car runs north from your Riyadh address or RUH arrivals to your address in Hail." },
+      { question: "How do I pay, and can I cancel?", answer: "You can pay cash to the driver or by bank transfer, and an electronic receipt is available on request. Cancellation is free up to 24 hours before pickup." },
+    ],
+  },
+  // Added 2026-12-15. Return of riyadh-to-alahsa, same figures (330 km / 180 min).
+  "alahsa-to-riyadh": {
+    tldr: "A private car from Al Ahsa to Riyadh is about 330 km, roughly 3 hours of driving west to the capital. The driver collects you from your address in Hofuf or Mubarraz and takes you to your Riyadh home, office, hotel or King Khalid International Airport (RUH), one way or as a same-day return. The fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~330 km" },
+      { label: "Driving", value: "~3 hrs" },
+      { label: "Pickup", value: "Hofuf · Mubarraz" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Al Ahsa from Riyadh by road?", answer: "About 330 km from Hofuf to Riyadh, which is roughly 3 hours of driving. Mubarraz sits next to Hofuf, so the time is similar." },
+      { question: "Can the driver wait and bring us back the same day?", answer: "Yes. Book a same-day return: tell us when you leave Al Ahsa and roughly when you want to head back, and we price the full day as one fare." },
+      { question: "Can you drop us at Riyadh airport?", answer: "Yes. Share your flight time and we plan the pickup in Al Ahsa back from it, with a comfortable margin for a three-hour drive." },
+      { question: "Can my company be invoiced for regular trips?", answer: "Yes. Corporate invoicing can be arranged through our sister company. Email the company name, the dates and the number of trips, and the quote comes back in writing." },
+      { question: "How do I pay, and can I cancel?", answer: "You can pay cash to the driver or by bank transfer, and an electronic receipt is available on request. Cancellation is free up to 24 hours before pickup." },
+    ],
+  },
+  // Added 2026-12-15. Return of jeddah-to-taif, same figures (170 km / 120 min).
+  "taif-to-jeddah": {
+    tldr: "A private car from Taif to Jeddah is about 170 km, roughly 2 hours down the Al Hada mountain road. The driver collects you from your home or hotel in Taif, Al Hada or Al Shafa and takes you to your Jeddah address or King Abdulaziz International Airport (JED). The fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~170 km" },
+      { label: "Time", value: "~2 hrs" },
+      { label: "Drop-off", value: "Jeddah · JED airport" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Jeddah from Taif by road?", answer: "About 170 km, roughly 2 hours down the Al Hada mountain road. Traffic in Jeddah can add time at busy hours." },
+      { question: "Can you take me to Jeddah airport for a flight?", answer: "Yes. Share your flight time and we plan the Taif pickup back from it, with a margin for the mountain road and city traffic." },
+      { question: "Can we stop in Makkah on the way?", answer: "Yes. Makkah lies between Taif and Jeddah. Tell us how long you need there and we include the stop in the quote." },
+      { question: "Do you also drive from Jeddah to Taif?", answer: "Yes. The same private car runs up the mountain from your Jeddah address or JED arrivals to Taif." },
+      { question: "How do I pay, and can I cancel?", answer: "You can pay cash to the driver or by bank transfer, and an electronic receipt is available on request. Cancellation is free up to 24 hours before pickup." },
+    ],
+  },
+  // Added 2026-12-15. Return of madinah-to-tabuk, same figures (620 km / 340 min).
+  "tabuk-to-madinah": {
+    tldr: "A private car from Tabuk to Madinah is about 620 km, roughly 5.5 hours of driving south. The driver collects you from your home or hotel in Tabuk and takes you to your Madinah hotel or Prince Mohammad bin Abdulaziz Airport (MED), with rest and prayer stops on the way. The fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~620 km" },
+      { label: "Driving", value: "~5.5 hrs" },
+      { label: "Drop-off", value: "Madinah hotel · MED" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Madinah from Tabuk by road?", answer: "About 620 km, which is roughly 5.5 hours of driving before rest and prayer stops." },
+      { question: "Can you drop us at our hotel near the Prophet's Mosque?", answer: "Yes. Send the hotel name and the driver takes you to the closest point the roads allow." },
+      { question: "Can we continue from Madinah to Makkah?", answer: "Yes. Many families go on to Makkah for Umrah. Ask for both legs in one quote." },
+      { question: "Do you have a car for seven people with luggage?", answer: "Yes. A GMC Yukon XL takes up to seven people with luggage, and a Hyundai Staria suits larger families, through our partner network. Tell us how many people and bags, and we confirm the right car for your date." },
+      { question: "How do I pay, and can I cancel?", answer: "You can pay cash to the driver or by bank transfer, and an electronic receipt is available on request. Cancellation is free up to 24 hours before pickup." },
+    ],
+  },
+  // Added 2026-12-15. Rome2Rio Riyadh→Yanbu ~1,061 km / 9h14 (read 2026-12-15); fits riyadh-to-madinah 840 + madinah-to-yanbu 240.
+  "riyadh-to-yanbu": {
+    tldr: "A private car from Riyadh to Yanbu is about 1,060 km, roughly 9 to 10 hours of driving before stops, through Qassim and past Madinah to the Red Sea coast. The driver collects you in Riyadh and takes you to your address in Yanbu city or Yanbu Industrial City. The fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~1,060 km" },
+      { label: "Driving", value: "~9–10 hrs + stops" },
+      { label: "Via", value: "Madinah" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Yanbu from Riyadh by road?", answer: "About 1,060 km, which route planners put at a little over 9 hours of driving before rest and prayer stops." },
+      { question: "Can we stop in Madinah on the way?", answer: "Yes. Madinah is on the way, about 240 km before Yanbu. Tell us how long you want there and we include the stop in the quote." },
+      { question: "Can you take us to Yanbu Industrial City?", answer: "Yes. Give the company or site name when you ask for a quote, and we agree the drop-off point in advance. Site access is arranged by your host." },
+      { question: "Do you also drive from Yanbu to Riyadh?", answer: "Yes. The same private car runs in the other direction to your Riyadh address or King Khalid International Airport." },
+      { question: "How do I pay, and can I cancel?", answer: "You can pay cash to the driver or by bank transfer, and an electronic receipt is available on request. Cancellation is free up to 24 hours before pickup." },
+    ],
+  },
+  // Added 2026-12-15. khaleejcalculators ~950 km via Al Kharj and Wadi Al Dawasir; distancebetween2 976 km (read 2026-12-15).
+  "riyadh-to-najran": {
+    tldr: "A private car from Riyadh to Najran is about 950 to 980 km, roughly 9 to 10 hours of driving south through Al Kharj and Wadi Al Dawasir. The driver collects you in Riyadh and takes you to your address in Najran, with rest and prayer stops on the way. The fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~950–980 km" },
+      { label: "Driving", value: "~9–10 hrs + stops" },
+      { label: "Via", value: "Al Kharj · Wadi Al Dawasir" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Najran from Riyadh by road?", answer: "About 950 to 980 km through Al Kharj and Wadi Al Dawasir, which is roughly 9 to 10 hours of driving before stops." },
+      { question: "Can we go on from Najran to Abha?", answer: "Yes. Najran to Abha is about 250 km. Ask for both legs in one quote." },
+      { question: "Do you also drive from Najran to Riyadh?", answer: "Yes. The same private car runs north to your Riyadh address or King Khalid International Airport." },
+      { question: "Do you have a car for seven people with luggage?", answer: "Yes. A GMC Yukon XL takes up to seven people with luggage, and a Hyundai Staria suits larger families, through our partner network. Tell us how many people and bags, and we confirm the right car for your date." },
+      { question: "How do I pay, and can I cancel?", answer: "You can pay cash to the driver or by bank transfer, and an electronic receipt is available on request. Cancellation is free up to 24 hours before pickup." },
+    ],
+  },
+  // Added 2026-12-15. Himmera Mecca–Abha 631 km / 6h56; Rome2Rio ~608 km / 8h16 (read 2026-12-15).
+  "makkah-to-abha": {
+    tldr: "A private car from Makkah to Abha is about 610 to 630 km, roughly 7 to 8 hours of travel south into the Asir mountains. The driver collects you from your Makkah hotel and takes you to Abha, Khamis Mushait or Al Soudah, with rest and prayer stops on the way. The fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~610–630 km" },
+      { label: "Travel time", value: "~7–8 hrs" },
+      { label: "Drop-off", value: "Abha · Khamis Mushait · Al Soudah" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Abha from Makkah by road?", answer: "About 610 to 630 km depending on the road, which route planners put at roughly 7 to 8 hours of travel." },
+      { question: "Can you collect us from our hotel near the Haram?", answer: "Yes. Send the hotel name and the driver meets you at the closest point the roads allow." },
+      { question: "Can we stop in Taif or Al Baha on the way?", answer: "Yes. Tell us where and for how long, and we quote the trip with the stop included." },
+      { question: "Do you have a car for seven people with luggage?", answer: "Yes. A GMC Yukon XL takes up to seven people with luggage, and a Hyundai Staria suits larger families, through our partner network. Tell us how many people and bags, and we confirm the right car for your date." },
+      { question: "How do I pay, and can I cancel?", answer: "You can pay cash to the driver or by bank transfer, and an electronic receipt is available on request. Cancellation is free up to 24 hours before pickup." },
+    ],
+  },
   "jubail-to-riyadh": {
     tldr: "A private car from Jubail to Riyadh is about 450 to 475 km by road, roughly 4 to 4.5 hours, down the coast towards Dammam and then west on Highway 40. The driver collects you from your camp, hotel or site gate in Jubail and takes you to your Riyadh office, hotel or King Khalid International Airport (RUH). The car is for your party only, and the fare is fixed and confirmed on WhatsApp before you book. The same trip runs from Riyadh to Jubail.",
     tldrFacts: [
@@ -2161,6 +2429,104 @@ const EP_RIYADH_LINKS: Record<string, { heading: string; links: { href: string; 
       { href: "/locations/alkhobar", label: "Private cars in Al Khobar" },
     ],
   },
+  "abha-to-riyadh": {
+    heading: "Planning the Abha to Riyadh trip",
+    links: [
+      { href: "/routes/riyadh-to-abha", label: "Return leg: Riyadh to Abha" },
+      { href: "/locations/abha", label: "Private cars in Abha" },
+      { href: "/airports/king-khalid-riyadh", label: "Going on to a flight at King Khalid Airport (RUH)" },
+      { href: "/locations/riyadh", label: "Private cars across Riyadh" },
+    ],
+  },
+  "riyadh-to-tabuk": {
+    heading: "Planning the Riyadh to Tabuk trip",
+    links: [
+      { href: "/locations/tabuk", label: "Private cars in Tabuk" },
+      { href: "/airports/tabuk-regional", label: "Tabuk Regional Airport transfers" },
+      { href: "/routes/tabuk-airport-to-neom", label: "Going on to NEOM from Tabuk" },
+      { href: "/routes/tabuk-to-madinah", label: "Tabuk to Madinah" },
+    ],
+  },
+  "riyadh-to-jazan": {
+    heading: "Planning the Riyadh to Jazan trip",
+    links: [
+      { href: "/locations/jizan", label: "Private cars in Jazan" },
+      { href: "/routes/riyadh-to-abha", label: "Breaking the trip: Riyadh to Abha" },
+      { href: "/routes/abha-to-jizan", label: "Abha to Jazan" },
+      { href: "/airports/jizan-regional", label: "Jazan airport transfers" },
+    ],
+  },
+  "jeddah-to-tabuk": {
+    heading: "Planning the Jeddah to Tabuk trip",
+    links: [
+      { href: "/locations/tabuk", label: "Private cars in Tabuk" },
+      { href: "/airports/king-abdulaziz-jeddah", label: "Arriving at King Abdulaziz Airport (JED)" },
+      { href: "/routes/jeddah-to-madinah", label: "Stopping on the way: Jeddah to Madinah" },
+      { href: "/routes/tabuk-airport-to-neom", label: "Going on to NEOM from Tabuk" },
+    ],
+  },
+  "hail-to-riyadh": {
+    heading: "Planning the Hail to Riyadh trip",
+    links: [
+      { href: "/routes/riyadh-to-hail", label: "Return leg: Riyadh to Hail" },
+      { href: "/routes/buraydah-to-riyadh", label: "Buraydah to Riyadh" },
+      { href: "/airports/king-khalid-riyadh", label: "Going on to a flight at King Khalid Airport (RUH)" },
+      { href: "/locations/riyadh", label: "Private cars across Riyadh" },
+    ],
+  },
+  "alahsa-to-riyadh": {
+    heading: "Planning the Al Ahsa to Riyadh trip",
+    links: [
+      { href: "/routes/riyadh-to-alahsa", label: "Return leg: Riyadh to Al Ahsa" },
+      { href: "/routes/alahsa-to-doha", label: "Al Ahsa to Doha" },
+      { href: "/airports/king-khalid-riyadh", label: "Going on to a flight at King Khalid Airport (RUH)" },
+      { href: "/locations/riyadh", label: "Private cars across Riyadh" },
+    ],
+  },
+  "taif-to-jeddah": {
+    heading: "Planning the Taif to Jeddah trip",
+    links: [
+      { href: "/routes/jeddah-to-taif", label: "Return leg: Jeddah to Taif" },
+      { href: "/airports/king-abdulaziz-jeddah", label: "Going on to a flight at King Abdulaziz Airport (JED)" },
+      { href: "/routes/taif-to-makkah", label: "Taif to Makkah" },
+      { href: "/locations/taif", label: "Private cars in Taif" },
+    ],
+  },
+  "tabuk-to-madinah": {
+    heading: "Planning the Tabuk to Madinah trip",
+    links: [
+      { href: "/routes/madinah-to-tabuk", label: "Return leg: Madinah to Tabuk" },
+      { href: "/routes/madinah-to-makkah", label: "Going on for Umrah: Madinah to Makkah" },
+      { href: "/airports/prince-mohammad-madinah", label: "Madinah airport (MED) transfers" },
+      { href: "/locations/madinah", label: "Private cars in Madinah" },
+    ],
+  },
+  "riyadh-to-yanbu": {
+    heading: "Planning the Riyadh to Yanbu trip",
+    links: [
+      { href: "/locations/yanbu", label: "Private cars in Yanbu" },
+      { href: "/routes/riyadh-to-madinah", label: "Stopping on the way: Riyadh to Madinah" },
+      { href: "/routes/madinah-to-yanbu", label: "Madinah to Yanbu" },
+      { href: "/routes/jeddah-to-yanbu", label: "Jeddah to Yanbu" },
+    ],
+  },
+  "riyadh-to-najran": {
+    heading: "Planning the Riyadh to Najran trip",
+    links: [
+      { href: "/routes/najran-to-abha", label: "Going on: Najran to Abha" },
+      { href: "/routes/riyadh-to-abha", label: "Riyadh to Abha" },
+      { href: "/locations/riyadh", label: "Private cars across Riyadh" },
+    ],
+  },
+  "makkah-to-abha": {
+    heading: "Planning the Makkah to Abha trip",
+    links: [
+      { href: "/locations/abha", label: "Private cars in Abha" },
+      { href: "/routes/abha-to-jeddah", label: "Abha to Jeddah" },
+      { href: "/routes/makkah-to-taif", label: "Makkah to Taif" },
+      { href: "/locations/makkah", label: "Private cars in Makkah" },
+    ],
+  },
   "jubail-to-riyadh": {
     heading: "Planning the Jubail to Riyadh trip",
     links: [
@@ -2339,6 +2705,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "riyadh-to-abha": "Riyadh to Abha Private Car — 950 km, GMC or Sedan",
     "buraydah-to-riyadh": "Buraydah to Riyadh Private Car — 350 km, Same-Day Return",
     "dammam-to-alahsa": "Dammam to Al Ahsa Private Car — 155 km, From DMM & Khobar",
+    "abha-to-riyadh": "Abha to Riyadh Private Car — 950 km, GMC or Sedan",
+    "riyadh-to-tabuk": "Riyadh to Tabuk Private Car — 1,320 km, Door to Door",
+    "riyadh-to-jazan": "Riyadh to Jazan Private Car — 1,110 km via Abha",
+    "jeddah-to-tabuk": "Jeddah to Tabuk Private Car — 975 km, Door to Door",
+    "hail-to-riyadh": "Hail to Riyadh Private Car — 600 km, Door to Door",
+    "alahsa-to-riyadh": "Al Ahsa to Riyadh Private Car — 330 km, Same-Day Return",
+    "taif-to-jeddah": "Taif to Jeddah Private Car — 170 km to City or JED",
+    "tabuk-to-madinah": "Tabuk to Madinah Private Car — 620 km, Door to Door",
+    "riyadh-to-yanbu": "Riyadh to Yanbu Private Car — 1,060 km via Madinah",
+    "riyadh-to-najran": "Riyadh to Najran Private Car — 960 km, Door to Door",
+    "makkah-to-abha": "Makkah to Abha Private Car — 620 km After Umrah",
     "jubail-to-riyadh": "Jubail to Riyadh Taxi — Private Car with Driver, About 460 km",
     // 2026-12-14: top query is "dammam to riyadh taxi price one way" (pos ~9, 0 clicks); route page ranks ~16 for "dammam to riyadh taxi".
     "dammam-to-riyadh": "Dammam to Riyadh Taxi — One Way, 410 km, Private Car",
@@ -2423,6 +2800,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "riyadh-to-abha": "Riyadh to Abha by private car: about 950 km, 8 hours of driving plus stops. Door to door to Abha, Khamis Mushait or Al Soudah. Fixed fare on WhatsApp.",
     "buraydah-to-riyadh": "Buraydah to Riyadh private car from Buraydah, Unaizah or Qassim airport: about 350 km, 3 hours 10 minutes. One way or same-day return, fixed fare on WhatsApp.",
     "dammam-to-alahsa": "Dammam to Al Ahsa private car from Dammam, Al Khobar or DMM airport to Hofuf and Mubarraz: about 155 km, 1 hour 45 minutes. Fixed fare on WhatsApp.",
+    "abha-to-riyadh": "Abha to Riyadh private car from Abha, Khamis Mushait or Al Soudah: about 950 km, 8 hours of driving plus stops. Door to door, fixed fare on WhatsApp.",
+    "riyadh-to-tabuk": "Riyadh to Tabuk private car with driver: about 1,300 to 1,350 km, 11 to 13 hours of driving, overnight stop on request. Fixed fare on WhatsApp, 24/7.",
+    "riyadh-to-jazan": "Riyadh to Jazan private car with driver: about 1,110 km via Bisha and Abha, around 11.5 hours of driving, overnight stop on request. Fixed fare on WhatsApp.",
+    "jeddah-to-tabuk": "Jeddah to Tabuk private car from your Jeddah address or JED airport: about 975 km, around 13 hours, overnight stop on request. Fixed fare on WhatsApp.",
+    "hail-to-riyadh": "Hail to Riyadh private car with driver: about 600 km, roughly 5.5 hours, to your Riyadh address or King Khalid Airport. Fixed fare on WhatsApp, 24/7.",
+    "alahsa-to-riyadh": "Al Ahsa to Riyadh private car from Hofuf or Mubarraz: about 330 km, roughly 3 hours. One way or same-day return, fixed fare on WhatsApp.",
+    "taif-to-jeddah": "Taif to Jeddah private car from Taif, Al Hada or Al Shafa: about 170 km, around 2 hours, to your Jeddah address or JED airport. Fixed fare on WhatsApp.",
+    "tabuk-to-madinah": "Tabuk to Madinah private car with driver: about 620 km, roughly 5.5 hours, to your Madinah hotel or MED airport. Fixed fare on WhatsApp, 24/7.",
+    "riyadh-to-yanbu": "Riyadh to Yanbu private car with driver: about 1,060 km via Madinah, around 9 to 10 hours of driving, stops on request. Fixed fare on WhatsApp, 24/7.",
+    "riyadh-to-najran": "Riyadh to Najran private car with driver via Wadi Al Dawasir: about 950 to 980 km, 9 to 10 hours of driving. Door to door, fixed fare on WhatsApp.",
+    "makkah-to-abha": "Makkah to Abha private car from your Makkah hotel: about 610 to 630 km, 7 to 8 hours, to Abha, Khamis Mushait or Al Soudah. Fixed fare on WhatsApp.",
     "jubail-to-riyadh": "Jubail to Riyadh taxi: private car from your camp, hotel or site gate to Riyadh or RUH airport. About 450–475 km, 4–4.5 hours. Fixed fare on WhatsApp, 24/7.",
     "dammam-to-riyadh": "Dammam to Riyadh taxi, one way: ~410 km, about 4 hours, door to door from Dammam, Khobar or Dhahran. Fixed fare on WhatsApp, free cancellation up to 24 hours.",
     "alkhobar-to-riyadh": "Al Khobar to Riyadh taxi — about 400 km, roughly 3 hr 40 min, from your Khobar address to Riyadh or RUH airport. Fixed fare confirmed on WhatsApp before booking.",
