@@ -108,6 +108,34 @@ const LEAD_FORM_CONFIG: Record<string, { heading: string; blurb: string; pickup:
     pickup: "Dammam",
     dropoff: "Makkah",
   },
+  "riyadh-to-abha": {
+    heading: "Get your Riyadh to Abha quote",
+    blurb:
+      "Send your Riyadh pickup, where in Abha or Asir you are going (Abha city, Khamis Mushait, Al Soudah), the date, and how many people and bags. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Riyadh",
+    dropoff: "Abha",
+  },
+  "buraydah-to-riyadh": {
+    heading: "Get your Buraydah to Riyadh quote",
+    blurb:
+      "Send your pickup in Buraydah, Unaizah or at Qassim airport, your Riyadh address or flight, the date, and whether you need the car back the same day. We confirm one fixed fare on WhatsApp before you book.",
+    pickup: "Buraydah",
+    dropoff: "Riyadh",
+  },
+  "dammam-to-alahsa": {
+    heading: "Get your Dammam to Al Ahsa quote",
+    blurb:
+      "Send your pickup in Dammam, Al Khobar, Dhahran or at Dammam airport, your address in Hofuf or Mubarraz, the date, and whether you need the return. We confirm one fixed fare on WhatsApp before you book.",
+    pickup: "Dammam",
+    dropoff: "Al Ahsa",
+  },
+  "jubail-to-riyadh": {
+    heading: "Get your Jubail to Riyadh quote",
+    blurb:
+      "Send your pickup in Jubail (camp, hotel or site gate), your Riyadh address or flight, the date and how many people and bags. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Jubail",
+    dropoff: "Riyadh",
+  },
   "dammam-to-riyadh": {
     heading: "Get your Dammam to Riyadh quote",
     blurb:
@@ -583,6 +611,22 @@ Thank you.`,
     waPrefill: `Salam! Corporate transfer enquiry — Riyadh / Dammam (Eastern Province).\n• Company: \n• Trip(s) & dates: \n• Passengers per trip: \n• Vehicle (Executive sedan / SUV / Van): \n• Email (for written quote): \n• Invoicing needed (VAT / PO)? : `,
     emailSubject: "Corporate transfer RFQ — Riyadh–Dammam",
     emailBody: `Hello Taxi Saudi Arabia team,\n\nWe'd like a written quote for corporate transfers on the Riyadh–Dammam / Eastern Province corridor.\n\n• Company name: \n• Contact name & role: \n• Trip(s) & dates: \n• Passengers per trip: \n• Vehicle preference (Executive sedan / SUV / Van): \n• VAT number: \n• PO reference: \n\nPlease confirm invoicing details and a fixed fare before booking.\n\nThank you.`,
+  },
+  "buraydah-to-riyadh": {
+    heading: "Staff travelling between Qassim and Riyadh?",
+    intro:
+      "Companies with people in Buraydah or Unaizah and meetings in Riyadh can get a written quote by email: executive sedans and full-size SUVs through our partner network, one-way or same-day return, with a fixed fare before booking. Corporate invoicing can be arranged through our sister company.",
+    waPrefill: `Salam! Corporate transfer enquiry — Qassim to Riyadh.\n• Company: \n• Pickup (Buraydah / Unaizah / Qassim airport): \n• Riyadh drop-off (office / hotel / RUH flight): \n• Trip(s) & dates: \n• One way or same-day return: \n• Passengers: \n• Email (for written quote): \n• Invoicing needed (VAT / PO)? : `,
+    emailSubject: "Corporate transfer RFQ — Qassim to Riyadh",
+    emailBody: `Hello Taxi Saudi Arabia team,\n\nWe'd like a written quote for corporate transfers between Qassim and Riyadh.\n\n• Company name: \n• Contact name & role: \n• Pickup (Buraydah / Unaizah / Qassim airport): \n• Riyadh drop-off: \n• Trip(s) & dates: \n• One way or same-day return: \n• Passengers per trip: \n• Vehicle preference (Executive sedan / SUV / Van): \n• VAT number: \n• PO reference: \n\nPlease confirm invoicing details and a fixed fare before booking.\n\nThank you.`,
+  },
+  "jubail-to-riyadh": {
+    heading: "Moving engineers or a project team between Jubail and Riyadh?",
+    intro:
+      "Contractors and visiting teams can get a written quote by email: executive sedans, full-size SUVs and vans through our partner network, one point of contact, and a fixed fare before booking. Give the company and site name so the pickup point is agreed in advance; site access is arranged by your host. Corporate invoicing can be arranged through our sister company.",
+    waPrefill: `Salam! Corporate transfer enquiry — Jubail to Riyadh.\n• Company: \n• Pickup (camp / hotel / site gate): \n• Riyadh drop-off (office / hotel / RUH flight): \n• Trip(s) & dates: \n• Passengers & equipment: \n• Vehicle (Executive sedan / SUV / Van): \n• Email (for written quote): \n• Invoicing needed (VAT / PO)? : `,
+    emailSubject: "Corporate transfer RFQ — Jubail to Riyadh",
+    emailBody: `Hello Taxi Saudi Arabia team,\n\nWe'd like a written quote for corporate transfers between Jubail and Riyadh.\n\n• Company name: \n• Contact name & role: \n• Pickup in Jubail (camp / hotel / site): \n• Riyadh drop-off: \n• Trip(s) & dates: \n• Passengers per trip: \n• Vehicle preference (Executive sedan / SUV / Van): \n• VAT number: \n• PO reference: \n\nPlease confirm invoicing details and a fixed fare before booking.\n\nThank you.`,
   },
   "dammam-to-riyadh": {
     heading: "Sending staff from the Eastern Province to Riyadh?",
@@ -1373,6 +1417,81 @@ const ROUTE_CONTENT: Record<string, { tldr: string; tldrFacts: { label: string; 
       { question: "Does this route also serve Dammam and Dhahran?", answer: "Yes. Al Khobar, Dammam, and Dhahran form one metro area, so we can drop you anywhere across the three cities — just confirm your district." },
     ],
   },
+  // Added 2026-12-14. Distance/time are estimates (see routes.ts comment); the
+  // copy says "about" and names the range. Business facts as for dammam-to-riyadh.
+  // Added 2026-12-14. Figures match routes.ts (950 km, ~8 h driving; Himmera
+  // 954 km / 7h49, Rome2Rio ~946 km). No fare approved, no road number claimed.
+  "riyadh-to-abha": {
+    tldr: "A private car from Riyadh to Abha is about 950 km by road, roughly 8 hours of driving plus rest and prayer stops, south-west to the Asir mountains. The driver collects you from your home or hotel in Riyadh and takes you to Abha city, Khamis Mushait or Al Soudah. The car is for your party only, and the fare is fixed and confirmed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~950 km" },
+      { label: "Driving time", value: "~8 hours + stops" },
+      { label: "Drop-offs", value: "Abha · Khamis Mushait · Al Soudah" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Abha from Riyadh by road?", answer: "About 950 km. That is roughly 8 hours of driving, so with rest and prayer stops most families should plan on a full day on the road." },
+      { question: "Is a private car better than flying from Riyadh to Abha?", answer: "The flight is quicker in the air. A private car makes sense when you are five or more people, carry a lot of luggage, travel with older relatives or small children, or want to stop where you like. It also takes you door to door, with no airport transfers at either end." },
+      { question: "Can we stop on the way?", answer: "Yes. Rest, meal and prayer stops are part of a drive this long. Tell us if you want a particular stop and we include it in the plan." },
+      { question: "Can you drop us in Khamis Mushait or Al Soudah instead of Abha city?", answer: "Yes. Khamis Mushait is next to Abha and Al Soudah is up in the mountains above the city. Give us the exact address or hotel when you ask for a quote." },
+      { question: "Do you have a car for seven people with luggage?", answer: "Yes. A GMC Yukon XL seats up to seven with luggage, and a Hyundai Staria suits larger families, through our partner network. Tell us the number of people and bags and we confirm the right car for your date." },
+      { question: "When should we book for the summer?", answer: "Abha is a summer holiday destination, so June to August is the busiest time. Booking a few weeks ahead gives you the widest choice of vehicles." },
+      { question: "How do I pay, and can I cancel?", answer: "You can pay cash to the driver or by bank transfer, and an electronic receipt is available on request. Cancellation is free up to 24 hours before pickup." },
+    ],
+  },
+  // Added 2026-12-14. Mirrors riyadh-to-buraydah (350 km, ~3 h 10 min).
+  "buraydah-to-riyadh": {
+    tldr: "A private car from Buraydah to Riyadh is about 350 km and takes roughly 3 hours 10 minutes south on the highway. The driver collects you in Buraydah, Unaizah or at Prince Naif bin Abdulaziz International Airport (ELQ) and takes you to your Riyadh office, hotel, home or King Khalid International Airport. One way or a same-day return, with the fare fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~350 km" },
+      { label: "Time", value: "~3 hr 10 min" },
+      { label: "Pickup", value: "Buraydah · Unaizah · ELQ" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Riyadh from Buraydah and Qassim?", answer: "Buraydah, the capital of the Qassim region, is about 350 km from Riyadh, roughly 3 hours 10 minutes of driving. Unaizah is close to Buraydah, so the trip time from there is similar." },
+      { question: "Can the driver wait in Riyadh and bring us back the same day?", answer: "Yes. For a meeting or an appointment in Riyadh, book a same-day return: tell us when you want to leave Qassim and roughly when you expect to head back, and we quote the whole day as one fare." },
+      { question: "Do you pick up in Unaizah or at Qassim airport?", answer: "Yes. Pickups can be anywhere in Buraydah or Unaizah, or at Prince Naif bin Abdulaziz International Airport (ELQ). For the airport, send your flight number and we track the flight." },
+      { question: "Can you take me to King Khalid International Airport in Riyadh?", answer: "Yes. Share your flight time and we work the Qassim pickup back from it, with a comfortable margin for a three-hour drive." },
+      { question: "Can my company be invoiced for regular trips?", answer: "Yes. Corporate invoicing can be arranged through our sister company. Email the company name, the dates and the number of trips, and the quote comes back in writing." },
+      { question: "How do I pay, and can I cancel?", answer: "You can pay cash to the driver or by bank transfer, and an electronic receipt is available on request. Cancellation is free up to 24 hours before pickup." },
+    ],
+  },
+  // Added 2026-12-14. 1map: Dammam to Al Hofuf 152.9 km / 1h44 (read 2026-12-14).
+  "dammam-to-alahsa": {
+    tldr: "A private car from Dammam to Al Ahsa is about 155 km to Hofuf, roughly 1 hour 45 minutes by road. The driver collects you in Dammam, Al Khobar, Dhahran or at King Fahd International Airport (DMM) and takes you to your address in Hofuf or Mubarraz. The return runs the same way, and the fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~155 km to Hofuf" },
+      { label: "Time", value: "~1 hr 45 min" },
+      { label: "Pickup", value: "Dammam · Khobar · Dhahran · DMM" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Al Ahsa from Dammam?", answer: "About 155 km from Dammam to Hofuf, roughly 1 hour 45 minutes of driving. Mubarraz sits next to Hofuf, so the time is similar. From Al Khobar it is a little longer." },
+      { question: "Can you meet us at Dammam airport and drive us to Al Ahsa?", answer: "Yes. Send your flight number and arrival time. We track the flight, the driver meets you at arrivals, and you go straight to Hofuf or Mubarraz." },
+      { question: "Do you also drive from Al Ahsa back to Dammam or Khobar?", answer: "Yes. The same private car runs in the other direction, to your address in Dammam, Al Khobar or Dhahran, or to the airport for a flight." },
+      { question: "Can we go on to Qatar from Al Ahsa?", answer: "Yes. Al Ahsa is on the road to the Salwa border crossing, so the trip can continue to Doha. Ask for the Qatar leg in the same quote." },
+      { question: "How do I pay, and can I cancel?", answer: "You can pay cash to the driver or by bank transfer, and an electronic receipt is available on request. Cancellation is free up to 24 hours before pickup." },
+    ],
+  },
+  "jubail-to-riyadh": {
+    tldr: "A private car from Jubail to Riyadh is about 450 to 475 km by road, roughly 4 to 4.5 hours, down the coast towards Dammam and then west on Highway 40. The driver collects you from your camp, hotel or site gate in Jubail and takes you to your Riyadh office, hotel or King Khalid International Airport (RUH). The car is for your party only, and the fare is fixed and confirmed on WhatsApp before you book. The same trip runs from Riyadh to Jubail.",
+    tldrFacts: [
+      { label: "Distance", value: "~450–475 km" },
+      { label: "Time", value: "~4–4.5 hours" },
+      { label: "Pickup", value: "Camp · hotel · site gate" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Jubail from Riyadh by road?", answer: "About 450 to 475 km, which is roughly 4 to 4.5 hours of driving. The exact figure depends on where in Jubail you start (Jubail City, Industrial City I or II) and where in Riyadh you are going." },
+      { question: "How much is a taxi from Jubail to Riyadh?", answer: "The fare depends on the vehicle and your exact pickup and drop-off points. Send them on WhatsApp with the date and passenger count, and we confirm one fixed fare for the whole car before you book. There is no meter and no surge." },
+      { question: "Can you collect me from a camp or a plant gate in Jubail Industrial City?", answer: "Yes. Give us the company and site name when you ask for a quote, and we agree the pickup point with you in advance. Access to a site is arranged by your host, so the driver meets you at the gate or the point your host gives." },
+      { question: "Can the driver take me straight to Riyadh airport for a flight?", answer: "Yes. The drop-off can be King Khalid International Airport (RUH). Share your flight time and we work the Jubail pickup back from it, with a margin for a drive of more than four hours." },
+      { question: "Do you also run Riyadh to Jubail?", answer: "Yes. The same private car runs in the other direction, from your Riyadh address or RUH arrivals to your hotel, camp or site in Jubail. Ask for a quote with the Riyadh pickup and the Jubail address." },
+      { question: "Which vehicle suits tools, samples or extra luggage?", answer: "An executive sedan suits one to three people with normal bags. A full-size SUV or a van suits a small crew, more luggage or equipment cases. Tell us what you are carrying and we confirm the right category." },
+      { question: "How do I pay, and can I cancel?", answer: "You can pay cash to the driver or by bank transfer, and an electronic receipt is available on request. Cancellation is free up to 24 hours before pickup." },
+    ],
+  },
   // Added 2026-11-16. Distance/time mirror riyadh-to-dammam in lib/data/routes.ts.
   // Business facts (cancellation, payment, languages, invoicing wording) are
   // from seo/facts.md / CLAUDE.md sections 14 and 17 only.
@@ -2006,6 +2125,52 @@ const MORE_RIYADH_ROUTES: { slug: string; label: string; distance: number; price
 
 
 const EP_RIYADH_LINKS: Record<string, { heading: string; links: { href: string; label: string }[] }> = {
+  "riyadh-to-abha": {
+    heading: "Planning the Riyadh to Abha trip",
+    links: [
+      { href: "/locations/abha", label: "Private cars in Abha and Asir" },
+      { href: "/routes/abha-airport-to-soudah", label: "Abha airport to Al Soudah" },
+      { href: "/routes/jeddah-to-abha", label: "Coming from the west coast: Jeddah to Abha" },
+      { href: "/fleet/gmc-yukon-xl", label: "GMC Yukon XL for a family with luggage" },
+      { href: "/fleet/hyundai-staria", label: "Hyundai Staria for larger families" },
+    ],
+  },
+  "riyadh-to-buraydah": {
+    heading: "More Qassim trips",
+    links: [
+      { href: "/routes/buraydah-to-riyadh", label: "Return leg: Buraydah to Riyadh" },
+      { href: "/routes/riyadh-to-al-qassim-airport", label: "Riyadh to Qassim airport (ELQ)" },
+    ],
+  },
+  "buraydah-to-riyadh": {
+    heading: "Planning the Buraydah to Riyadh trip",
+    links: [
+      { href: "/routes/riyadh-to-buraydah", label: "Return leg: Riyadh to Buraydah" },
+      { href: "/routes/riyadh-to-al-qassim-airport", label: "Riyadh to Qassim airport (ELQ)" },
+      { href: "/airports/king-khalid-riyadh", label: "Going on to a flight at King Khalid Airport (RUH)" },
+      { href: "/locations/riyadh", label: "Private cars across Riyadh" },
+    ],
+  },
+  "dammam-to-alahsa": {
+    heading: "Planning the Dammam to Al Ahsa trip",
+    links: [
+      { href: "/airports/king-fahd-dammam", label: "Arriving at King Fahd International Airport (DMM)" },
+      { href: "/routes/alahsa-to-doha", label: "Going on to Qatar: Al Ahsa to Doha" },
+      { href: "/routes/riyadh-to-alahsa", label: "Coming from the capital: Riyadh to Al Ahsa" },
+      { href: "/locations/dammam", label: "Private cars in Dammam" },
+      { href: "/locations/alkhobar", label: "Private cars in Al Khobar" },
+    ],
+  },
+  "jubail-to-riyadh": {
+    heading: "Planning the Jubail to Riyadh trip",
+    links: [
+      { href: "/locations/jubail", label: "Private cars in and around Jubail" },
+      { href: "/routes/jubail-to-dammam-airport", label: "Flying instead: Jubail to Dammam Airport (DMM)" },
+      { href: "/routes/dammam-to-riyadh", label: "Starting in Dammam: Dammam to Riyadh taxi" },
+      { href: "/airports/king-khalid-riyadh", label: "Going on to a flight at King Khalid Airport (RUH)" },
+      { href: "/routes/riyadh-to-dammam", label: "Riyadh to the Eastern Province" },
+    ],
+  },
   "dammam-to-riyadh": {
     heading: "Planning the Dammam to Riyadh trip",
     links: [
@@ -2014,6 +2179,7 @@ const EP_RIYADH_LINKS: Record<string, { heading: string; links: { href: string; 
       { href: "/blog/riyadh-to-dammam-taxi-price-train-or-flight", label: "Car, train or flight between Riyadh and Dammam" },
       { href: "/airports/king-khalid-riyadh", label: "Arriving at King Khalid International Airport (RUH)" },
       { href: "/routes/alkhobar-to-riyadh", label: "Starting in Al Khobar instead" },
+      { href: "/routes/jubail-to-riyadh", label: "Starting in Jubail: Jubail to Riyadh" },
       { href: "/locations/dammam", label: "Car service within Dammam" },
       // 2026-12-13 L6b: dammam-to-jeddah had only 6 inbound links ("Discovered – not indexed").
       { href: "/routes/dammam-to-jeddah", label: "Dammam to Jeddah across the Kingdom" },
@@ -2139,6 +2305,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     // 2026-11-28 owner-approved title (seo/CTR-BATCH-2026-11-28.md) T2/T3. Were the generic "Taxi X to Y | Taxi Saudi Arabia".
     "jubail-to-dammam-airport": "Jubail to Dammam Airport Taxi — 90 km, Private Car, 24/7",
     "jeddah-to-abha": "Jeddah to Abha Taxi — 690 km Private Car to Abha & Khamis Mushait",
+    // 2026-12-14: GSC 90d = ~700 impressions on "madina/tabuk to madinah distance"
+    // queries at pos ~8-9 with 0 clicks; the generic title never showed the
+    // distance. Keeps "Madinah to Tabuk Taxi" for the query that does click.
+    "madinah-to-tabuk": "Madinah to Tabuk Taxi — 620 km, About 5.5 Hours by Road",
     "riyadh-to-al-qassim-airport": "Riyadh to Al Qassim Airport Taxi | Private Transfer to ELQ",
     "red-sea-airport-to-alula": "Red Sea Airport (RSI) to AlUla Private Transfer | ~260 km",
     "alula-to-madinah": "AlUla to Madinah Private Transfer | ~330 km, Door to Door",
@@ -2165,7 +2335,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "jeddah-airport-to-makkah": "Taxi Jeddah Airport to Makkah — Fare, Distance & Booking",
     "makkah-to-madinah": "Taxi Makkah to Madinah — Fare on WhatsApp",
     "riyadh-to-dammam": "Riyadh to Dammam Taxi | Private Car & Chauffeur",
-    "dammam-to-riyadh": "Dammam to Riyadh Taxi | Private Car with Driver",
+    // 2026-12-14: new page; GSC shows "jubail to riyadh taxi fare / price" with no page to answer it.
+    "riyadh-to-abha": "Riyadh to Abha Private Car — 950 km, GMC or Sedan",
+    "buraydah-to-riyadh": "Buraydah to Riyadh Private Car — 350 km, Same-Day Return",
+    "dammam-to-alahsa": "Dammam to Al Ahsa Private Car — 155 km, From DMM & Khobar",
+    "jubail-to-riyadh": "Jubail to Riyadh Taxi — Private Car with Driver, About 460 km",
+    // 2026-12-14: top query is "dammam to riyadh taxi price one way" (pos ~9, 0 clicks); route page ranks ~16 for "dammam to riyadh taxi".
+    "dammam-to-riyadh": "Dammam to Riyadh Taxi — One Way, 410 km, Private Car",
     "alkhobar-to-riyadh": "Al Khobar to Riyadh Taxi | Private Car with Driver",
     "dammam-to-makkah": "Dammam to Makkah Taxi | Private Car with Driver",
     "jeddah-to-kaec": "Jeddah to KAEC Taxi — Distance, Fare & Price",
@@ -2225,6 +2401,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const DESCRIPTION_OVERRIDES: Record<string, string> = {
     // 2026-11-14: generic template snippet replaced (titles untouched — both rank pos ~7). Figures from routes.ts.
     "jeddah-to-riyadh": "Private car with driver from Jeddah to Riyadh — about 950 km, roughly 9 hours, door to door with rest and prayer stops. Sedan, SUV or van; one fare agreed on WhatsApp before booking.",
+    // 2026-12-14: answers the distance searches first (figures from routes.ts / page TL;DR).
+    "madinah-to-tabuk": "Madinah to Tabuk is about 620 km, roughly 5.5 hours by road on the northern highway. Private car door to door, rest stops included, fixed fare on WhatsApp.",
     "jeddah-to-abha": "Private car with driver from Jeddah or JED airport to Abha and Khamis Mushait — about 690 km, 7–8 hours into the Asir highlands. One fixed fare agreed on WhatsApp before booking.",
     // 2026-11-28 CTR pass (seo/CTR-BATCH-2026-11-28.md): description only; title/H1 unchanged.
     "riyadh-to-al-qassim-airport": "Riyadh to Al Qassim Airport (ELQ): about 375 km, around 3 hours 36 minutes. Private car timed to your flight — sedan, SUV or van, one fixed fare, 24/7.",
@@ -2242,7 +2420,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "bahrain-to-dammam-airport": "Bahrain to Dammam Airport taxi — private car over the King Fahd Causeway to DMM departures, ~105 km, timed for check-in. Causeway toll included.",
     "riyadh-to-taif": "Private car from Riyadh to Taif — about 785 km on Highway 40, roughly 8 hours, door to door with rest stops. One fixed fare agreed on WhatsApp before booking.",
     "riyadh-to-dammam": "Private Riyadh to Dammam transfer by sedan, SUV or van. Fixed fare agreed on WhatsApp before booking. Free cancellation up to 24 hours before pickup.",
-    "dammam-to-riyadh": "Dammam to Riyadh taxi — about 410 km, around 4 hours, door to door from Dammam, Khobar or Dhahran. Fixed fare on WhatsApp, free cancellation up to 24 hours before.",
+    "riyadh-to-abha": "Riyadh to Abha by private car: about 950 km, 8 hours of driving plus stops. Door to door to Abha, Khamis Mushait or Al Soudah. Fixed fare on WhatsApp.",
+    "buraydah-to-riyadh": "Buraydah to Riyadh private car from Buraydah, Unaizah or Qassim airport: about 350 km, 3 hours 10 minutes. One way or same-day return, fixed fare on WhatsApp.",
+    "dammam-to-alahsa": "Dammam to Al Ahsa private car from Dammam, Al Khobar or DMM airport to Hofuf and Mubarraz: about 155 km, 1 hour 45 minutes. Fixed fare on WhatsApp.",
+    "jubail-to-riyadh": "Jubail to Riyadh taxi: private car from your camp, hotel or site gate to Riyadh or RUH airport. About 450–475 km, 4–4.5 hours. Fixed fare on WhatsApp, 24/7.",
+    "dammam-to-riyadh": "Dammam to Riyadh taxi, one way: ~410 km, about 4 hours, door to door from Dammam, Khobar or Dhahran. Fixed fare on WhatsApp, free cancellation up to 24 hours.",
     "alkhobar-to-riyadh": "Al Khobar to Riyadh taxi — about 400 km, roughly 3 hr 40 min, from your Khobar address to Riyadh or RUH airport. Fixed fare confirmed on WhatsApp before booking.",
     "dammam-to-makkah": "Dammam to Makkah private car — about 1,280 km, around 12 hours, from Dammam, Khobar or Dhahran to your Makkah hotel. Fixed fare on WhatsApp; Miqat stop planned.",
     "jeddah-to-kaec": "Jeddah to KAEC (King Abdullah Economic City) taxi — 120 km, about 1 hr 20 min. Get your exact fare confirmed on WhatsApp before booking. Corporate sedans, 24/7.",
@@ -2266,7 +2448,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "alula-airport-to-banyan-tree": "Private transfer from AlUla Airport (ULH) to Banyan Tree AlUla in Ashar Valley — about 35 km, 35 minutes. We track your flight, meet & greet at arrivals, fare agreed before you travel.",
     "jeddah-airport-to-swissotel-makkah": "Taxi from Jeddah Airport (JED) to Swissotel Al Maqam Makkah — ~80 km, about 1 hour. Meet & greet, prayer and rest stops on request, fare confirmed on WhatsApp. 24/7.",
     "red-sea-airport-to-neom": "Taxi from Red Sea International Airport (RSI) to NEOM — private transfer, meet & greet, professional drivers. Fare confirmed on WhatsApp before booking. 24/7.",
-    "riyadh-to-dubai": "Private car with driver, Riyadh to Dubai (UAE) — ~990 km via Al Batha–Ghuwaifat, door to door in one day. Fixed fare, border fees included, 24/7.",
+    // 2026-12-14: names "by road" and the drive time now this page also answers the retired guide's searches.
+    "riyadh-to-dubai": "Riyadh to Dubai by road with a private driver: ~990 km, about 9 hours plus the Al Batha–Ghuwaifat border. Fixed fare, border fees included, door to door.",
     "dubai-to-riyadh": "Private car with driver, Dubai (UAE) to Riyadh — ~990 km via Ghuwaifat–Al Batha, door to door. Fixed fare in writing, border fees included, 24/7.",
     "manama-to-dammam": "Bahrain to Dammam private car via the King Fahd Causeway — ~70 km, about 1 hr, to your home, hotel or the train station. Causeway toll included.",
     "manama-to-alkhobar": "Bahrain to Al Khobar private car across the King Fahd Causeway — ~50 km, about 50 min. Ideal weekend return. Causeway toll included, 24/7.",
@@ -2693,7 +2876,7 @@ export default async function RouteDetailsPage({ params }: PageProps) {
 
                 <h1 className="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight tracking-tight text-white">
                   {route.fromCity} <span className="text-[#FACC15]">to</span> {route.toCity}
-                  {slug === "riyadh-to-dammam" || slug === "dammam-to-riyadh" || slug === "alkhobar-to-riyadh" || slug === "dammam-to-makkah" || slug === "kuwait-to-dammam" || slug === "kuwait-to-riyadh" ? " Taxi" : MAKKAH_ROUTE_META[slug] ? " Private Transfer" : ""}
+                  {slug === "riyadh-to-dammam" || slug === "dammam-to-riyadh" || slug === "jubail-to-riyadh" || slug === "alkhobar-to-riyadh" || slug === "dammam-to-makkah" || slug === "kuwait-to-dammam" || slug === "kuwait-to-riyadh" ? " Taxi" : MAKKAH_ROUTE_META[slug] ? " Private Transfer" : ""}
                 </h1>
 
                 <p className="text-sm sm:text-base text-white/85 leading-relaxed font-normal max-w-lg">

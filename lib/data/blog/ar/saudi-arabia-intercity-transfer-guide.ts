@@ -73,7 +73,7 @@ const post: BlogPostAr = {
 | الرياض ← مكة | نحو 870 كم | نحو 8 ساعات | [المسار](/routes/riyadh-to-makkah) · [المسافة](/distance/riyadh-to-makkah) |
 | الرياض ← المدينة | نحو 840 كم | نحو 7 ساعات ونصف | [المسار](/routes/riyadh-to-madinah) · [المسافة](/distance/riyadh-to-madinah) |
 
-وللرحلات عبر الحدود — البحرين وقطر والإمارات والكويت والأردن — انظر [الرحلات عبر الحدود](/services/border-crossings) و[دليل الرياض إلى دبي](/blog/riyadh-to-dubai-taxi-gcc-road-trip).
+وللرحلات عبر الحدود — البحرين وقطر والإمارات والكويت والأردن — انظر [الرحلات عبر الحدود](/services/border-crossings) و[من الرياض إلى دبي براً](/routes/riyadh-to-dubai).
 
 ## السيارة أم القطار أم الطائرة؟
 

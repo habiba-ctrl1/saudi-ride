@@ -176,6 +176,13 @@ export const AR_DAMMAM_HUB: ArHubConfig = {
     { href: arRouteHref("riyadh-to-dammam"), label: "تاكسي من الرياض إلى الدمام" },
     { href: arRouteHref("dammam-airport-to-bahrain"), label: "مطار الدمام إلى البحرين" },
     { href: arRouteHref("alkhobar-to-doha"), label: "من الخبر إلى الدوحة" },
+    { href: arRouteHref("dammam-to-alahsa"), label: "من الدمام إلى الأحساء" },
+    // 2026-12-14: Rampify/GSC list these three Arabic cross-border pages as
+    // unknown to Google; this hub is their closest parent. Direct /ar paths
+    // because arRouteHref only knows AR_ROUTE_CONTENT, not the cross-border set.
+    { href: "/ar/routes/dammam-to-dubai", label: "من الدمام إلى دبي" },
+    { href: "/ar/routes/dammam-to-abudhabi", label: "من الدمام إلى أبوظبي" },
+    { href: "/ar/routes/bahrain-to-dammam-airport", label: "من البحرين إلى مطار الدمام" },
     { href: "/ar/cross-border/saudi-to-bahrain", label: "السفر بالسيارة إلى البحرين" },
     { href: "/ar/services/car-recovery/dammam", label: "سطحة الدمام" },
   ],
@@ -425,7 +432,7 @@ export const AR_RIYADH_HUB: ArHubConfig = {
   trips: [
     { id: "airport", label: "الوصول إلى مطار الملك خالد", short: "استقبال ومتابعة رحلتك", answer: `يقع المطار شمال المدينة؛ إلى العليا ووسط الرياض نحو ${kmAr(RUH_C.km)} كم، وإلى فنادق المركز المالي نحو ${kmAr(RUH_K.km)} كم. نتابع رحلتك فلا يضيع موعدك إن تأخرت الطائرة، ويستقبلك السائق في صالة الوصول، والانتظار مجاني ${AR_FREE_WAIT_R}.`, send: ["رقم الرحلة ووقت الهبوط", "اسم الفندق أو الحي", "عدد الركاب والحقائب"], href: arRouteHref("riyadh-airport-to-city"), linkLabel: "من مطار الرياض إلى المدينة", waPrefill: "السلام عليكم، استقبال من مطار الملك خالد.\n• رقم الرحلة: \n• إلى (الفندق / الحي): \n• التاريخ ووقت الهبوط: \n• عدد الركاب والحقائب: " + RREF },
     { id: "city", label: "مشوار داخل الرياض", short: "فندق، اجتماع، مطعم، مول", answer: "من فندقك في العليا إلى اجتماع في المركز المالي، أو إلى عشاء في البجيري بالدرعية ثم العودة. مسافات الرياض طويلة والزحمة تتغير بالساعة، لذلك نحدد السعر للمشوار كاملاً قبل أن تركب.", send: ["العنوانان مع اسم الحي", "التاريخ والوقت", "ذهاب فقط أم ذهاب وعودة", "عدد الركاب"], href: "/locations/riyadh/hotel-transfer", linkLabel: "التنقل من وإلى الفنادق (بالإنجليزية)", waPrefill: "السلام عليكم، مشوار داخل الرياض.\n• من (الحي): \n• إلى (الحي): \n• التاريخ والوقت: \n• ذهاب فقط أم ذهاب وعودة: \n• عدد الركاب: " + RREF },
-    { id: "hourly", label: "ليموزين بالساعة", short: "نصف يوم أو يوم عمل كامل", answer: "السائق ينتظرك عند كل موعد ويأخذك إلى التالي، وأوراقك وحقائبك في السيارة. مناسب لأيام الاجتماعات المتتالية أو زيارة الوفود. السعر للمدة كلها يُتفق عليه مسبقاً.", send: ["التاريخ ووقت البدء", "عدد الساعات", "قائمة المواعيد التقريبية", "عدد الركاب"], href: "/locations/riyadh/private-driver", linkLabel: "حجز السيارة بالساعة (بالإنجليزية)", waPrefill: "السلام عليكم، ليموزين بالساعة في الرياض.\n• التاريخ ووقت البدء: \n• عدد الساعات: \n• المواعيد والأماكن: \n• عدد الركاب: " + RREF },
+    { id: "hourly", label: "ليموزين بالساعة", short: "نصف يوم أو يوم عمل كامل", answer: "السائق ينتظرك عند كل موعد ويأخذك إلى التالي، وأوراقك وحقائبك في السيارة. مناسب لأيام الاجتماعات المتتالية أو زيارة الوفود. السعر للمدة كلها يُتفق عليه مسبقاً.", send: ["التاريخ ووقت البدء", "عدد الساعات", "قائمة المواعيد التقريبية", "عدد الركاب"], href: "/ar/locations/riyadh/private-driver", linkLabel: "تأجير سيارة مع سائق في الرياض", waPrefill: "السلام عليكم، ليموزين بالساعة في الرياض.\n• التاريخ ووقت البدء: \n• عدد الساعات: \n• المواعيد والأماكن: \n• عدد الركاب: " + RREF },
     { id: "events", label: "المعارض والفعاليات", short: "وفود وعارضون وضيوف", answer: "في أيام المعارض الكبرى وموسم الرياض تتكدس آلاف الوصولات عند مكان واحد. نرتب سيارات بأوقات محددة ونقطة التقاء متفق عليها، من الفندق إلى المعرض والعودة، لفرد أو لوفد كامل.", send: ["اسم الفعالية ومكانها", "الأيام والأوقات", "عدد الأشخاص", "الفندق"], href: "/events/riyadh-event-transportation", linkLabel: "النقل للفعاليات في الرياض (بالإنجليزية)", waPrefill: "السلام عليكم، نقل لفعالية في الرياض.\n• الفعالية والمكان: \n• الأيام والأوقات: \n• عدد الأشخاص: \n• الفندق: " + RREF },
     { id: "eastern", label: "إلى الدمام والبحرين", short: `${kmAr(R_DMM.km)} كم إلى الدمام`, answer: `الرياض–الدمام نحو ${kmAr(R_DMM.km)} كم (${durAr(R_DMM.minutes)})، والمنامة نحو ${kmAr(R_BAH.km)} كم عبر جسر الملك فهد. سيارة واحدة من بابك إلى عنوانك، ورسوم عبور الجسر مشمولة.`, send: ["عنوان الانطلاق", "الوجهة", "التاريخ", "عدد الركاب والحقائب"], href: "/ar/routes/riyadh-to-manama", linkLabel: "من الرياض إلى البحرين", waPrefill: "السلام عليكم، رحلة من الرياض إلى المنطقة الشرقية أو البحرين.\n• إلى: \n• التاريخ والوقت: \n• عدد الركاب والحقائب: " + RREF },
     { id: "gulf", label: "إلى الدوحة ودبي براً", short: `${kmAr(R_DOH.km)} كم إلى الدوحة`, answer: `الرياض–الدوحة نحو ${kmAr(R_DOH.km)} كم عبر منفذ سلوى، والرياض–دبي نحو ${kmAr(R_DXB.km)} كم عبر البطحاء. رسوم عبور السيارة مشمولة، ويحمل كل راكب جوازه ووثائق دخوله.`, send: ["عنوان الانطلاق", "العنوان في الوجهة", "التاريخ", "عدد الركاب وجنسياتهم"], href: arRouteHref("riyadh-to-doha"), linkLabel: "من الرياض إلى الدوحة", waPrefill: "السلام عليكم، رحلة برية من الرياض إلى (الدوحة / دبي / أبوظبي).\n• من: \n• إلى: \n• التاريخ: \n• عدد الركاب: " + RREF },
@@ -490,6 +497,10 @@ export const AR_RIYADH_HUB: ArHubConfig = {
   related: [
     { href: arRouteHref("riyadh-airport-to-city"), label: "تاكسي مطار الرياض إلى المدينة" },
     { href: arRouteHref("riyadh-to-dammam"), label: "من الرياض إلى الدمام" },
+    { href: arRouteHref("riyadh-to-jeddah"), label: "من الرياض إلى جدة" },
+    { href: arRouteHref("riyadh-to-alkhobar"), label: "من الرياض إلى الخبر" },
+    { href: arRouteHref("riyadh-to-buraydah"), label: "من الرياض إلى القصيم وبريدة" },
+    { href: arRouteHref("riyadh-to-abha"), label: "من الرياض إلى أبها" },
     { href: "/ar/routes/riyadh-to-kuwait", label: "من الرياض إلى الكويت" },
     { href: "/ar/routes/riyadh-to-abudhabi", label: "من الرياض إلى أبوظبي" },
     { href: "/ar/locations/dammam", label: "تاكسي الدمام والخبر" },

@@ -104,8 +104,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: rp.metaDescription,
       alternates: {
         canonical: url,
-        ...(city === "alula"
-          ? { languages: { en: url, ar: `https://taxisaudiarabia.com/ar/locations/alula/${subarea}`, "x-default": url } }
+        // AlUla children and the Jeddah/Riyadh private-driver pages have Arabic twins.
+        ...(city === "alula" || (subarea === "private-driver" && (city === "jeddah" || city === "riyadh"))
+          ? { languages: { en: url, ar: `https://taxisaudiarabia.com/ar/locations/${city}/${subarea}`, "x-default": url } }
           : {}),
       },
       openGraph: { title: rp.title, description: rp.metaDescription, type: "website", url, images: [{ url: img, alt: rp.heroAlt ?? rp.h1 }] },

@@ -73,7 +73,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "prince-mohammad-madinah": "Madinah Airport (MED) taxi & private car service — a pre-booked private transfer to your Madinah (Medina) hotel near Masjid an-Nabawi (~25 min). Meet & greet, chauffeur, family vans; get the current fare on WhatsApp, 24/7.",
     "king-abdulaziz-jeddah": "Jeddah Airport (JED) taxi — King Abdulaziz International Airport to Makkah, Madinah or your Jeddah hotel. Meet & greet, flight tracking, fare confirmed on WhatsApp, 24/7.",
     // 2026-11-28 CTR pass (seo/CTR-BATCH-2026-11-28.md): description only; title/H1 unchanged.
-    "king-khalid-riyadh": "Pre-booked car from King Khalid Airport (RUH): we track your flight, your driver meets you at arrivals, 15–30 min free waiting. Fixed fare to Olaya or KAFD.",
+    // 2026-12-14: GSC 90d = 1,404 impr / 7 clicks; the page sits at pos 5-10 for
+    // "ruh terminal 1-5 taxi / car service / pickup" with ~0 clicks. Name the
+    // terminals and "car service" so the snippet matches those searches.
+    // Owner-approved title left as it is.
+    "king-khalid-riyadh": "Riyadh airport (RUH) taxi & car service from Terminals 1–5: pre-booked, flight tracked, driver meets you at arrivals. Fixed fare to Olaya or KAFD, 24/7.",
     "king-fahd-dammam": "Dammam Airport (DMM) taxi — King Fahd International Airport to Dammam, Khobar, Dhahran or Jubail. Meet & greet, fare confirmed on WhatsApp, 24/7.",
     "alula": "Pre-book a private transfer from AlUla International Airport (ULH) to your resort, hotel or Hegra — on-demand taxis at ULH are very limited. Meet & greet, flight tracking, fare agreed before you travel.",
   };

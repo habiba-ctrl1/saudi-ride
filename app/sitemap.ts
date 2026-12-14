@@ -48,6 +48,9 @@ const STATIC_PAGES = [
   { path: "/services/corporate-bahrain-transport", priority: 0.8 },
   { path: "/services/madinah-ziyarat", priority: 0.9 },
   { path: "/services/makkah-ziyarat", priority: 0.9 },
+  // 2026-12-14: both pages are live and indexable but were missing here.
+  { path: "/services/taif-ziyarat", priority: 0.8 },
+  { path: "/services/badr-ziyarat", priority: 0.8 },
   { path: "/services/business-executive", priority: 0.8 },
   { path: "/services/heritage-tours", priority: 0.8 },
   { path: "/services/car-recovery", priority: 0.9 },
@@ -94,7 +97,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // Arabic Makkah hub + Ziyarat (hreflang pairs of the English pages).
-  const arMakkahItems = ["/ar/locations/makkah", "/ar/services/makkah-ziyarat", "/ar/locations/madinah", "/ar/locations/jeddah", "/ar/services/corporate", "/ar/locations/dammam", "/ar/locations/jubail", "/ar/locations/yanbu", "/ar/locations/riyadh", "/ar/services/madinah-ziyarat"].map((p) => ({
+  const arMakkahItems = ["/ar/locations/makkah", "/ar/services/makkah-ziyarat", "/ar/locations/madinah", "/ar/locations/jeddah", "/ar/services/corporate", "/ar/locations/dammam", "/ar/locations/jubail", "/ar/locations/yanbu", "/ar/locations/riyadh", "/ar/services/madinah-ziyarat", "/ar/locations/jeddah/private-driver", "/ar/locations/riyadh/private-driver"].map((p) => ({
     url: `${DOMAIN}${p}`,
     changeFrequency: "weekly" as const,
     priority: 0.8,

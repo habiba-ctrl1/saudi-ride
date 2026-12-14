@@ -159,7 +159,7 @@ export function JeddahHubAr() {
           <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#4B5563]">ثلاث محطات فأكثر، أو جولة في البلد والكورنيش، أو اجتماعات قد تطول، أو مشاوير عائلية وتسوق — احجز سيارة وسائقاً لنصف يوم أو يوم كامل. تنتظرك السيارة أمام كل محطة ويُتفق على سعر الفترة كاملة قبل الحجز. وهذا يختلف عن النقل من نقطة إلى نقطة، حيث تنتهي الرحلة عند الوجهة.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href={wa(AR_JEDDAH_TRIPS[4].waPrefill)} target="_blank" rel="noopener noreferrer" className={GREEN}><MessageCircle className="h-4 w-4" aria-hidden="true" /> اطلب سيارة مع سائق بالساعة</a>
-            <Link href="/locations/jeddah/private-driver" className={OUTLINE}>صفحة السائق الخاص (بالإنجليزية) <ArrowLeft className="h-4 w-4" aria-hidden="true" /></Link>
+            <Link href="/ar/locations/jeddah/private-driver" className={OUTLINE}>تأجير سيارة مع سائق في جدة <ArrowLeft className="h-4 w-4" aria-hidden="true" /></Link>
           </div>
         </section>
 

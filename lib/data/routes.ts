@@ -752,6 +752,76 @@ export const ROUTES_DATA = [
     descriptionAr: "نقل العودة من مدينة الجبيل الصناعية إلى مطار الملك فهد الدولي.",
     slug: "jubail-to-dammam-airport",
   },
+  // Added 2026-12-14. GSC: "jubail to riyadh taxi fare / price" shows up on
+  // /locations/jubail (pos 27-55) with no route page to answer it. Road figure
+  // is an estimate from two published route planners (Rome2Rio ~452 km / 4h06,
+  // Himmera ~474 km / 4h15, read 2026-12-14); OSRM was not reachable. One page
+  // covers both directions, so there is no riyadh-to-jubail twin.
+  {
+    fromCity: "Jubail",
+    toCity: "Riyadh",
+    fromCityAr: "الجبيل",
+    toCityAr: "الرياض",
+    distance: 460,
+    duration: 250,
+    basePrice: 0,
+    popular: false,
+    description: "Private car with a driver from Jubail Industrial City to Riyadh — door to door from your camp, hotel or site to your Riyadh office, hotel or King Khalid International Airport.",
+    descriptionAr: "سيارة خاصة مع سائق من الجبيل إلى الرياض — من الباب إلى الباب.",
+    slug: "jubail-to-riyadh",
+  },
+  // Added 2026-12-14 (owner asked for more domestic routes; research brief in the
+  // project's route-briefs doc). Road figures from published route planners read
+  // 2026-12-14: Himmera 954 km / 7h49 driving, Rome2Rio ~946 km; OSRM is not
+  // reachable from here. Copy says "about 950 km, about 8 hours of driving plus
+  // stops". No fare approved yet, so price is on request.
+  {
+    fromCity: "Riyadh",
+    toCity: "Abha",
+    fromCityAr: "الرياض",
+    toCityAr: "أبها",
+    distance: 950,
+    duration: 480,
+    basePrice: 0,
+    popular: false,
+    description: "Private car with a driver from Riyadh to Abha and the Asir mountains — door to door for families and groups, with rest and prayer stops on the way.",
+    descriptionAr: "سيارة خاصة مع سائق من الرياض إلى أبها ومنطقة عسير — من الباب إلى الباب.",
+    slug: "riyadh-to-abha",
+    priceOnRequest: true,
+  },
+  // Added 2026-12-14. Reverse of riyadh-to-buraydah: distance and duration mirror
+  // it (validator rule). priceOnRequest because no fare is approved for this side.
+  {
+    fromCity: "Buraydah",
+    toCity: "Riyadh",
+    fromCityAr: "بريدة",
+    toCityAr: "الرياض",
+    distance: 350,
+    duration: 190,
+    basePrice: 0,
+    popular: false,
+    description: "Private car with a driver from Buraydah, Unaizah or Qassim airport to Riyadh — one way or a same-day return.",
+    descriptionAr: "سيارة خاصة مع سائق من بريدة أو عنيزة أو مطار القصيم إلى الرياض.",
+    slug: "buraydah-to-riyadh",
+    priceOnRequest: true,
+  },
+  // Added 2026-12-14. Road figure from 1map (152.9 km / 1h44, read 2026-12-14),
+  // Dammam to Al Hofuf. One page covers Dammam, Al Khobar, Dhahran and DMM
+  // pickups and the return, so there is no alahsa-to-dammam twin.
+  {
+    fromCity: "Dammam",
+    toCity: "Al Ahsa",
+    fromCityAr: "الدمام",
+    toCityAr: "الأحساء",
+    distance: 155,
+    duration: 105,
+    basePrice: 0,
+    popular: false,
+    description: "Private car with a driver from Dammam, Al Khobar or Dammam airport to Al Ahsa (Hofuf and Mubarraz), and back.",
+    descriptionAr: "سيارة خاصة مع سائق من الدمام والخبر ومطار الدمام إلى الأحساء (الهفوف والمبرز).",
+    slug: "dammam-to-alahsa",
+    priceOnRequest: true,
+  },
   {
     fromCity: "Dammam Airport",
     toCity: "Dhahran",

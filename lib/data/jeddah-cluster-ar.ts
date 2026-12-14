@@ -4,7 +4,9 @@
 // Arabic SERP check (2026-10-25, standard search): «تاكسي جدة خاص / سائق خاص»
 // returns Uber's JED airport page, directory listings, one chauffeur operator and
 // driver-JOB ads — few dedicated local booking pages, so a hub is justified, but
-// there is NO separate Arabic private-driver page (job-ad intent, as for Makkah);
+// there was NO separate Arabic private-driver page (job-ad intent, as for Makkah).
+// 2026-12-14: the owner asked for one; it targets the customer side («تأجير سيارة
+// مع سائق») — see lib/data/driver-pages-ar.ts.
 // hourly hire is covered in the hub as «سيارة مع سائق بالساعة».
 // Facts per seo/facts.md: Arabic/English drivers only, 24/7, fare agreed before
 // booking, free cancellation up to 24h, cash or bank transfer, flight tracking,
@@ -86,7 +88,7 @@ export const AR_JEDDAH_TRIPS: ArJdTrip[] = [
     id: "hourly", label: "سيارة مع سائق بالساعة", short: "نصف يوم أو يوم كامل",
     answer: "سيارة وسائق لعدد ساعات تحدده، تنتظرك أمام كل محطة: اجتماعات أو تسوق أو مشاوير عائلية أو جولة في جدة التاريخية والكورنيش. مناسبة حين تكون لديك ثلاث محطات فأكثر أو خطة قد تتغير.",
     send: ["التاريخ ووقت البدء", "عدد الساعات", "المحطات التقريبية", "عدد الركاب"],
-    href: "/locations/jeddah/private-driver", linkLabel: "صفحة السائق الخاص (بالإنجليزية)",
+    href: "/ar/locations/jeddah/private-driver", linkLabel: "تأجير سيارة مع سائق في جدة",
     waPrefill: "السلام عليكم، أريد سيارة مع سائق بالساعة في جدة.\n• التاريخ ووقت البدء: \n• عدد الساعات: \n• المحطات: \n• عدد الركاب: \n• السيارة (سيدان / دفع رباعي / فان): ",
   },
   {

@@ -30,7 +30,7 @@ export function AlulaRouteNavAr({ slug }: { slug: string }) {
         ))}
         <li>
           <Link href="/ar/locations/alula" className="inline-flex min-h-[36px] items-center rounded-full bg-[#16A34A] px-3.5 text-xs font-bold text-[#FFFFFF] hover:bg-[#15803D]">
-            النقل الخاص في العلا
+            تاكسي العلا والسائق الخاص
           </Link>
         </li>
       </ul>

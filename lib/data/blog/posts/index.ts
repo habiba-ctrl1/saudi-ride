@@ -26,7 +26,7 @@ import p21 from "./riyadh-airport-ruh-taxi-guide";
 import p22 from "./riyadh-business-events-executive-transfer-guide";
 import p23 from "./riyadh-season-taxi-transport-guide";
 import p24 from "./riyadh-to-diriyah-visitor-transport-guide";
-import p25 from "./riyadh-to-dubai-taxi-gcc-road-trip";
+// p25 (riyadh-to-dubai-taxi-gcc-road-trip) retired 2026-12-14: 301 to the Riyadh-Dubai route page (next.config.ts).
 import p26 from "./saudi-arabia-airport-transfer-guide";
 import p27 from "./saudi-arabia-business-travel-transportation-guide";
 import p28 from "./saudi-arabia-event-conference-transportation-guide";
@@ -66,7 +66,6 @@ export const EN_POSTS: BlogPost[] = [
   p22,
   p23,
   p24,
-  p25,
   p26,
   p27,
   p28,

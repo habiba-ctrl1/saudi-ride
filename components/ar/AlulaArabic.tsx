@@ -508,29 +508,48 @@ function Block({ b, i }: { b: ArBlock; i: number }) {
   }
 }
 
-export function AlulaChildPageAr({ page }: { page: ArChildPage }) {
-  const path = `${HUB_PATH}/${page.slug}`;
+/** Hub that owns a child page. AlUla is the default; other cities (e.g. the
+ *  Jeddah and Riyadh private-driver pages, 2026-12-14) pass their own. */
+export interface ArChildHub {
+  path: string;
+  cityName: string;
+  image?: { src: string; alt: string };
+  siblings: { slug: string; label: string }[];
+  relatedHeading: string;
+  allLabel: string;
+  navLabel: string;
+}
+const ALULA_HUB: ArChildHub = {
+  path: HUB_PATH, cityName: "العلا", siblings: AR_ALULA_CHILD_NAV,
+  relatedHeading: "ذو صلة في العلا", allLabel: "كل خيارات النقل في العلا", navLabel: "صفحات أخرى عن العلا",
+};
+
+export function AlulaChildPageAr({ page, hub = ALULA_HUB }: { page: ArChildPage; hub?: ArChildHub }) {
+  const HUB = hub.path;
+  const path = `${HUB}/${page.slug}`;
+  const alulaImg = hub === ALULA_HUB ? CHILD_IMAGE[page.slug] : undefined;
+  const hero = hub.image ?? (alulaImg ? { src: alulaImg.src, alt: alulaImg.altAr } : undefined);
   const service: Record<string, unknown> = {
     "@context": "https://schema.org", "@type": page.slug === "private-driver" ? "Service" : "TaxiService", "@id": `${SITE}${path}#service`,
     name: page.h1, serviceType: page.serviceType, description: page.metaDescription, url: `${SITE}${path}`, inLanguage: "ar",
-    provider: { "@type": "Organization", name: "تاكسي السعودية", url: SITE }, areaServed: { "@type": "City", name: "العلا" }, availableLanguage: ["Arabic", "English"],
+    provider: { "@type": "Organization", name: "تاكسي السعودية", url: SITE }, areaServed: { "@type": "City", name: hub.cityName }, availableLanguage: ["Arabic", "English"],
   };
-  if (page.place) service.about = { "@type": "TouristAttraction", name: page.place.name, description: page.place.description, address: { "@type": "PostalAddress", addressLocality: "العلا", addressCountry: "SA" } };
-  const siblings = AR_ALULA_CHILD_NAV.filter((n) => n.slug !== page.slug);
+  if (page.place) service.about = { "@type": "TouristAttraction", name: page.place.name, description: page.place.description, address: { "@type": "PostalAddress", addressLocality: hub.cityName, addressCountry: "SA" } };
+  const siblings = hub.siblings.filter((n) => n.slug !== page.slug);
 
   return (
     <div dir="rtl" lang="ar" className="min-h-screen bg-[#FAFAF7] text-[#1C1C1C]">
       <JsonLd data={[service, speakableSchema({ path }), faqSchema(page.faqs)]} />
       <section className="relative isolate overflow-hidden bg-[#0B1F14]">
-        {CHILD_IMAGE[page.slug] ? (
+        {hero ? (
           <>
-            <Image src={CHILD_IMAGE[page.slug].src} alt={CHILD_IMAGE[page.slug].altAr} fill priority sizes="100vw" className="-z-10 object-cover" />
+            <Image src={hero.src} alt={hero.alt} fill priority sizes="100vw" className="-z-10 object-cover" />
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-l from-[#0B1F14] via-[#0B1F14]/85 to-[#0B1F14]/30" />
           </>
         ) : (
           <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ backgroundImage: "radial-gradient(rgba(250,204,21,0.14) 1px, transparent 1px), radial-gradient(circle at 15% 20%, rgba(22,163,74,0.35), transparent 55%)", backgroundSize: "22px 22px, 100% 100%" }} />
         )}
-        <Breadcrumbs className="relative [&_a]:text-white/70 [&_a:hover]:text-white [&_span]:text-[#FACC15]" items={[{ name: "الرئيسية", href: "/ar" }, { name: "العلا", href: HUB_PATH }, { name: page.name, href: path }]} />
+        <Breadcrumbs className="relative [&_a]:text-white/70 [&_a:hover]:text-white [&_span]:text-[#FACC15]" items={[{ name: "الرئيسية", href: "/ar" }, { name: hub.cityName, href: HUB }, { name: page.name, href: path }]} />
         <div className="section-container max-w-6xl pb-16 pt-6 md:pb-20 md:pt-10">
           <div className="max-w-2xl">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-3.5 py-1.5 text-xs font-bold text-[#FACC15] backdrop-blur"><MapPin className="h-3.5 w-3.5" aria-hidden="true" /> {page.eyebrow}</p>
@@ -558,17 +577,17 @@ export function AlulaChildPageAr({ page }: { page: ArChildPage }) {
           <Faqs faqs={page.faqs} />
         </section>
         <section aria-labelledby="related-heading">
-          <h2 id="related-heading" className="mb-5 font-heading text-xl font-bold">ذو صلة في العلا</h2>
+          <h2 id="related-heading" className="mb-5 font-heading text-xl font-bold">{hub.relatedHeading}</h2>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {page.related.map((l) => (
               <li key={l.href}><Link href={l.href} className="group flex h-full flex-col rounded-2xl border border-[#E5E7EB] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#16A34A]/40 hover:shadow-[0_14px_30px_-20px_rgba(15,23,42,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-2"><span className="font-heading text-[0.95rem] font-bold group-hover:text-[#15803D]">{l.label}</span><span className="mt-1 flex-1 text-[0.8rem] leading-relaxed text-[#6B7280]">{l.desc}</span><ArrowLeft className="mt-3 h-4 w-4 text-[#16A34A] transition-transform group-hover:-translate-x-1" aria-hidden="true" /></Link></li>
             ))}
           </ul>
         </section>
-        <nav aria-label="صفحات أخرى عن العلا" className="rounded-3xl border border-[#E5E7EB] bg-white p-6">
+        <nav aria-label={hub.navLabel} className="rounded-3xl border border-[#E5E7EB] bg-white p-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <Link href={HUB_PATH} className="group inline-flex min-h-[44px] items-center gap-2 text-sm font-bold text-[#15803D] hover:text-[#16A34A]"><ArrowLeft className="h-4 w-4 rotate-180" aria-hidden="true" /> كل خيارات النقل في العلا</Link>
-            <ul className="flex flex-wrap gap-2">{siblings.map((n) => <li key={n.slug}><Link href={`${HUB_PATH}/${n.slug}`} className="inline-flex min-h-[36px] items-center rounded-full border border-[#E5E7EB] px-3.5 text-xs font-semibold text-[#374151] hover:border-[#16A34A]/40 hover:text-[#15803D]">{n.label}</Link></li>)}</ul>
+            <Link href={HUB} className="group inline-flex min-h-[44px] items-center gap-2 text-sm font-bold text-[#15803D] hover:text-[#16A34A]"><ArrowLeft className="h-4 w-4 rotate-180" aria-hidden="true" /> {hub.allLabel}</Link>
+            <ul className="flex flex-wrap gap-2">{siblings.map((n) => <li key={n.slug}><Link href={`${HUB}/${n.slug}`} className="inline-flex min-h-[36px] items-center rounded-full border border-[#E5E7EB] px-3.5 text-xs font-semibold text-[#374151] hover:border-[#16A34A]/40 hover:text-[#15803D]">{n.label}</Link></li>)}</ul>
           </div>
         </nav>
       </div>

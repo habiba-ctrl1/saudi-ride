@@ -15,7 +15,7 @@ const post: BlogPost = {
   publishedAt: "2026-10-02",
   quickAnswer:
     "An intercity transfer is a private car with a driver between two cities, priced as one fixed fare agreed before booking. The busiest routes are Jeddah–Makkah (about 80 km), Makkah–Madinah (about 430 km, around 4 hours), Riyadh–Dammam (about 410 km) and Madinah–AlUla (about 330 km). For distances above roughly 800 km, such as Riyadh–Jeddah, flying is usually faster for individuals; the car wins for families, groups, luggage and door-to-door trips.",
-  related: ["madinah-to-makkah-taxi-price-distance-time", "jeddah-to-madinah-taxi-guide-fares", "riyadh-to-dubai-taxi-gcc-road-trip"],
+  related: ["madinah-to-makkah-taxi-price-distance-time", "jeddah-to-madinah-taxi-guide-fares", "riyadh-to-abu-dhabi-by-road"],
   links: [
     { label: "Intercity transfer service", href: "/services/intercity" },
     { label: "All routes with distances", href: "/routes" },
@@ -79,7 +79,7 @@ const post: BlogPost = {
 | Riyadh → Makkah | ~870 km | ~8 hr | [Route](/routes/riyadh-to-makkah) · [Distance](/distance/riyadh-to-makkah) |
 | Riyadh → Madinah | ~840 km | ~7 hr 30 min | [Route](/routes/riyadh-to-madinah) · [Distance](/distance/riyadh-to-madinah) |
 
-For cross-border trips — Bahrain, Qatar, the UAE, Kuwait, Jordan — see [cross-border transfers](/services/border-crossings) and our [Riyadh to Dubai guide](/blog/riyadh-to-dubai-taxi-gcc-road-trip).
+For cross-border trips — Bahrain, Qatar, the UAE, Kuwait, Jordan — see [cross-border transfers](/services/border-crossings) and [Riyadh to Dubai by road](/routes/riyadh-to-dubai).
 
 ## Car, train or plane?
 

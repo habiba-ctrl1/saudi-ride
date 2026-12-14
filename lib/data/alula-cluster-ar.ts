@@ -474,7 +474,11 @@ export const AR_ALULA_CHILD_NAV = [
 
 /** Routes with a real Arabic page get /ar/…, others link to the English page. */
 export const AR_ALULA_HUB = {
-  title: "النقل الخاص في العلا | مطار العلا، الفنادق، الحِجر والرحلات بين المدن",
-  metaDescription: "نقل خاص وسائق في العلا: استقبال من مطار العلا (ULH)، توصيل الفنادق، الحِجر ومرايا وجبل الفيل، ورحلات إلى المدينة المنورة والرياض وجدة ونيوم وأمالا والبحر الأحمر. السعر قبل الحجز.",
+  // 2026-12-14: "العلا تاكسي" (177 impressions / 90 days) was split across 19
+  // pages at an average position of ~19; this hub ranked best (~10). The title
+  // and description now lead with the term so one page is the clear answer,
+  // and every AlUla route page links here with the same words.
+  title: "تاكسي العلا وسائق خاص | مطار العلا، الفنادق، الحِجر والرحلات بين المدن",
+  metaDescription: "تاكسي العلا وسائق خاص: استقبال من مطار العلا (ULH)، توصيل الفنادق، الحِجر ومرايا وجبل الفيل، ورحلات إلى المدينة المنورة والرياض وجدة ونيوم وأمالا والبحر الأحمر. السعر قبل الحجز.",
   h1: "خدمة التاكسي والسائق الخاص في العلا",
 };
