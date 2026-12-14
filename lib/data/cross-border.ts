@@ -288,7 +288,6 @@ export const CORRIDORS: Record<CorridorSlug, Corridor> = {
     ],
     related: [
       { href: "/locations/abudhabi", label: "Abu Dhabi cross-border car service" },
-      { href: "/blog/riyadh-to-dubai-taxi-gcc-road-trip", label: "Riyadh to Dubai by road — trip guide" },
       { href: "/locations/riyadh", label: "Riyadh chauffeur service" },
       { href: "/services/long-distance", label: "Long-distance private transfers" },
     ],

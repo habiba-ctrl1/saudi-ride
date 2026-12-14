@@ -59,6 +59,20 @@ const nextConfig: NextConfig = {
         destination: "/ar/routes/jeddah-airport-to-makkah",
         permanent: true,
       },
+      // 2026-12-14: on 3 Nov 2026 Google swapped the Riyadh-Dubai route page (a lead
+      // page) for this guide on "riyadh to dubai by road / distance / drive" searches:
+      // route page ~77 -> ~6 impressions a day, guide ~2 -> ~85 a day at 0.45% CTR.
+      // The guide's useful parts now live on the route page; merge the two URLs.
+      {
+        source: "/blog/riyadh-to-dubai-taxi-gcc-road-trip",
+        destination: "/routes/riyadh-to-dubai",
+        permanent: true,
+      },
+      {
+        source: "/ar/blog/riyadh-to-dubai-taxi-gcc-road-trip",
+        destination: "/ar/routes/riyadh-to-dubai",
+        permanent: true,
+      },
     ];
 
     // Business decision (2026-08-02): we don't recruit drivers — the network

@@ -1685,6 +1685,10 @@ export const CROSS_BORDER_ROUTE_PAGES: Record<string, CrossBorderRoutePageData> 
       { title: "Start early", desc: "A morning departure means most of the drive is in daylight and you reach Dubai at a reasonable hour." },
       { title: "Two days instead of one?", desc: "Families often prefer an overnight stop. Ask for a two-day quote; the driver's stay is included." },
       { title: "Light luggage, solo?", desc: "A flight is usually quicker. We will say so honestly." },
+      // 2026-12-14: merged from the retired /blog/riyadh-to-dubai-taxi-gcc-road-trip guide (301 to this page).
+      { title: "Split the trip if you like", desc: "Some travellers stop overnight in Dammam or Al Khobar, or break the drive in Abu Dhabi. Tell us when you ask for the fare so the quote covers the whole route." },
+      { title: "Keep documents in your hand luggage", desc: "Passports and entry papers stay with you in the car, not in a suitcase in the boot. Download offline maps too, as mobile coverage can drop on long stretches." },
+      { title: "Share an exact Dubai address", desc: "A hotel name and area, or a map pin for a private address, so the driver goes straight to your door." },
     ],
     tradeOff: {
       heading: "Riyadh to Dubai: fly or drive?",
@@ -1700,11 +1704,14 @@ export const CROSS_BORDER_ROUTE_PAGES: Record<string, CrossBorderRoutePageData> 
       { question: "Are border crossing fees included?", answer: "Yes. Border crossing fees for the vehicle are included in the fixed fare. Personal visa or entry fees are the passenger's own." },
       { question: "Is there a cheaper option?", answer: "Yes — border drop-off. We drive you to the Saudi side of Al Batha at a lower fare, and you arrange your own onward transport into the UAE." },
       { question: "What documents do I need to drive into the UAE?", answer: "A valid passport or accepted ID and the right to enter the UAE for every passenger; Saudi residents generally also need a valid exit and re-entry visa. Check official sources before travel — we do not arrange visas." },
+      { question: "Is it better to fly or drive from Riyadh to Dubai?", answer: "Flying is faster for one traveller with a small bag. Driving makes more sense for families, groups, heavy luggage or a move, because the car runs from your door to your door with no airport transfers or baggage limits." },
+      { question: "Which vehicle suits a 9-hour drive to Dubai?", answer: "Families and groups usually take a full-size SUV (GMC Yukon XL class, up to 7 passengers) or a van. One or two executives often prefer an executive sedan or a luxury car so they can work on the way. Tell us the party size and luggage and we confirm the vehicle." },
+      { question: "Can I stop in Dammam, Al Khobar or Abu Dhabi on the way?", answer: "Yes. Tell us the stops, or an overnight stay, when you ask for the fare and the quote covers the whole route." },
     ],
     related: [
       { href: "/routes/dubai-to-riyadh", label: "Return: Dubai to Riyadh" },
       { href: "/routes/riyadh-to-abudhabi", label: "Stop in Abu Dhabi instead" },
-      { href: "/blog/riyadh-to-dubai-taxi-gcc-road-trip", label: "Riyadh to Dubai by road: trip guide" },
+      { href: "/cross-border/saudi-to-uae", label: "Every Saudi to UAE road route" },
       { href: "/locations/riyadh", label: "Riyadh chauffeur service" },
     ],
   },

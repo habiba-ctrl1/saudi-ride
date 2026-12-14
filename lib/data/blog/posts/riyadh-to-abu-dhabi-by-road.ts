@@ -22,7 +22,7 @@ const post: BlogPost = {
   quickAnswer:
     "Riyadh to Abu Dhabi by road is about 850 km — roughly 8 hours of driving plus time at the border. The route crosses from Saudi Arabia at Al Batha into the UAE at Ghuwaifat, then follows the E11 coastal highway to Abu Dhabi. It is about 140 km shorter than continuing to Dubai. Every passenger carries their own valid documents.",
   related: [
-    "riyadh-to-dubai-taxi-gcc-road-trip",
+    "eastern-province-corporate-visitor-transport-guide",
     "saudi-arabia-intercity-transfer-guide",
     "saudi-arabia-business-travel-transportation-guide",
   ],
@@ -66,7 +66,7 @@ The drive has four parts:
 3. **The E11 to Abu Dhabi.** Once in the UAE the road follows the coast east through the Al Dhafra region towards the capital.
 4. **Arrival.** Drop-offs are usually a hotel, home, office or Zayed International Airport (AUH).
 
-If your destination is Dubai instead, the same road continues roughly another 140 km. See [Riyadh to Dubai by road](/blog/riyadh-to-dubai-taxi-gcc-road-trip) for that version.
+If your destination is Dubai instead, the same road continues roughly another 140 km. See [Riyadh to Dubai by road](/routes/riyadh-to-dubai) for that version.
 
 ## Which border crossing is used?
 

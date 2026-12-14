@@ -26,7 +26,6 @@ export const AR_BLOG_SLUG_LIST: string[] = [
   "riyadh-business-events-executive-transfer-guide",
   "riyadh-season-taxi-transport-guide",
   "riyadh-to-diriyah-visitor-transport-guide",
-  "riyadh-to-dubai-taxi-gcc-road-trip",
   "saudi-arabia-airport-transfer-guide",
   "saudi-arabia-business-travel-transportation-guide",
   "saudi-arabia-event-conference-transportation-guide",

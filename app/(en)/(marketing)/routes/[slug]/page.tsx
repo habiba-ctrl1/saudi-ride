@@ -2266,7 +2266,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "alula-airport-to-banyan-tree": "Private transfer from AlUla Airport (ULH) to Banyan Tree AlUla in Ashar Valley — about 35 km, 35 minutes. We track your flight, meet & greet at arrivals, fare agreed before you travel.",
     "jeddah-airport-to-swissotel-makkah": "Taxi from Jeddah Airport (JED) to Swissotel Al Maqam Makkah — ~80 km, about 1 hour. Meet & greet, prayer and rest stops on request, fare confirmed on WhatsApp. 24/7.",
     "red-sea-airport-to-neom": "Taxi from Red Sea International Airport (RSI) to NEOM — private transfer, meet & greet, professional drivers. Fare confirmed on WhatsApp before booking. 24/7.",
-    "riyadh-to-dubai": "Private car with driver, Riyadh to Dubai (UAE) — ~990 km via Al Batha–Ghuwaifat, door to door in one day. Fixed fare, border fees included, 24/7.",
+    // 2026-12-14: names "by road" and the drive time now this page also answers the retired guide's searches.
+    "riyadh-to-dubai": "Riyadh to Dubai by road with a private driver: ~990 km, about 9 hours plus the Al Batha–Ghuwaifat border. Fixed fare, border fees included, door to door.",
     "dubai-to-riyadh": "Private car with driver, Dubai (UAE) to Riyadh — ~990 km via Ghuwaifat–Al Batha, door to door. Fixed fare in writing, border fees included, 24/7.",
     "manama-to-dammam": "Bahrain to Dammam private car via the King Fahd Causeway — ~70 km, about 1 hr, to your home, hotel or the train station. Causeway toll included.",
     "manama-to-alkhobar": "Bahrain to Al Khobar private car across the King Fahd Causeway — ~50 km, about 50 min. Ideal weekend return. Causeway toll included, 24/7.",

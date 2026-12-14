@@ -499,7 +499,6 @@ export default function RiyadhAlternativeAirportsPage() {
             ["/routes/riyadh-to-dubai", "Riyadh to Dubai by car", "Saudi–UAE road journey"],
             ["/services/airport-transfers", "Airport transfers in Saudi Arabia", "If you are flying from King Khalid Airport (RUH) instead"],
             ["/services/border-crossings", "Cross-border transfers from Saudi Arabia", "How border journeys are arranged"],
-            ["/blog/riyadh-to-dubai-taxi-gcc-road-trip", "Riyadh to Dubai road-trip guide", "Planning the long GCC drive"],
             ["/locations/riyadh", "Private chauffeur service in Riyadh", "Pickups, districts and city runs"],
           ].map(([href, label, note]) => (
             <li key={href}>

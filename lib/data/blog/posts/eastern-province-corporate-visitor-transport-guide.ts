@@ -17,7 +17,7 @@ const post: BlogPost = {
   updatedAt: "2026-10-02",
   quickAnswer:
     "Most business visitors to the Eastern Province land at King Fahd International Airport (DMM), about 50 km from Dhahran, and then move between Dammam, Al Khobar, Dhahran and Jubail (about 90 km from the airport). A pre-booked car per trip suits a simple visit; for several site visits a day or a multi-day project, an hourly or day booking — quoted in writing for companies — is usually simpler.",
-  related: ["saudi-arabia-business-travel-transportation-guide", "corporate-travel-saudi-arabia-business-etiquette", "riyadh-to-dubai-taxi-gcc-road-trip"],
+  related: ["saudi-arabia-business-travel-transportation-guide", "corporate-travel-saudi-arabia-business-etiquette", "riyadh-to-abu-dhabi-by-road"],
   links: [
     { label: "Dammam Airport (DMM) transfers", href: "/airports/king-fahd-dammam" },
     { label: "DMM to Dhahran", href: "/routes/dammam-airport-to-dhahran" },
