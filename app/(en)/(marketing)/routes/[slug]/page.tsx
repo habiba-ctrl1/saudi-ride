@@ -2139,6 +2139,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     // 2026-11-28 owner-approved title (seo/CTR-BATCH-2026-11-28.md) T2/T3. Were the generic "Taxi X to Y | Taxi Saudi Arabia".
     "jubail-to-dammam-airport": "Jubail to Dammam Airport Taxi — 90 km, Private Car, 24/7",
     "jeddah-to-abha": "Jeddah to Abha Taxi — 690 km Private Car to Abha & Khamis Mushait",
+    // 2026-12-14: GSC 90d = ~700 impressions on "madina/tabuk to madinah distance"
+    // queries at pos ~8-9 with 0 clicks; the generic title never showed the
+    // distance. Keeps "Madinah to Tabuk Taxi" for the query that does click.
+    "madinah-to-tabuk": "Madinah to Tabuk Taxi — 620 km, About 5.5 Hours by Road",
     "riyadh-to-al-qassim-airport": "Riyadh to Al Qassim Airport Taxi | Private Transfer to ELQ",
     "red-sea-airport-to-alula": "Red Sea Airport (RSI) to AlUla Private Transfer | ~260 km",
     "alula-to-madinah": "AlUla to Madinah Private Transfer | ~330 km, Door to Door",
@@ -2225,6 +2229,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const DESCRIPTION_OVERRIDES: Record<string, string> = {
     // 2026-11-14: generic template snippet replaced (titles untouched — both rank pos ~7). Figures from routes.ts.
     "jeddah-to-riyadh": "Private car with driver from Jeddah to Riyadh — about 950 km, roughly 9 hours, door to door with rest and prayer stops. Sedan, SUV or van; one fare agreed on WhatsApp before booking.",
+    // 2026-12-14: answers the distance searches first (figures from routes.ts / page TL;DR).
+    "madinah-to-tabuk": "Madinah to Tabuk is about 620 km, roughly 5.5 hours by road on the northern highway. Private car door to door, rest stops included, fixed fare on WhatsApp.",
     "jeddah-to-abha": "Private car with driver from Jeddah or JED airport to Abha and Khamis Mushait — about 690 km, 7–8 hours into the Asir highlands. One fixed fare agreed on WhatsApp before booking.",
     // 2026-11-28 CTR pass (seo/CTR-BATCH-2026-11-28.md): description only; title/H1 unchanged.
     "riyadh-to-al-qassim-airport": "Riyadh to Al Qassim Airport (ELQ): about 375 km, around 3 hours 36 minutes. Private car timed to your flight — sedan, SUV or van, one fixed fare, 24/7.",
