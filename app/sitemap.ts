@@ -48,6 +48,9 @@ const STATIC_PAGES = [
   { path: "/services/corporate-bahrain-transport", priority: 0.8 },
   { path: "/services/madinah-ziyarat", priority: 0.9 },
   { path: "/services/makkah-ziyarat", priority: 0.9 },
+  // 2026-12-14: both pages are live and indexable but were missing here.
+  { path: "/services/taif-ziyarat", priority: 0.8 },
+  { path: "/services/badr-ziyarat", priority: 0.8 },
   { path: "/services/business-executive", priority: 0.8 },
   { path: "/services/heritage-tours", priority: 0.8 },
   { path: "/services/car-recovery", priority: 0.9 },
