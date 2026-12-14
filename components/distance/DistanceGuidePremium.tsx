@@ -5,6 +5,8 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { faqSchema } from "@/lib/schema";
 import WhatsAppQuoteForm from "@/components/booking/WhatsAppQuoteForm";
 import { contactConfig } from "@/lib/config/contact";
+import { RouteFromPrice } from "@/components/routes/RouteFromPrice";
+import { routeFromPriceText } from "@/lib/data/route-from-prices";
 import type { DistanceGuide, Tip } from "@/lib/data/distances";
 import {
   MessageCircle, ArrowRight, Clock, MapPin, ShieldCheck, Luggage,
@@ -27,6 +29,9 @@ export function DistanceGuidePremium({ g }: { g: DistanceGuide }) {
   const WA = `${contactConfig.whatsappLink}?text=${encodeURIComponent(
     `Salam! I'd like a private transfer from ${g.fromCity} to ${g.toCity}.\n\n• Date & time: \n• Passengers & luggage: \n• Vehicle (Sedan / SUV / Van): `,
   )}`;
+  // 2026-12-14: distance pages had high impressions and almost no bookings; show the
+  // approved from-fare (only where one exists in route-from-prices.ts) near the top.
+  const fare = routeFromPriceText(g.routeSlug);
 
   return (
     <div className="min-h-screen bg-[#FAFAF7] text-[#1C1C1C]">
@@ -85,8 +90,8 @@ export function DistanceGuidePremium({ g }: { g: DistanceGuide }) {
             {[
               { icon: MapPin, label: "Distance", value: `~${g.km} km` },
               { icon: Clock, label: "Typical journey", value: g.driveLabel },
-              { icon: ShieldCheck, label: "Service", value: "Private, door-to-door" },
-              { icon: CalendarClock, label: "Availability", value: "24/7 · pre-booked" },
+              { icon: ShieldCheck, label: "Private car fare", value: fare ? fare.short : "Fixed, on WhatsApp" },
+              { icon: CalendarClock, label: "Service", value: "Door to door, 24/7" },
             ].map((f, i) => (
               <div key={i} className="flex items-center gap-3 px-4 py-4 md:py-2">
                 <f.icon className="h-5 w-5 text-[#C9A84C] shrink-0" />
@@ -115,9 +120,14 @@ export function DistanceGuidePremium({ g }: { g: DistanceGuide }) {
                 <MessageCircle className="h-4 w-4 text-[#FACC15]" /> Get a fixed fare on WhatsApp
               </a>
               <Link href={`/routes/${g.routeSlug}`} className="btn btn-secondary">
-                Private transfer options and corporate quotes
+                Book a {g.fromCity} to {g.toCity} private car <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             </div>
+            {fare && (
+              <div className="mt-5">
+                <RouteFromPrice slug={g.routeSlug} from={g.fromCity} to={g.toCity} />
+              </div>
+            )}
           </div>
         </div>
       </section>
