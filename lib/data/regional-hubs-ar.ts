@@ -176,6 +176,12 @@ export const AR_DAMMAM_HUB: ArHubConfig = {
     { href: arRouteHref("riyadh-to-dammam"), label: "تاكسي من الرياض إلى الدمام" },
     { href: arRouteHref("dammam-airport-to-bahrain"), label: "مطار الدمام إلى البحرين" },
     { href: arRouteHref("alkhobar-to-doha"), label: "من الخبر إلى الدوحة" },
+    // 2026-12-14: Rampify/GSC list these three Arabic cross-border pages as
+    // unknown to Google; this hub is their closest parent. Direct /ar paths
+    // because arRouteHref only knows AR_ROUTE_CONTENT, not the cross-border set.
+    { href: "/ar/routes/dammam-to-dubai", label: "من الدمام إلى دبي" },
+    { href: "/ar/routes/dammam-to-abudhabi", label: "من الدمام إلى أبوظبي" },
+    { href: "/ar/routes/bahrain-to-dammam-airport", label: "من البحرين إلى مطار الدمام" },
     { href: "/ar/cross-border/saudi-to-bahrain", label: "السفر بالسيارة إلى البحرين" },
     { href: "/ar/services/car-recovery/dammam", label: "سطحة الدمام" },
   ],
