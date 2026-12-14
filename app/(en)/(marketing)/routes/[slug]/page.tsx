@@ -2169,7 +2169,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "jeddah-airport-to-makkah": "Taxi Jeddah Airport to Makkah — Fare, Distance & Booking",
     "makkah-to-madinah": "Taxi Makkah to Madinah — Fare on WhatsApp",
     "riyadh-to-dammam": "Riyadh to Dammam Taxi | Private Car & Chauffeur",
-    "dammam-to-riyadh": "Dammam to Riyadh Taxi | Private Car with Driver",
+    // 2026-12-14: top query is "dammam to riyadh taxi price one way" (pos ~9, 0 clicks); route page ranks ~16 for "dammam to riyadh taxi".
+    "dammam-to-riyadh": "Dammam to Riyadh Taxi — One Way, 410 km, Private Car",
     "alkhobar-to-riyadh": "Al Khobar to Riyadh Taxi | Private Car with Driver",
     "dammam-to-makkah": "Dammam to Makkah Taxi | Private Car with Driver",
     "jeddah-to-kaec": "Jeddah to KAEC Taxi — Distance, Fare & Price",
@@ -2248,7 +2249,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "bahrain-to-dammam-airport": "Bahrain to Dammam Airport taxi — private car over the King Fahd Causeway to DMM departures, ~105 km, timed for check-in. Causeway toll included.",
     "riyadh-to-taif": "Private car from Riyadh to Taif — about 785 km on Highway 40, roughly 8 hours, door to door with rest stops. One fixed fare agreed on WhatsApp before booking.",
     "riyadh-to-dammam": "Private Riyadh to Dammam transfer by sedan, SUV or van. Fixed fare agreed on WhatsApp before booking. Free cancellation up to 24 hours before pickup.",
-    "dammam-to-riyadh": "Dammam to Riyadh taxi — about 410 km, around 4 hours, door to door from Dammam, Khobar or Dhahran. Fixed fare on WhatsApp, free cancellation up to 24 hours before.",
+    "dammam-to-riyadh": "Dammam to Riyadh taxi, one way: ~410 km, about 4 hours, door to door from Dammam, Khobar or Dhahran. Fixed fare on WhatsApp, free cancellation up to 24 hours.",
     "alkhobar-to-riyadh": "Al Khobar to Riyadh taxi — about 400 km, roughly 3 hr 40 min, from your Khobar address to Riyadh or RUH airport. Fixed fare confirmed on WhatsApp before booking.",
     "dammam-to-makkah": "Dammam to Makkah private car — about 1,280 km, around 12 hours, from Dammam, Khobar or Dhahran to your Makkah hotel. Fixed fare on WhatsApp; Miqat stop planned.",
     "jeddah-to-kaec": "Jeddah to KAEC (King Abdullah Economic City) taxi — 120 km, about 1 hr 20 min. Get your exact fare confirmed on WhatsApp before booking. Corporate sedans, 24/7.",

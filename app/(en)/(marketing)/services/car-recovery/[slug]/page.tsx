@@ -27,6 +27,14 @@ const BUSINESS_WA = recoveryContact.whatsappNumber;
 // Recovery cities with no /locations/<slug> taxi page. Linking to the raw slug
 // produced soft-404s (200 + canonical -> /locations). Qatif has a real
 // sub-area page; the rest fall back to the Dammam (Eastern Province) hub.
+// 2026-12-14: the Riyadh car-transport page was showing (pos ~50) for
+// "dammam to riyadh taxi". Point people who want a ride, not a flatbed, to
+// the taxi route page so the two intents stay on separate pages.
+const TRANSPORT_TAXI_ROUTE: Record<string, { href: string; label: string }> = {
+  riyadh: { href: "/routes/dammam-to-riyadh", label: "Dammam to Riyadh taxi" },
+  jeddah: { href: "/routes/dammam-to-jeddah", label: "Dammam to Jeddah taxi" },
+};
+
 const RECOVERY_TAXI_FALLBACK: Record<string, { href: string; label: string }> = {
   qatif: { href: "/locations/dammam/qatif", label: "Qatif taxi service" },
   "ras-tanura": { href: "/locations/dammam", label: "Dammam taxi service" },
@@ -349,6 +357,12 @@ function CityView({ city }: { city: NonNullable<ReturnType<typeof getRecoveryCit
             All Recovery →
           </Link>
         </div>
+        {city.transport && TRANSPORT_TAXI_ROUTE[city.slug] && (
+          <p className="text-center text-sm text-[#6B7280] mt-8">
+            Travelling yourself, not moving a car? See our{" "}
+            <Link href={TRANSPORT_TAXI_ROUTE[city.slug].href} className="text-[#16A34A] hover:underline">{TRANSPORT_TAXI_ROUTE[city.slug].label}</Link>.
+          </p>
+        )}
         {!city.transport && (
           <p className="text-center text-sm text-[#6B7280] mt-8">
             {RECOVERY_TAXI_FALLBACK[city.slug] ? (
