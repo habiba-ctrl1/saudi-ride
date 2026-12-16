@@ -2716,7 +2716,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "riyadh-to-yanbu": "Riyadh to Yanbu Private Car — 1,060 km via Madinah",
     "riyadh-to-najran": "Riyadh to Najran Private Car — 960 km, Door to Door",
     "makkah-to-abha": "Makkah to Abha Private Car — 620 km After Umrah",
-    "jubail-to-riyadh": "Jubail to Riyadh Taxi — Private Car with Driver, About 460 km",
+    "jubail-to-riyadh": "Jubail to Riyadh & Riyadh to Jubail Taxi — 460 km Private Car",
     // 2026-12-14: top query is "dammam to riyadh taxi price one way" (pos ~9, 0 clicks); route page ranks ~16 for "dammam to riyadh taxi".
     "dammam-to-riyadh": "Dammam to Riyadh Taxi — One Way, 410 km, Private Car",
     "alkhobar-to-riyadh": "Al Khobar to Riyadh Taxi | Private Car with Driver",
@@ -2811,7 +2811,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "riyadh-to-yanbu": "Riyadh to Yanbu private car with driver: about 1,060 km via Madinah, around 9 to 10 hours of driving, stops on request. Fixed fare on WhatsApp, 24/7.",
     "riyadh-to-najran": "Riyadh to Najran private car with driver via Wadi Al Dawasir: about 950 to 980 km, 9 to 10 hours of driving. Door to door, fixed fare on WhatsApp.",
     "makkah-to-abha": "Makkah to Abha private car from your Makkah hotel: about 610 to 630 km, 7 to 8 hours, to Abha, Khamis Mushait or Al Soudah. Fixed fare on WhatsApp.",
-    "jubail-to-riyadh": "Jubail to Riyadh taxi: private car from your camp, hotel or site gate to Riyadh or RUH airport. About 450–475 km, 4–4.5 hours. Fixed fare on WhatsApp, 24/7.",
+    "jubail-to-riyadh": "Jubail to Riyadh taxi, and Riyadh to Jubail: private car between your camp, hotel or site gate and Riyadh or RUH. About 460 km, 4–4.5 hours. Fare on WhatsApp.",
     "dammam-to-riyadh": "Dammam to Riyadh taxi, one way: ~410 km, about 4 hours, door to door from Dammam, Khobar or Dhahran. Fixed fare on WhatsApp, free cancellation up to 24 hours.",
     "alkhobar-to-riyadh": "Al Khobar to Riyadh taxi — about 400 km, roughly 3 hr 40 min, from your Khobar address to Riyadh or RUH airport. Fixed fare confirmed on WhatsApp before booking.",
     "dammam-to-makkah": "Dammam to Makkah private car — about 1,280 km, around 12 hours, from Dammam, Khobar or Dhahran to your Makkah hotel. Fixed fare on WhatsApp; Miqat stop planned.",
