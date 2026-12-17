@@ -13,6 +13,7 @@ import { TLDRSummary } from "@/components/seo/TLDRSummary";
 import WhatsAppQuoteForm from "@/components/booking/WhatsAppQuoteForm";
 import { ProcessTimeline } from "@/components/visual/ProcessTimeline";
 import { AIRPORT_DETAILS } from "@/lib/data/airports";
+import { ROUTES_DATA } from "@/lib/data/routes";
 import RedSeaHub from "@/components/location/cluster/RedSeaHub";
 import { RSI_HUB } from "@/lib/data/red-sea-cluster";
 import { MedAirportExtras } from "@/components/location/cluster/MedAirportExtras";
@@ -108,6 +109,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
+const STATIC_AIRPORT_ROUTES: Record<string, string[]> = {
+  "king-abdulaziz-jeddah": [
+    "jeddah-airport-to-makkah",
+    "jeddah-airport-to-madinah",
+    "jeddah-airport-to-makkah-clock-tower",
+    "jeddah-airport-to-jeddah-city",
+    "jeddah-airport-to-taif",
+  ],
+  "prince-mohammad-madinah": [
+    "madinah-airport-to-city",
+    "madinah-airport-to-madinah-markaziyah",
+    "madinah-airport-to-makkah",
+  ],
+};
+
 export default async function AirportLandingPage({ params }: PageProps) {
   const { slug } = await params;
   const airportKey = slug.toLowerCase();
@@ -136,6 +152,19 @@ export default async function AirportLandingPage({ params }: PageProps) {
     });
   } catch (error) {
     console.error(`❌ Airport routes fetch failed for ${airportKey}. Rendering without related routes.`, error);
+  }
+
+  // 2026-12-17: the live JED and MED pages (the Umrah owner pages) showed "Currently mapping
+  // custom routes" because the build got no rows from the database. For these two airports
+  // the list falls back to the static route pages, which all exist under /routes/.
+  type AirportRouteLink = { id: string; slug: string; fromCity: string; toCity: string };
+  let routeLinks: AirportRouteLink[] = airportRoutes.map((r) => ({ id: String(r.id), slug: r.slug, fromCity: r.fromCity, toCity: r.toCity }));
+  const staticSlugs = STATIC_AIRPORT_ROUTES[airportKey];
+  if (routeLinks.length === 0 && staticSlugs) {
+    routeLinks = staticSlugs
+      .map((s) => ROUTES_DATA.find((r) => r.slug === s))
+      .filter((r): r is NonNullable<typeof r> => Boolean(r))
+      .map((r) => ({ id: r.slug, slug: r.slug, fromCity: r.fromCity, toCity: r.toCity }));
   }
 
   return (
@@ -389,9 +418,9 @@ export default async function AirportLandingPage({ params }: PageProps) {
           {/* Available Routes */}
           <section>
             <h2 className="font-heading text-3xl font-bold mb-8">Taxi Routes from {airportData.name} ({airportData.code})</h2>
-            {airportRoutes.length > 0 ? (
+            {routeLinks.length > 0 ? (
               <div className="grid gap-4">
-                {airportRoutes.map((route) => (
+                {routeLinks.map((route) => (
                   <Link href={`/routes/${route.slug}`} key={route.id} className="group flex flex-col md:flex-row md:items-center justify-between p-5 rounded-2xl bg-white border border-[#16A34A]/12 hover:border-[#16A34A]/35 transition-colors">
                     <div className="flex items-center gap-4 mb-4 md:mb-0">
                       <div className="font-bold">{route.fromCity}</div>
