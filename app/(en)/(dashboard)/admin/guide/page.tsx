@@ -58,6 +58,23 @@ const STEPS: { title: string; where: string; href: string; lines: string[] }[] =
       "\"Save & Email to client\" se save bhi hoti hai aur email bhi chali jati hai.",
     ],
   },
+  {
+    title: "7. Reminders (ghanti wala button)",
+    where: "Har page par neeche daayen kone mein", href: "/admin/desk",
+    lines: [
+      "Laal ghanti par number dikhta hai ke kitni cheezein aap ka intezar kar rahi hain.",
+      "Din mein pehli baar CRM kholne par popup khud khulta hai: kaunsi rides ho chuki hain magar complete nahi ki, kin rides ka driver nahi, aur kin quotations ka jawab nahi aaya.",
+      "\"Remind me in 1 hour\" dabane se ek ghante ke liye chup ho jata hai. Har subah yehi list aap ke email par bhi aati hai.",
+    ],
+  },
+  {
+    title: "8. Dashboard (live)",
+    where: "Daily work → Dashboard", href: "/admin",
+    lines: [
+      "Upar hari patti mein aaj ki rides, jawab ke intezar wali quotes, urgent kaam aur is mahine ki aamdani hai. Har minute khud update hota hai.",
+      "\"Money, last 6 months\" chart mein har mahine ki aamdani aur profit, aur doosre chart mein kitni quotes booking bani.",
+    ],
+  },
 ];
 
 export default function GuidePage() {

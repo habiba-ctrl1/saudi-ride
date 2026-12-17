@@ -60,3 +60,5 @@ System ki har internal email ka subject ek hi tarz ka hai, taake Gmail khud labe
 - **Ride complete karte waqt** driver aur driver cost wahin likhein, profit khud ban jata hai.
 - **Finish past rides:** Ride Desk par woh purani rides jin ka driver ya cost missing hai. Har line par driver + cost likh kar `Save`.
 - **Email check:** `Help → Email check` → `Send a test email to me`. Test sirf aap ke apne email par jata hai aur agar fail ho to asal wajah dikhata hai. Neeche pichli 25 customer emails ka natija hota hai.
+- **Reminders:** har page par neeche daayen laal ghanti. Din mein pehli baar popup khud khulta hai: complete na ki gayi rides, bina driver ki rides, aur jawab na dene wale clients ki quotations. Har subah yehi list owner ke email par bhi aati hai (client ko kuch nahi jata).
+- **Live dashboard:** har minute khud refresh, 6 mahine ki aamdani/profit ka chart, aur kitni quotations booking baniin.
