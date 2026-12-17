@@ -17,13 +17,13 @@ export default async function AdminPricingBookPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="font-heading text-3xl font-bold text-[#F5F0E8]">Pricing Book</h1>
-          <p className="text-[#A1A1A6] mt-1 text-sm">
+          <h1 className="font-heading text-3xl font-bold text-slate-900">Pricing Book</h1>
+          <p className="text-slate-600 mt-1 text-sm">
             {rows.length} pricing rules (route × vehicle × trip type). Every quotation reads from here — set the recommended price,
             minimum, estimated cost and range once.
           </p>
         </div>
-        <Link href="/admin/pricing-book/evidence" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C9A84C] hover:underline w-fit">
+        <Link href="/admin/pricing-book/evidence" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700 hover:underline w-fit">
           Quote evidence log <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>

@@ -16,6 +16,8 @@ import type { OpsTemplate } from "@/lib/email/ops-template-labels";
 import { OPS_TEMPLATE_LABEL } from "@/lib/email/ops-template-labels";
 import { STAGE_LABEL, effectiveStage, isConvertedToBooking } from "@/lib/ops/quote-stage";
 import { waLink, waText } from "@/lib/ops/wa-text";
+import { joinNotes, splitNotes, type QuoteTemplate } from "@/lib/ops/quote-template";
+import { QuoteTemplateEditor } from "@/components/admin/QuoteTemplateEditor";
 
 type Assignable = { id: string; name: string; phone: string | null; kind: "main" | "local"; default_share_pct: number };
 type Doc = { id: string; kind: string; number: string; amount: number | null; created_at: string };
@@ -183,10 +185,12 @@ export function QuotationDetailClient({ q, comms, drivers, pkrRate, docs, timeli
   }
 
   // ── Edit client & trip ──
+  const lugNotes = splitNotes(q.luggage_notes);
+  const [tpl, setTpl] = useState<Partial<QuoteTemplate>>(lugNotes.template);
   const [editing, setEditing] = useState(false);
   const [ed, setEd] = useState({
     name: q.customer_name, phone: q.customer_phone, email: q.customer_email ?? "", pickup: q.pickup_location, drop: q.drop_location,
-    date: q.trip_date, time: q.trip_time?.slice(0, 5) ?? "", ret: q.return_date ?? "", pax: q.passengers_count?.toString() ?? "", luggage: q.luggage_notes ?? "",
+    date: q.trip_date, time: q.trip_time?.slice(0, 5) ?? "", ret: q.return_date ?? "", pax: q.passengers_count?.toString() ?? "", luggage: lugNotes.luggage,
     vehicle: q.vehicle_type_requested ?? "", tripType: q.trip_type,
   });
   const setE = (k: keyof typeof ed, v: string) => setEd((x) => ({ ...x, [k]: v }));
@@ -200,7 +204,7 @@ export function QuotationDetailClient({ q, comms, drivers, pkrRate, docs, timeli
       if (!locked) {
         const details = {
           customer_name: ed.name, pickup_location: ed.pickup, drop_location: ed.drop, trip_type: ed.tripType, trip_date: ed.date,
-          trip_time: ed.time || null, return_date: ed.ret || null, passengers_count: ed.pax ? Number(ed.pax) : null, luggage_notes: ed.luggage || null,
+          trip_time: ed.time || null, return_date: ed.ret || null, passengers_count: ed.pax ? Number(ed.pax) : null, luggage_notes: joinNotes(ed.luggage, tpl),
           vehicle_type_requested: ed.vehicle || null,
         };
         const r = await fetch(`/api/quotations/${q.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ details }) });
@@ -261,6 +265,7 @@ export function QuotationDetailClient({ q, comms, drivers, pkrRate, docs, timeli
     else setMsg({ ok: false, text: (await r.json().catch(() => ({}))).error || "Could not delete" });
   };
 
+  const [addEmail, setAddEmail] = useState("");
   // ── Send / lifecycle ──
   const sendEmail = (t: OpsTemplate) => call(`mail-${t}`, `/api/admin/quotations/${q.id}/send`, "POST", { template: t }, `${OPS_TEMPLATE_LABEL[t]} emailed to ${q.customer_email}. A record copy went to info@taxisaudiarabia.com.`);
   const markWa = (t: OpsTemplate) => call(`wa-${t}`, `/api/admin/quotations/${q.id}/whatsapp-sent`, "POST", { template: t }, "Recorded as sent on WhatsApp.");
@@ -289,6 +294,7 @@ export function QuotationDetailClient({ q, comms, drivers, pkrRate, docs, timeli
           {busy === `mail-${t}` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mail className="h-3.5 w-3.5" />} {last?.status === "failed" ? "Retry email" : "Email"}
         </button>
         <a className={gold} href={link} target="_blank" rel="noreferrer"><MessageCircle className="h-3.5 w-3.5" /> WhatsApp</a>
+        {last?.status === "failed" && last.error && <span className="w-full text-xs text-rose-600">Last try failed: {last.error}</span>}
         <button className={`${btn} border-slate-200 text-slate-600 hover:text-slate-900`} disabled={busy !== null} onClick={() => markWa(t)}>
           {busy === `wa-${t}` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Mark sent on WhatsApp"}
         </button>
@@ -316,7 +322,10 @@ export function QuotationDetailClient({ q, comms, drivers, pkrRate, docs, timeli
           {margin != null && margin < 0 && <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-700">Lost money</span>}
           {q.is_test && <span className="text-xs font-bold text-purple-600">TEST</span>}
         </div>
-        <p className="mt-1 text-slate-600">{q.pickup_location} → {q.drop_location}</p>
+        <div className="mt-1 flex flex-wrap items-center gap-3">
+          <p className="text-slate-600">{q.pickup_location} → {q.drop_location}</p>
+          <Link href={`/admin/quotations/new?from=${q.id}`} className="text-sm font-semibold text-emerald-700 hover:underline">+ New quote for this client (same template)</Link>
+        </div>
       </div>
 
       {/* Next step */}
@@ -396,7 +405,13 @@ export function QuotationDetailClient({ q, comms, drivers, pkrRate, docs, timeli
                   <KV k="Drop-off" v={q.drop_location} />
                   <KV k="Service" v={q.trip_type.replace("_", " ")} />
                   <KV k="Vehicle" v={q.vehicle_type_requested ?? "—"} />
-                  <KV k="Passengers / luggage" v={`${q.passengers_count ?? "—"} / ${q.luggage_notes ?? "—"}`} />
+                  <KV k="Passengers / luggage" v={`${q.passengers_count ?? "—"} / ${lugNotes.luggage || "—"}`} />
+                  <KV k="Quotation template" v={[
+                    lugNotes.template.paymentMethod ? `Payment: ${lugNotes.template.paymentMethod}` : "Cash to driver",
+                    lugNotes.template.included.length ? `${lugNotes.template.included.length} included` : null,
+                    lugNotes.template.excluded.length ? `${lugNotes.template.excluded.length} not included` : null,
+                    lugNotes.template.customTerms.length ? `${lugNotes.template.customTerms.length} custom terms` : "standard terms",
+                  ].filter(Boolean).join(" · ")} />
                   {q.return_date && <KV k="Return" v={q.return_date} />}
                 </div>
               </div>
@@ -421,6 +436,7 @@ export function QuotationDetailClient({ q, comms, drivers, pkrRate, docs, timeli
                   <label className={lbl}>Passengers<input className={field} type="number" min={1} disabled={locked} value={ed.pax} onChange={(e) => setE("pax", e.target.value)} /></label>
                   <label className={lbl}>Luggage<input className={field} disabled={locked} value={ed.luggage} onChange={(e) => setE("luggage", e.target.value)} /></label>
                 </div>
+                {!locked && <QuoteTemplateEditor initial={tpl} onChange={setTpl} defaultOpen={lugNotes.hasTemplate} />}
                 <div className="flex gap-2">
                   <button className={solid} disabled={busy !== null} onClick={saveEdit}>{busy === "edit" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Save"}</button>
                   <button className={`${btn} border-slate-200 text-slate-600`} onClick={() => setEditing(false)}>Cancel</button>
@@ -482,6 +498,17 @@ export function QuotationDetailClient({ q, comms, drivers, pkrRate, docs, timeli
             {lastQuoteEmail?.status === "failed" && <p className="mb-2 flex items-center gap-2 text-sm font-bold text-rose-600"><XCircle className="h-4 w-4" /> Email Failed — Retry ({lastQuoteEmail.error})</p>}
             {lastQuoteEmail?.status === "sent" && <p className="mb-2 flex items-center gap-2 text-sm font-bold text-emerald-600"><CheckCircle2 className="h-4 w-4" /> Quotation Sent ✓ to {lastQuoteEmail.recipient}</p>}
             {!hasPrice && <p className="mb-2 flex items-center gap-2 text-xs text-amber-600"><AlertTriangle className="h-4 w-4" /> Set a price before sending a quotation.</p>}
+            {!hasEmail && (
+              <div className="mb-3 flex flex-wrap items-end gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                <label className="min-w-[14rem] flex-1 text-xs font-semibold text-amber-800">The Email buttons are off because this client has no email. Add it here:
+                  <input type="email" className={field} value={addEmail} onChange={(e) => setAddEmail(e.target.value)} placeholder="client@email.com" />
+                </label>
+                <button className={solid} disabled={busy !== null || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(addEmail.trim())}
+                  onClick={() => call("addmail", `/api/admin/quotations/${q.id}/contact`, "PATCH", { customer_email: addEmail.trim() }, "Email saved. You can send now.")}>
+                  {busy === "addmail" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Save email"}
+                </button>
+              </div>
+            )}
             <SendRow t="quotation" disabled={!hasPrice} hint="PDF attached; a separate record copy goes to info@taxisaudiarabia.com" />
             <SendRow t="followup" disabled={!hasPrice} />
             <SendRow t="confirmation" disabled={!converted} hint={!converted ? "Convert to booking first" : undefined} />
@@ -576,7 +603,7 @@ export function QuotationDetailClient({ q, comms, drivers, pkrRate, docs, timeli
           </Card>
 
           <Card title="Notes">
-            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-900 outline-none focus:border-[#C9A84C]" placeholder="Internal notes (never shown to the client)" />
+            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-900 outline-none focus:border-emerald-500" placeholder="Internal notes (never shown to the client)" />
             <button className={`${gold} mt-2`} disabled={busy !== null || notes === (q.admin_notes ?? "")} onClick={saveNotes}>{busy === "notes" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Save notes"}</button>
             {q.financial_note && <p className="mt-2 whitespace-pre-wrap text-xs text-slate-500">{q.financial_note}</p>}
           </Card>

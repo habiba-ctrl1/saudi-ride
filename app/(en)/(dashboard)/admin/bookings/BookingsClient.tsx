@@ -72,14 +72,14 @@ const STAGE_TABS: Array<{ key: string; label: string }> = [
 
 function StatCard({ icon: Icon, label, value, sub }: { icon: typeof TrendingUp; label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-2xl border border-[#C9A84C]/10 bg-[#111] p-4 flex items-center gap-3">
-      <div className="rounded-xl bg-[#C9A84C]/10 p-2.5 shrink-0">
-        <Icon className="h-5 w-5 text-[#C9A84C]" />
+    <div className="rounded-2xl border border-emerald-200 bg-white p-4 flex items-center gap-3">
+      <div className="rounded-xl bg-emerald-50 p-2.5 shrink-0">
+        <Icon className="h-5 w-5 text-emerald-700" />
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] uppercase tracking-wide text-[#7C8088]">{label}</p>
-        <p className="text-xl font-bold text-[#F5F0E8] truncate">{value}</p>
-        {sub && <p className="text-[10px] text-[#7C8088] truncate">{sub}</p>}
+        <p className="text-[10px] uppercase tracking-wide text-slate-500">{label}</p>
+        <p className="text-xl font-bold text-slate-900 truncate">{value}</p>
+        {sub && <p className="text-[10px] text-slate-500 truncate">{sub}</p>}
       </div>
     </div>
   );
@@ -208,10 +208,10 @@ export function BookingsClient({
     <div className="space-y-6">
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
-          <CalendarClock className="h-6 w-6 text-[#C9A84C]" />
+          <CalendarClock className="h-6 w-6 text-emerald-700" />
           <div>
-            <h1 className="text-xl font-bold text-[#F5F0E8]">Bookings</h1>
-            <p className="text-xs text-[#7C8088] mt-0.5">Monitor and process every transport reservation.</p>
+            <h1 className="text-xl font-bold text-slate-900">Bookings</h1>
+            <p className="text-xs text-slate-500 mt-0.5">Monitor and process every transport reservation.</p>
           </div>
         </div>
         <NewBookingForm vehicles={vehicles} />
@@ -221,23 +221,23 @@ export function BookingsClient({
       {urgentBookings.length > 0 && (
         <div className="rounded-2xl border-2 border-red-500/50 bg-red-950/30 p-5 space-y-3">
           <div className="flex items-center gap-2">
-            <Siren className="h-5 w-5 text-red-400 animate-pulse" />
-            <h2 className="text-sm font-bold uppercase tracking-wide text-red-400">
+            <Siren className="h-5 w-5 text-red-700 animate-pulse" />
+            <h2 className="text-sm font-bold uppercase tracking-wide text-red-700">
               {urgentBookings.length} booking{urgentBookings.length === 1 ? "" : "s"} need{urgentBookings.length === 1 ? "s" : ""} attention now
             </h2>
           </div>
-          <p className="text-xs text-red-300/80">
+          <p className="text-xs text-red-700/80">
             No price set, and pickup is within 24 hours or already passed. These are also re-alerted by email automatically.
           </p>
           <div className="space-y-1.5">
             {urgentBookings.map((u) => {
               const overdue = new Date(u.pickupDateTime).getTime() < Date.now();
               return (
-                <div key={u.id} className="flex items-center justify-between gap-3 rounded-lg bg-black/30 px-3 py-2 text-xs flex-wrap">
+                <div key={u.id} className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2 text-xs flex-wrap">
                   <div>
-                    <span className="font-mono font-bold text-red-300">{u.bookingRef}</span>
-                    <span className="text-[#F5F0E8] ml-2">{u.customerName}</span>
-                    <span className={`ml-2 font-bold ${overdue ? "text-red-400" : "text-amber-400"}`}>
+                    <span className="font-mono font-bold text-red-700">{u.bookingRef}</span>
+                    <span className="text-slate-900 ml-2">{u.customerName}</span>
+                    <span className={`ml-2 font-bold ${overdue ? "text-red-700" : "text-amber-700"}`}>
                       {overdue ? "OVERDUE" : "soon"} — {new Date(u.pickupDateTime).toLocaleString()}
                     </span>
                   </div>
@@ -245,7 +245,7 @@ export function BookingsClient({
                     href={`https://wa.me/${u.customerPhone.replace(/[^0-9]/g, "")}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-bold text-[#C9A84C] hover:underline"
+                    className="font-bold text-emerald-700 hover:underline"
                   >
                     WhatsApp {u.customerPhone}
                   </a>
@@ -265,10 +265,10 @@ export function BookingsClient({
       </div>
 
       {/* ─── STAGE TABS ─────────────────────────────────────────────── */}
-      <div className="rounded-2xl border border-[#333] bg-[#111] p-4 space-y-3">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#666]" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
             <input
               value={searchDraft}
               onChange={(e) => {
@@ -278,7 +278,7 @@ export function BookingsClient({
                 searchTimer.current = setTimeout(() => setParam("search", value || null), 400);
               }}
               placeholder="Search name / phone / ref…"
-              className="w-56 rounded-lg border border-[#333] bg-black/40 py-2 pl-8 pr-3 text-xs text-[#F5F0E8] outline-none focus:border-[#C9A84C]"
+              className="w-56 rounded-lg border border-slate-200 bg-white py-2 pl-8 pr-3 text-xs text-slate-900 outline-none focus:border-emerald-500"
             />
           </div>
         </div>
@@ -289,8 +289,8 @@ export function BookingsClient({
               onClick={() => setParam("stage", f.key === "all" ? null : f.key)}
               className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
                 activeStage === f.key
-                  ? "border-[#C9A84C] bg-[#C9A84C]/10 text-[#C9A84C]"
-                  : "border-[#333] text-[#A1A1A6] hover:border-[#C9A84C]/40"
+                  ? "border-emerald-500 bg-emerald-50 text-emerald-700"
+                  : "border-slate-200 text-slate-600 hover:border-emerald-300"
               }`}
             >
               {f.label} <span className="opacity-60">({stageCounts[f.key] ?? 0})</span>
@@ -300,14 +300,14 @@ export function BookingsClient({
       </div>
 
       {/* ─── TABLE ──────────────────────────────────────────────────── */}
-      <div className="rounded-2xl border border-[#C9A84C]/10 bg-[#111] overflow-hidden">
+      <div className="rounded-2xl border border-emerald-200 bg-white overflow-hidden">
         {bookings.length === 0 ? (
-          <p className="px-4 py-10 text-center text-sm text-[#A1A1A6]">No bookings match these filters.</p>
+          <p className="px-4 py-10 text-center text-sm text-slate-600">No bookings match these filters.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#1A1A1A] border-b border-[#C9A84C]/10 text-[0.65rem] uppercase tracking-widest text-[#7C8088]">
+                <tr className="bg-white border-b border-emerald-200 text-[0.65rem] uppercase tracking-widest text-slate-500">
                   <th className="p-4 font-bold">Booking</th>
                   <th className="p-4 font-bold">Customer</th>
                   <th className="p-4 font-bold">Trip</th>
@@ -318,7 +318,7 @@ export function BookingsClient({
                   <th className="p-4 font-bold text-right">Manage</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#C9A84C]/5">
+              <tbody className="divide-y divide-slate-100">
                 {bookings.map((b) => {
                   const busy = busyId === b.id;
                   const waPhone = b.customerPhone.replace(/[^0-9]/g, "");
@@ -331,34 +331,34 @@ export function BookingsClient({
                     <Fragment key={b.id}>
                       <tr
                         onClick={() => setExpandedId(expanded ? null : b.id)}
-                        className={`cursor-pointer hover:bg-[#1A1A1A]/50 transition-colors ${b.isTest ? "opacity-70" : ""} ${b.isUrgent ? "bg-red-950/20 border-l-2 border-red-500" : ""}`}
+                        className={`cursor-pointer hover:bg-slate-50 transition-colors ${b.isTest ? "opacity-70" : ""} ${b.isUrgent ? "bg-red-950/20 border-l-2 border-red-500" : ""}`}
                       >
                         <td className="p-4">
                           <div className="flex items-center gap-1.5">
-                            <ChevronDown className={`h-3.5 w-3.5 text-[#666] transition-transform shrink-0 ${expanded ? "rotate-180" : ""}`} />
-                            <span className="font-mono text-xs font-bold text-[#C9A84C]">{b.bookingRef}</span>
+                            <ChevronDown className={`h-3.5 w-3.5 text-slate-500 transition-transform shrink-0 ${expanded ? "rotate-180" : ""}`} />
+                            <span className="font-mono text-xs font-bold text-emerald-700">{b.bookingRef}</span>
                           </div>
                           <div className="flex gap-1 mt-1 ml-5">
-                            {b.isUrgent && <span className="inline-flex items-center gap-0.5 text-[9px] font-bold uppercase text-red-400"><Siren className="h-2.5 w-2.5" /> Urgent</span>}
+                            {b.isUrgent && <span className="inline-flex items-center gap-0.5 text-[9px] font-bold uppercase text-red-700"><Siren className="h-2.5 w-2.5" /> Urgent</span>}
                             {b.isTest && <span className="inline-flex items-center gap-0.5 text-[9px] font-bold uppercase text-gray-400"><FlaskConical className="h-2.5 w-2.5" /> Test</span>}
-                            {flagged && <span className="inline-flex items-center gap-0.5 text-[9px] font-bold uppercase text-red-400"><AlertTriangle className="h-2.5 w-2.5" /> Flagged</span>}
+                            {flagged && <span className="inline-flex items-center gap-0.5 text-[9px] font-bold uppercase text-red-700"><AlertTriangle className="h-2.5 w-2.5" /> Flagged</span>}
                           </div>
                         </td>
                         <td className="p-4">
-                          <p className="text-sm font-medium text-[#F5F0E8]">{b.customerName}</p>
-                          <p className="text-xs text-[#7C8088]">{b.customerPhone}</p>
+                          <p className="text-sm font-medium text-slate-900">{b.customerName}</p>
+                          <p className="text-xs text-slate-500">{b.customerPhone}</p>
                         </td>
                         <td className="p-4 max-w-[220px]">
-                          <p className="text-xs text-[#F5F0E8] truncate">{b.pickupLocation} → {b.dropoffLocation}</p>
-                          <p className="text-[10px] text-[#7C8088]">{b.passengers} pax</p>
+                          <p className="text-xs text-slate-900 truncate">{b.pickupLocation} → {b.dropoffLocation}</p>
+                          <p className="text-[10px] text-slate-500">{b.passengers} pax</p>
                         </td>
-                        <td className="p-4 text-xs text-[#A1A1A6]">{b.vehicleName}</td>
-                        <td className="p-4 text-xs text-[#A1A1A6]">{new Date(b.pickupDateTime).toLocaleString()}</td>
+                        <td className="p-4 text-xs text-slate-600">{b.vehicleName}</td>
+                        <td className="p-4 text-xs text-slate-600">{new Date(b.pickupDateTime).toLocaleString()}</td>
                         <td className="p-4">
                           {priceSet ? (
-                            <span className="text-sm font-bold text-[#C9A84C]">{b.currency} {b.totalPrice}</span>
+                            <span className="text-sm font-bold text-emerald-700">{b.currency} {b.totalPrice}</span>
                           ) : (
-                            <span className="text-xs text-amber-400">Not set</span>
+                            <span className="text-xs text-amber-700">Not set</span>
                           )}
                         </td>
                         <td className="p-4">
@@ -372,7 +372,7 @@ export function BookingsClient({
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="text-[#C9A84C] hover:underline text-xs font-bold"
+                            className="text-emerald-700 hover:underline text-xs font-bold"
                           >
                             WhatsApp
                           </a>
@@ -380,29 +380,29 @@ export function BookingsClient({
                       </tr>
 
                       {expanded && (
-                        <tr className="bg-black/20">
+                        <tr className="bg-slate-50">
                           <td colSpan={8} className="p-5 space-y-4" onClick={(e) => e.stopPropagation()}>
-                            {b.customerEmail && <p className="text-xs text-[#A1A1A6]">Email: {b.customerEmail}</p>}
+                            {b.customerEmail && <p className="text-xs text-slate-600">Email: {b.customerEmail}</p>}
 
                             <div>
-                              <label className="text-[10px] uppercase tracking-wide text-[#666]">Internal admin notes</label>
+                              <label className="text-[10px] uppercase tracking-wide text-slate-500">Internal admin notes</label>
                               <textarea
                                 rows={2}
                                 placeholder="Add a note for other admins (not shown to the customer)…"
                                 value={notesDraft[b.id] ?? b.notes ?? ""}
                                 onChange={(e) => setNotesDraft((prev) => ({ ...prev, [b.id]: e.target.value }))}
-                                className={`mt-1 w-full resize-y rounded-lg border border-[#333] bg-black/40 px-3 py-2 text-xs outline-none focus:border-[#C9A84C] ${flagged ? "text-red-400" : "text-[#A1A1A6]"}`}
+                                className={`mt-1 w-full resize-y rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500 ${flagged ? "text-red-700" : "text-slate-600"}`}
                               />
                             </div>
 
                             <div className="flex flex-wrap items-center gap-3">
-                              <p className="text-[10px] uppercase tracking-wide text-[#666] w-full sm:w-auto">Quotation</p>
+                              <p className="text-[10px] uppercase tracking-wide text-slate-500 w-full sm:w-auto">Quotation</p>
                               {q ? (
                                 <a
                                   href={`/api/quotations/${q.id}/invoice`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="flex items-center gap-1.5 rounded-lg border border-[#C9A84C]/30 bg-[#C9A84C]/10 px-3 py-1.5 text-xs font-bold text-[#C9A84C] hover:bg-[#C9A84C]/20"
+                                  className="flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100"
                                 >
                                   <Download className="h-3.5 w-3.5" /> Download {q.ref}
                                 </a>
@@ -411,7 +411,7 @@ export function BookingsClient({
                                   disabled={busy || !priceSet}
                                   onClick={() => generateQuotation(b.id)}
                                   title={!priceSet ? "Set a confirmed price first" : undefined}
-                                  className="flex items-center gap-1.5 rounded-lg border border-[#333] px-3 py-1.5 text-xs font-bold text-[#A1A1A6] hover:border-[#C9A84C]/40 disabled:opacity-40"
+                                  className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:border-emerald-300 disabled:opacity-40"
                                 >
                                   <FileText className="h-3.5 w-3.5" /> Generate Quotation
                                 </button>
@@ -419,28 +419,28 @@ export function BookingsClient({
                             </div>
 
                             <div className="grid gap-3 sm:grid-cols-2">
-                              <label className="text-xs text-[#A1A1A6]">
+                              <label className="text-xs text-slate-600">
                                 Pickup location (edit to correct)
                                 <input
                                   type="text"
                                   value={pickupDraft[b.id] ?? b.pickupLocation}
                                   onChange={(e) => setPickupDraft((prev) => ({ ...prev, [b.id]: e.target.value }))}
-                                  className="mt-1 w-full rounded-lg border border-[#333] bg-black/40 px-3 py-2 text-xs text-[#F5F0E8] outline-none focus:border-[#C9A84C]"
+                                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-emerald-500"
                                 />
                               </label>
-                              <label className="text-xs text-[#A1A1A6]">
+                              <label className="text-xs text-slate-600">
                                 Drop-off location
                                 <input
                                   type="text"
                                   value={dropoffDraft[b.id] ?? b.dropoffLocation}
                                   onChange={(e) => setDropoffDraft((prev) => ({ ...prev, [b.id]: e.target.value }))}
-                                  className="mt-1 w-full rounded-lg border border-[#333] bg-black/40 px-3 py-2 text-xs text-[#F5F0E8] outline-none focus:border-[#C9A84C]"
+                                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-emerald-500"
                                 />
                               </label>
                             </div>
 
                             <div className="grid gap-3 sm:grid-cols-4">
-                              <label className="text-xs text-[#A1A1A6]">
+                              <label className="text-xs text-slate-600">
                                 Set price (SAR)
                                 <input
                                   type="number"
@@ -448,40 +448,40 @@ export function BookingsClient({
                                   placeholder={String(b.totalPrice || "")}
                                   value={priceDraft[b.id] ?? ""}
                                   onChange={(e) => setPriceDraft((prev) => ({ ...prev, [b.id]: e.target.value }))}
-                                  className="mt-1 w-full rounded-lg border border-[#333] bg-black/40 px-3 py-2 text-xs text-[#F5F0E8] outline-none focus:border-[#C9A84C]"
+                                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-emerald-500"
                                 />
                               </label>
-                              <label className="text-xs text-[#A1A1A6]">
+                              <label className="text-xs text-slate-600">
                                 Status
                                 <select
                                   value={statusDraft[b.id] ?? b.status}
                                   disabled={busy}
                                   onChange={(e) => setStatusDraft((prev) => ({ ...prev, [b.id]: e.target.value as BookingStatus }))}
-                                  className="mt-1 w-full rounded-lg border border-[#333] bg-black/40 px-3 py-2 text-xs text-[#F5F0E8] outline-none focus:border-[#C9A84C]"
+                                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-emerald-500"
                                 >
                                   {ALL_STATUSES.map((s) => (
-                                    <option key={s} value={s} className="bg-[#121212]">{s.replace("_", " ")}</option>
+                                    <option key={s} value={s} className="bg-white">{s.replace("_", " ")}</option>
                                   ))}
                                 </select>
                               </label>
-                              <label className="text-xs text-[#A1A1A6]">
+                              <label className="text-xs text-slate-600">
                                 Driver name
                                 <input
                                   type="text"
                                   placeholder={b.driverName || ""}
                                   value={driverNameDraft[b.id] ?? ""}
                                   onChange={(e) => setDriverNameDraft((prev) => ({ ...prev, [b.id]: e.target.value }))}
-                                  className="mt-1 w-full rounded-lg border border-[#333] bg-black/40 px-3 py-2 text-xs text-[#F5F0E8] outline-none focus:border-[#C9A84C]"
+                                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-emerald-500"
                                 />
                               </label>
-                              <label className="text-xs text-[#A1A1A6]">
+                              <label className="text-xs text-slate-600">
                                 Driver phone
                                 <input
                                   type="text"
                                   placeholder={b.driverPhone || ""}
                                   value={driverPhoneDraft[b.id] ?? ""}
                                   onChange={(e) => setDriverPhoneDraft((prev) => ({ ...prev, [b.id]: e.target.value }))}
-                                  className="mt-1 w-full rounded-lg border border-[#333] bg-black/40 px-3 py-2 text-xs text-[#F5F0E8] outline-none focus:border-[#C9A84C]"
+                                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-emerald-500"
                                 />
                               </label>
                             </div>
@@ -510,14 +510,14 @@ export function BookingsClient({
                                   if (notesDraft[b.id] !== undefined && notesDraft[b.id] !== (b.notes ?? "")) payload.notes = notesDraft[b.id];
                                   patch(b.id, payload);
                                 }}
-                                className="rounded-lg bg-[#C9A84C]/15 border border-[#C9A84C]/25 px-3 py-2 text-xs font-bold text-[#C9A84C] hover:bg-[#C9A84C]/25 disabled:opacity-40"
+                                className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-40"
                               >
                                 {busy ? "Saving…" : "Save Changes"}
                               </button>
-                              {busy && <Loader2 className="h-4 w-4 animate-spin text-[#C9A84C]" />}
+                              {busy && <Loader2 className="h-4 w-4 animate-spin text-emerald-700" />}
                               {statusDraft[b.id] && statusDraft[b.id] !== b.status && ["CONFIRMED", "DRIVER_ASSIGNED", "COMPLETED", "CANCELLED"].includes(statusDraft[b.id]) && (
                                 b.customerEmail ? (
-                                  <label className="flex items-center gap-1.5 text-xs text-[#A1A1A6]">
+                                  <label className="flex items-center gap-1.5 text-xs text-slate-600">
                                     <input
                                       type="checkbox"
                                       checked={!notifyOff[b.id]}
@@ -527,7 +527,7 @@ export function BookingsClient({
                                     Email {b.customerEmail} about this status
                                   </label>
                                 ) : (
-                                  <span className="text-xs text-amber-400">No customer email on file, nothing will be emailed.</span>
+                                  <span className="text-xs text-amber-700">No customer email on file, nothing will be emailed.</span>
                                 )
                               )}
 
@@ -536,7 +536,7 @@ export function BookingsClient({
                               <button
                                 disabled={busy}
                                 onClick={() => patch(b.id, { isTest: !b.isTest })}
-                                className="flex items-center gap-1.5 rounded-lg border border-[#333] px-2.5 py-1.5 text-[10px] font-bold uppercase text-[#A1A1A6] hover:border-gray-400 disabled:opacity-40"
+                                className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[10px] font-bold uppercase text-slate-600 hover:border-gray-400 disabled:opacity-40"
                               >
                                 <FlaskConical className="h-3 w-3" /> {b.isTest ? "Unmark Test" : "Mark as Test"}
                               </button>
@@ -544,14 +544,14 @@ export function BookingsClient({
                                 <button
                                   disabled={busy}
                                   onClick={() => deleteTestBooking(b.id, b.bookingRef)}
-                                  className="flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-[10px] font-bold uppercase text-red-400 hover:bg-red-500/20 disabled:opacity-40"
+                                  className="flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-[10px] font-bold uppercase text-red-700 hover:bg-red-500/20 disabled:opacity-40"
                                 >
                                   <Trash2 className="h-3 w-3" /> Delete
                                 </button>
                               )}
                             </div>
-                            {rowInfo[b.id] && <p className={`text-xs ${rowInfo[b.id].includes("NOT sent") ? "text-amber-400" : "text-emerald-400"}`}>{rowInfo[b.id]}</p>}
-                            {rowError[b.id] && <p className="text-xs text-red-400">{rowError[b.id]}</p>}
+                            {rowInfo[b.id] && <p className={`text-xs ${rowInfo[b.id].includes("NOT sent") ? "text-amber-700" : "text-emerald-400"}`}>{rowInfo[b.id]}</p>}
+                            {rowError[b.id] && <p className="text-xs text-red-700">{rowError[b.id]}</p>}
                           </td>
                         </tr>
                       )}
@@ -569,15 +569,15 @@ export function BookingsClient({
           <button
             disabled={page <= 1}
             onClick={() => setParam("page", String(page - 1))}
-            className="flex items-center gap-1 rounded-lg border border-[#333] px-3 py-1.5 text-xs text-[#A1A1A6] hover:border-[#C9A84C]/40 disabled:opacity-30"
+            className="flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-600 hover:border-emerald-300 disabled:opacity-30"
           >
             <ChevronLeft className="h-3.5 w-3.5" /> Prev
           </button>
-          <span className="text-xs text-[#A1A1A6]">Page {page} of {totalPages}</span>
+          <span className="text-xs text-slate-600">Page {page} of {totalPages}</span>
           <button
             disabled={page >= totalPages}
             onClick={() => setParam("page", String(page + 1))}
-            className="flex items-center gap-1 rounded-lg border border-[#333] px-3 py-1.5 text-xs text-[#A1A1A6] hover:border-[#C9A84C]/40 disabled:opacity-30"
+            className="flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-600 hover:border-emerald-300 disabled:opacity-30"
           >
             Next <ChevronRight className="h-3.5 w-3.5" />
           </button>

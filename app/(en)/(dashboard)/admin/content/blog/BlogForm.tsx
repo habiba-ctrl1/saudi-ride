@@ -56,11 +56,11 @@ export function BlogForm({ initial }: { initial?: BlogFormValues }) {
     }
   }
 
-  const inputClass = "mt-1 w-full rounded-lg border border-[#333] bg-black/40 px-3 py-2.5 text-sm text-[#F5F0E8] outline-none focus:border-[#C9A84C]";
+  const inputClass = "mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5 max-w-2xl">
-      <label className="block text-xs text-[#A1A1A6]">
+      <label className="block text-xs text-slate-600">
         Title
         <input
           required
@@ -72,7 +72,7 @@ export function BlogForm({ initial }: { initial?: BlogFormValues }) {
           className={inputClass}
         />
       </label>
-      <label className="block text-xs text-[#A1A1A6]">
+      <label className="block text-xs text-slate-600">
         Slug
         <input
           required
@@ -81,41 +81,41 @@ export function BlogForm({ initial }: { initial?: BlogFormValues }) {
           className={`${inputClass} font-mono`}
         />
       </label>
-      <label className="block text-xs text-[#A1A1A6]">
+      <label className="block text-xs text-slate-600">
         Category
         <input required value={values.category} onChange={(e) => set("category", e.target.value)} className={inputClass} />
       </label>
-      <label className="block text-xs text-[#A1A1A6]">
+      <label className="block text-xs text-slate-600">
         Author
         <input required value={values.author} onChange={(e) => set("author", e.target.value)} className={inputClass} />
       </label>
-      <label className="block text-xs text-[#A1A1A6]">
+      <label className="block text-xs text-slate-600">
         Excerpt
         <textarea required rows={2} value={values.excerpt} onChange={(e) => set("excerpt", e.target.value)} className={inputClass} />
       </label>
-      <label className="block text-xs text-[#A1A1A6]">
+      <label className="block text-xs text-slate-600">
         Content
         <textarea required rows={14} value={values.content} onChange={(e) => set("content", e.target.value)} className={`${inputClass} font-mono text-xs`} />
       </label>
-      <label className="flex items-center gap-2 text-xs text-[#A1A1A6]">
+      <label className="flex items-center gap-2 text-xs text-slate-600">
         <input type="checkbox" checked={values.published} onChange={(e) => set("published", e.target.checked)} className="h-4 w-4 accent-[#C9A84C]" />
         Published (visible on the public site)
       </label>
 
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-red-700">{error}</p>}
 
       <div className="flex items-center gap-3 pt-2">
         <button
           disabled={saving}
           type="submit"
-          className="rounded-lg bg-[#C9A84C] text-[#0A0A0A] font-bold text-xs uppercase tracking-wider px-5 py-2.5 hover:bg-[#B8963B] disabled:opacity-40"
+          className="rounded-lg bg-emerald-600 text-slate-900 font-bold text-xs uppercase tracking-wider px-5 py-2.5 hover:bg-emerald-700 disabled:opacity-40"
         >
           {saving ? "Saving…" : isEdit ? "Save Changes" : "Create Post"}
         </button>
         <button
           type="button"
           onClick={() => router.push("/admin/content/blog")}
-          className="rounded-lg border border-[#333] text-[#A1A1A6] text-xs uppercase tracking-wider px-5 py-2.5 hover:border-[#C9A84C]/40"
+          className="rounded-lg border border-slate-200 text-slate-600 text-xs uppercase tracking-wider px-5 py-2.5 hover:border-emerald-300"
         >
           Cancel
         </button>

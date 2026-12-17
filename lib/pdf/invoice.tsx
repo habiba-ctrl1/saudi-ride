@@ -2,64 +2,23 @@ import { Document, Page, Text, View, renderToBuffer } from "@react-pdf/renderer"
 import { EAGLE_EYES } from "@/lib/pdf/eagle-eyes";
 import type { QuotationRow } from "@/lib/supabase/quotations";
 import type { ReceiptInfo } from "@/lib/ops/payments";
+import { splitNotes, DEFAULT_QUOTE_TERMS, type QuoteTemplate } from "@/lib/ops/quote-template";
 import { C, Foot, Header, ItemsTable, KV, Party, PayCard, Strip, Terms, Totals, VehicleCard, fmtDate, fmtDow, money, px, s, type Item } from "@/lib/pdf/tsa-design";
 
 // Quotation + receipt documents, in the approved client-PDF design (see lib/pdf/tsa-design.tsx).
 // Quotation = what the customer is being offered; receipt = proof of ONE recorded payment (PAID stamp only if the fare is settled).
 
-type TripExtras = {
-  vehicleLabel?: string;
-  purpose?: string;
-  serviceHours?: string;
-  itinerary?: string[];
-  itineraryNote?: string;
-  included?: string[];
-  excluded?: string[];
-  customTerms?: string[];
-  validUntil?: string;
-  notes?: string;
-  paymentMethod?: string;
-};
+type TripExtras = Partial<QuoteTemplate> & { notes?: string };
 
-const SINGLE_LINE_MARKERS = {
-  "VEHICLE:": "vehicleLabel",
-  "FOR:": "purpose",
-  "SERVICE HOURS:": "serviceHours",
-  "ITINERARY_NOTE:": "itineraryNote",
-  "VALID UNTIL:": "validUntil",
-  "PAYMENT:": "paymentMethod",
-} as const;
-const LIST_MARKERS = {
-  "ITINERARY:": "itinerary",
-  "NOT INCLUDED:": "excluded",
-  "INCLUDED:": "included",
-  "TERMS:": "customTerms",
-} as const;
-
-/**
- * luggage_notes is a plain free-text column shared by every quotation type. Multi-stop tour quotes additionally encode a
- * structured block of "MARKER: value" / "MARKER:" + bullet lines inside it (itinerary, exclusions, custom terms, validity,
- * payment method) — no schema change; a quotation without markers simply shows its text as notes.
- */
+/** luggage_notes = plain luggage text + optional template block (see lib/ops/quote-template.ts, the single parser). */
 function parseTripExtras(luggageNotes: string | null): TripExtras {
-  if (!luggageNotes) return {};
-  const allMarkers = [...Object.keys(SINGLE_LINE_MARKERS), ...Object.keys(LIST_MARKERS)];
-  if (!allMarkers.some((h) => luggageNotes.includes(h))) return { notes: luggageNotes };
-
+  const { luggage, template, hasTemplate } = splitNotes(luggageNotes);
+  if (!hasTemplate) return luggage ? { notes: luggage } : {};
   const extras: TripExtras = {};
-  let current: (typeof LIST_MARKERS)[keyof typeof LIST_MARKERS] | null = null;
-  const leftover: string[] = [];
-  for (const rawLine of luggageNotes.split("\n")) {
-    const line = rawLine.trim();
-    if (!line) continue;
-    const singleMatch = (Object.keys(SINGLE_LINE_MARKERS) as Array<keyof typeof SINGLE_LINE_MARKERS>).find((m) => line.startsWith(m));
-    if (singleMatch) { extras[SINGLE_LINE_MARKERS[singleMatch]] = line.slice(singleMatch.length).trim(); current = null; continue; }
-    const listMatch = (Object.keys(LIST_MARKERS) as Array<keyof typeof LIST_MARKERS>).find((m) => line.startsWith(m));
-    if (listMatch) { current = LIST_MARKERS[listMatch]; extras[current] = extras[current] ?? []; continue; }
-    const bullet = line.replace(/^[-•\d.]+\s*/, "");
-    if (current) extras[current]!.push(bullet); else leftover.push(line);
+  for (const [k, v] of Object.entries(template) as [keyof QuoteTemplate, string | string[]][]) {
+    if (Array.isArray(v) ? v.length : v) (extras as Record<string, unknown>)[k] = v;
   }
-  if (leftover.length) extras.notes = leftover.join(" ");
+  if (luggage) extras.notes = luggage;
   return extras;
 }
 
@@ -99,6 +58,7 @@ export function InvoiceDocument({ q, mode = "quotation", receipt }: { q: Quotati
     tripWord,
     veh,
     extras.itinerary?.length ? `Itinerary: ${extras.itinerary.join(" · ")}` : null,
+    extras.included?.length ? `Included: ${extras.included.join(", ")}` : null,
     extras.excluded?.length ? `Not included: ${extras.excluded.join(", ")}` : null,
   ].filter(Boolean) as string[];
   const items: Item[] = [{
@@ -127,12 +87,7 @@ export function InvoiceDocument({ q, mode = "quotation", receipt }: { q: Quotati
     ? extras.customTerms
     : isReceipt
       ? ["Price is all inclusive; payment method shown above.", "Trip scheduled for the date and route above.", "Thank you for traveling with Taxi Saudi Arabia."]
-      : [
-          "This price includes the driver and fuel for the trip described above.",
-          "Any change in date, time, route, pickup point or vehicle may adjust the price.",
-          "Free cancellation up to 24 hours before pickup.",
-          "Extra stops, waiting beyond 30 minutes, or additional passengers/luggage not listed above may be charged separately.",
-        ];
+      : DEFAULT_QUOTE_TERMS;
 
   const stampColor = ri.fullyPaid ? C.green : C.amber;
   const mt = isReceipt ? px(22) : px(12);

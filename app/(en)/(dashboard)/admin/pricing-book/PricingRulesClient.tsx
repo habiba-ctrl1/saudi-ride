@@ -38,13 +38,13 @@ const TABS: { key: string; label: string }[] = [
 const STATUS_LABEL: Record<string, { label: string; className: string }> = {
   SINGLE_SOURCE: { label: "Single source", className: "bg-gray-500/10 text-gray-400 border-gray-500/20" },
   MULTIPLE_SOURCES: { label: "Multiple sources", className: "bg-blue-500/10 text-blue-400 border-blue-500/20" },
-  CONFLICTING: { label: "Conflict — confirm", className: "bg-red-500/10 text-red-400 border-red-500/20" },
+  CONFLICTING: { label: "Conflict — confirm", className: "bg-red-500/10 text-red-700 border-red-500/20" },
   NEEDS_CONFIRMATION: { label: "No price yet", className: "bg-yellow-500/10 text-yellow-500 border-yellow-500/20" },
   APPROVED: { label: "Approved", className: "bg-green-500/10 text-green-500 border-green-500/20" },
 };
 
 const inputClass =
-  "rounded-lg border border-[#333] bg-black/40 px-2 py-1.5 text-xs text-[#F5F0E8] outline-none focus:border-[#C9A84C]";
+  "rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-900 outline-none focus:border-emerald-500";
 
 type Draft = { rangeLow: string; rangeHigh: string; rec: string; min: string; cost: string; border: string; notes: string; status: string };
 
@@ -117,7 +117,7 @@ export function PricingRulesClient({ rows }: { rows: RuleRowUI[] }) {
       <div className="flex flex-wrap gap-2">
         {TABS.map((t) => (
           <button key={t.key} onClick={() => setTab(t.key)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${tab === t.key ? "bg-[#C9A84C]/20 border-[#C9A84C]/40 text-[#C9A84C]" : "border-[#333] text-[#A1A1A6] hover:text-[#F5F0E8]"}`}>
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${tab === t.key ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "border-slate-200 text-slate-600 hover:text-slate-900"}`}>
             {t.label} <span className="opacity-60">{counts[t.key] ?? 0}</span>
           </button>
         ))}
@@ -125,32 +125,32 @@ export function PricingRulesClient({ rows }: { rows: RuleRowUI[] }) {
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative w-full sm:w-60">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7C8088]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
           <input placeholder="Search route…" value={search} onChange={(e) => setSearch(e.target.value)} className={`${inputClass} w-full pl-9 py-2`} />
         </div>
         <select value={vehicle} onChange={(e) => setVehicle(e.target.value)} className={inputClass}>
-          {vehicles.map((v) => <option key={v} value={v} className="bg-[#121212]">{v}</option>)}
+          {vehicles.map((v) => <option key={v} value={v} className="bg-white">{v}</option>)}
         </select>
         <select value={view} onChange={(e) => setView(e.target.value as typeof view)} className={inputClass}>
-          <option value="all" className="bg-[#121212]">All rules</option>
-          <option value="needs_price" className="bg-[#121212]">Recommended price not set</option>
-          <option value="conflicts" className="bg-[#121212]">Conflicts only</option>
+          <option value="all" className="bg-white">All rules</option>
+          <option value="needs_price" className="bg-white">Recommended price not set</option>
+          <option value="conflicts" className="bg-white">Conflicts only</option>
         </select>
-        <span className="text-xs text-[#7C8088]">{filtered.length} of {rows.length}</span>
+        <span className="text-xs text-slate-500">{filtered.length} of {rows.length}</span>
       </div>
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-red-700">{error}</p>}
 
-      <div className="bg-[#111] border border-[#C9A84C]/15 rounded-2xl overflow-hidden">
+      <div className="bg-white border border-emerald-200 rounded-2xl overflow-hidden">
         {filtered.length === 0 ? (
           <div className="p-12 text-center">
-            <MapPin className="h-10 w-10 text-[#7C8088] mx-auto mb-3" />
-            <p className="text-sm text-[#A1A1A6]">No rules match these filters.</p>
+            <MapPin className="h-10 w-10 text-slate-500 mx-auto mb-3" />
+            <p className="text-sm text-slate-600">No rules match these filters.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#1A1A1A] border-b border-[#C9A84C]/10 text-[0.6rem] uppercase tracking-widest text-[#7C8088]">
+                <tr className="bg-white border-b border-emerald-200 text-[0.6rem] uppercase tracking-widest text-slate-500">
                   <th className="p-3">Route · vehicle</th>
                   <th className="p-3">Observed</th>
                   <th className="p-3">Range low–high</th>
@@ -163,7 +163,7 @@ export function PricingRulesClient({ rows }: { rows: RuleRowUI[] }) {
                   <th className="p-3" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#C9A84C]/5">
+              <tbody className="divide-y divide-slate-100">
                 {filtered.map((r) => {
                   const d = draftFor(r);
                   const st = STATUS_LABEL[d.status] ?? STATUS_LABEL.NEEDS_CONFIRMATION;
@@ -171,34 +171,34 @@ export function PricingRulesClient({ rows }: { rows: RuleRowUI[] }) {
                   const margin = rec != null && cost != null ? rec - cost - (toNum(d.border) ?? 0) : null;
                   const dirty = !!drafts[r.id];
                   return (
-                    <tr key={r.id} className="align-top hover:bg-[#1A1A1A]/50">
+                    <tr key={r.id} className="align-top hover:bg-slate-50">
                       <td className="p-3">
-                        <div className="text-sm font-bold text-[#F5F0E8]">{r.routeFamily}</div>
-                        <div className="text-xs text-[#A1A1A6] mt-0.5">{r.vehicleCategory} · {r.tripType}
+                        <div className="text-sm font-bold text-slate-900">{r.routeFamily}</div>
+                        <div className="text-xs text-slate-600 mt-0.5">{r.vehicleCategory} · {r.tripType}
                           {r.crossBorder && <span className="ml-1 text-blue-400">{r.countryFrom}→{r.countryTo}</span>}</div>
                         <span className={`mt-1 inline-flex px-1.5 py-0.5 rounded text-[0.55rem] font-bold uppercase tracking-wider border ${st.className}`}>{st.label}</span>
                       </td>
-                      <td className="p-3 text-xs font-mono text-[#C9A84C] whitespace-nowrap">
-                        {r.lowestObserved == null ? <span className="text-[#7C8088]">none</span>
+                      <td className="p-3 text-xs font-mono text-emerald-700 whitespace-nowrap">
+                        {r.lowestObserved == null ? <span className="text-slate-500">none</span>
                           : r.lowestObserved === r.highestObserved ? `${r.lowestObserved.toLocaleString()}` : `${r.lowestObserved.toLocaleString()}–${r.highestObserved?.toLocaleString()}`}
-                        <div className="text-[#7C8088]">{r.sourceCount} src</div>
+                        <div className="text-slate-500">{r.sourceCount} src</div>
                       </td>
                       <td className="p-3 whitespace-nowrap">
                         <input type="number" min={0} value={d.rangeLow} onChange={(e) => setDraft(r, { rangeLow: e.target.value })} className={`${inputClass} w-16`} />
-                        <span className="mx-1 text-[#7C8088]">–</span>
+                        <span className="mx-1 text-slate-500">–</span>
                         <input type="number" min={0} value={d.rangeHigh} onChange={(e) => setDraft(r, { rangeHigh: e.target.value })} className={`${inputClass} w-16`} />
                       </td>
                       <td className="p-3"><input type="number" min={0} value={d.rec} onChange={(e) => setDraft(r, { rec: e.target.value })} className={`${inputClass} w-20`} /></td>
                       <td className="p-3"><input type="number" min={0} value={d.min} onChange={(e) => setDraft(r, { min: e.target.value })} className={`${inputClass} w-20`} /></td>
                       <td className="p-3"><input type="number" min={0} value={d.cost} onChange={(e) => setDraft(r, { cost: e.target.value })} className={`${inputClass} w-20`} /></td>
                       <td className="p-3">
-                        {r.crossBorder ? <input type="number" min={0} value={d.border} onChange={(e) => setDraft(r, { border: e.target.value })} className={`${inputClass} w-20`} /> : <span className="text-[#7C8088] text-xs">n/a</span>}
+                        {r.crossBorder ? <input type="number" min={0} value={d.border} onChange={(e) => setDraft(r, { border: e.target.value })} className={`${inputClass} w-20`} /> : <span className="text-slate-500 text-xs">n/a</span>}
                       </td>
-                      <td className={`p-3 text-xs font-mono ${margin != null && margin < 0 ? "text-red-400 font-bold" : "text-[#F5F0E8]"}`}>{margin == null ? "—" : margin.toLocaleString()}</td>
+                      <td className={`p-3 text-xs font-mono ${margin != null && margin < 0 ? "text-red-700 font-bold" : "text-slate-900"}`}>{margin == null ? "—" : margin.toLocaleString()}</td>
                       <td className="p-3"><input placeholder="Notes" value={d.notes} onChange={(e) => setDraft(r, { notes: e.target.value })} className={`${inputClass} w-40`} /></td>
                       <td className="p-3 text-right">
                         <button disabled={busyId === r.id || !dirty} onClick={() => save(r)}
-                          className="rounded-lg bg-[#C9A84C]/15 border border-[#C9A84C]/25 px-3 py-1.5 text-xs font-bold text-[#C9A84C] hover:bg-[#C9A84C]/25 disabled:opacity-30">
+                          className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-30">
                           {busyId === r.id ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save"}
                         </button>
                       </td>
@@ -210,7 +210,7 @@ export function PricingRulesClient({ rows }: { rows: RuleRowUI[] }) {
           </div>
         )}
       </div>
-      <p className="text-[0.7rem] text-[#7C8088]">
+      <p className="text-[0.7rem] text-slate-500">
         Observed = what clients were actually quoted (history only). Recommended/Min/Est. cost/Range are yours — nothing becomes a price until you set it here.
         Saving a recommended price marks the rule Approved. Naimat&apos;s rate card is excluded.
       </p>

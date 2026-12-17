@@ -49,3 +49,14 @@ System ki har internal email ka subject ek hi tarz ka hai, taake Gmail khud labe
 - Payment, receipt, invoice, quotation ki purani versions kabhi overwrite/delete nahi hoti (sirf Void / nayi version).
 - Lead "Quotation sent" tak khud jati hai, "Confirmed" kabhi khud nahi.
 - Test record: booking ke neeche **Mark as test** → reports se chhup jata hai.
+
+## Naye features (Dec 2026)
+- **Shuru kahan se karein:** sidebar mein `Ride Desk (start here)`. Admin mein `Help → How to use (guide)` page par yahi flow tasveer ke baghair, qadam ba qadam likha hai.
+- **Template wohi rehta hai:** nayi quotation (Ride Desk ya `New quotation`) mein pichli quotation ka Payment, Included, Not included aur Terms khud lag jate hain. "Quotation template" khol kar badal sakti hain, "Use standard template" se default par wapas.
+- **Purane client ki nayi quote:** booking kholein → `+ New quote for this client` → naam, phone, email, route aur template bhare hue aate hain.
+- **Save & Email to client:** nayi quotation form mein ek hi button se save bhi aur email bhi.
+- **Email nahi hai?** Email button ab chupke se band nahi hota. Peela box aata hai: email likhein → `Save email` → send.
+- **Chat paste se quote:** `Read details` ke baad price aur driver cost Pricing Book se khud bhar jate hain, expected profit dikhta hai.
+- **Ride complete karte waqt** driver aur driver cost wahin likhein, profit khud ban jata hai.
+- **Finish past rides:** Ride Desk par woh purani rides jin ka driver ya cost missing hai. Har line par driver + cost likh kar `Save`.
+- **Email check:** `Help → Email check` → `Send a test email to me`. Test sirf aap ke apne email par jata hai aur agar fail ho to asal wajah dikhata hai. Neeche pichli 25 customer emails ka natija hota hai.

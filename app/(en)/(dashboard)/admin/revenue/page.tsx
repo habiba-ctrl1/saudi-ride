@@ -46,14 +46,14 @@ export default async function AdminRevenuePage({
 
   const completionRate = totalBookings > 0 ? ((completedBookings / totalBookings) * 100).toFixed(1) : "0.0";
 
-  const cardClass = "bg-[#111] border border-[#C9A84C]/15 rounded-2xl p-5";
+  const cardClass = "bg-white border border-emerald-200 rounded-2xl p-5";
 
   return (
     <div className="space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-3xl font-bold text-[#F5F0E8]">Revenue Reports</h1>
-          <p className="text-[#A1A1A6] mt-1 text-sm">
+          <h1 className="font-heading text-3xl font-bold text-slate-900">Revenue Reports</h1>
+          <p className="text-slate-600 mt-1 text-sm">
             {startDate.toLocaleDateString()} – {now.toLocaleDateString()} (real bookings/payment data)
           </p>
         </div>
@@ -63,7 +63,7 @@ export default async function AdminRevenuePage({
               key={p}
               href={`/admin/revenue?period=${p}`}
               className={`rounded-full border px-3 py-1.5 text-xs font-medium transition capitalize ${
-                period === p ? "border-[#C9A84C] bg-[#C9A84C]/10 text-[#C9A84C]" : "border-[#333] text-[#A1A1A6] hover:border-[#C9A84C]/40"
+                period === p ? "border-emerald-500 bg-emerald-50 text-emerald-700" : "border-slate-200 text-slate-600 hover:border-emerald-300"
               }`}
             >
               {p}
@@ -74,35 +74,35 @@ export default async function AdminRevenuePage({
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className={cardClass}>
-          <div className="flex items-center gap-2 text-[#7C8088] text-[10px] uppercase tracking-wide"><TrendingUp className="h-3.5 w-3.5" /> Total Bookings</div>
-          <p className="mt-2 text-2xl font-bold text-[#F5F0E8]">{totalBookings}</p>
+          <div className="flex items-center gap-2 text-slate-500 text-[10px] uppercase tracking-wide"><TrendingUp className="h-3.5 w-3.5" /> Total Bookings</div>
+          <p className="mt-2 text-2xl font-bold text-slate-900">{totalBookings}</p>
         </div>
         <div className={cardClass}>
-          <div className="flex items-center gap-2 text-[#7C8088] text-[10px] uppercase tracking-wide"><CheckCircle2 className="h-3.5 w-3.5" /> Completed</div>
-          <p className="mt-2 text-2xl font-bold text-[#F5F0E8]">{completedBookings} <span className="text-xs font-normal text-[#A1A1A6]">({completionRate}%)</span></p>
+          <div className="flex items-center gap-2 text-slate-500 text-[10px] uppercase tracking-wide"><CheckCircle2 className="h-3.5 w-3.5" /> Completed</div>
+          <p className="mt-2 text-2xl font-bold text-slate-900">{completedBookings} <span className="text-xs font-normal text-slate-600">({completionRate}%)</span></p>
         </div>
         <div className={cardClass}>
-          <div className="flex items-center gap-2 text-[#7C8088] text-[10px] uppercase tracking-wide"><XCircle className="h-3.5 w-3.5" /> Cancelled</div>
-          <p className="mt-2 text-2xl font-bold text-[#F5F0E8]">{cancelledBookings}</p>
+          <div className="flex items-center gap-2 text-slate-500 text-[10px] uppercase tracking-wide"><XCircle className="h-3.5 w-3.5" /> Cancelled</div>
+          <p className="mt-2 text-2xl font-bold text-slate-900">{cancelledBookings}</p>
         </div>
         <div className={cardClass}>
-          <div className="flex items-center gap-2 text-[#7C8088] text-[10px] uppercase tracking-wide"><DollarSign className="h-3.5 w-3.5" /> Paid Revenue</div>
-          <p className="mt-2 text-2xl font-bold text-[#C9A84C]">SAR {totalRevenue.toLocaleString()}</p>
-          <p className="text-[10px] text-[#7C8088] mt-1">Avg fare: SAR {avgFare.toFixed(0)}</p>
+          <div className="flex items-center gap-2 text-slate-500 text-[10px] uppercase tracking-wide"><DollarSign className="h-3.5 w-3.5" /> Paid Revenue</div>
+          <p className="mt-2 text-2xl font-bold text-emerald-700">SAR {totalRevenue.toLocaleString()}</p>
+          <p className="text-[10px] text-slate-500 mt-1">Avg fare: SAR {avgFare.toFixed(0)}</p>
         </div>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6">
         <div className={cardClass}>
-          <h3 className="font-heading text-sm font-bold text-[#F5F0E8] mb-4">By Service Type</h3>
+          <h3 className="font-heading text-sm font-bold text-slate-900 mb-4">By Service Type</h3>
           {byServiceType.length === 0 ? (
-            <p className="text-xs text-[#7C8088]">No data for this period.</p>
+            <p className="text-xs text-slate-500">No data for this period.</p>
           ) : (
             <div className="space-y-2">
               {byServiceType.map((r) => (
-                <div key={r.serviceType ?? "unspecified"} className="flex items-center justify-between text-sm border-b border-[#222] pb-2">
-                  <span className="text-[#A1A1A6]">{r.serviceType ?? "Unspecified"}</span>
-                  <span className="text-[#F5F0E8]">{r._count.id} bookings · SAR {(r._sum.totalPrice ?? 0).toLocaleString()}</span>
+                <div key={r.serviceType ?? "unspecified"} className="flex items-center justify-between text-sm border-b border-slate-200 pb-2">
+                  <span className="text-slate-600">{r.serviceType ?? "Unspecified"}</span>
+                  <span className="text-slate-900">{r._count.id} bookings · SAR {(r._sum.totalPrice ?? 0).toLocaleString()}</span>
                 </div>
               ))}
             </div>
@@ -110,15 +110,15 @@ export default async function AdminRevenuePage({
         </div>
 
         <div className={cardClass}>
-          <h3 className="font-heading text-sm font-bold text-[#F5F0E8] mb-4">By Vehicle</h3>
+          <h3 className="font-heading text-sm font-bold text-slate-900 mb-4">By Vehicle</h3>
           {byVehicleType.length === 0 ? (
-            <p className="text-xs text-[#7C8088]">No data for this period.</p>
+            <p className="text-xs text-slate-500">No data for this period.</p>
           ) : (
             <div className="space-y-2">
               {byVehicleType.map((r) => (
-                <div key={r.vehicleId} className="flex items-center justify-between text-sm border-b border-[#222] pb-2">
-                  <span className="text-[#A1A1A6]">{vehicleMap[r.vehicleId]?.name ?? r.vehicleId}</span>
-                  <span className="text-[#F5F0E8]">{r._count.id} bookings · SAR {(r._sum.totalPrice ?? 0).toLocaleString()}</span>
+                <div key={r.vehicleId} className="flex items-center justify-between text-sm border-b border-slate-200 pb-2">
+                  <span className="text-slate-600">{vehicleMap[r.vehicleId]?.name ?? r.vehicleId}</span>
+                  <span className="text-slate-900">{r._count.id} bookings · SAR {(r._sum.totalPrice ?? 0).toLocaleString()}</span>
                 </div>
               ))}
             </div>
@@ -127,15 +127,15 @@ export default async function AdminRevenuePage({
       </div>
 
       <div className={cardClass}>
-        <h3 className="font-heading text-sm font-bold text-[#F5F0E8] mb-4">Top Completed Routes</h3>
+        <h3 className="font-heading text-sm font-bold text-slate-900 mb-4">Top Completed Routes</h3>
         {topRoutes.length === 0 ? (
-          <p className="text-xs text-[#7C8088]">No completed trips yet for this period.</p>
+          <p className="text-xs text-slate-500">No completed trips yet for this period.</p>
         ) : (
           <div className="space-y-2">
             {topRoutes.map((r, i) => (
-              <div key={i} className="flex items-center justify-between text-sm border-b border-[#222] pb-2">
-                <span className="text-[#A1A1A6]">{r.pickupLocation} → {r.dropoffLocation}</span>
-                <span className="text-[#F5F0E8]">{r._count.id} trips</span>
+              <div key={i} className="flex items-center justify-between text-sm border-b border-slate-200 pb-2">
+                <span className="text-slate-600">{r.pickupLocation} → {r.dropoffLocation}</span>
+                <span className="text-slate-900">{r._count.id} trips</span>
               </div>
             ))}
           </div>

@@ -25,7 +25,7 @@ const VEHICLE_TYPES = ["Sedan", "SUV", "Van", "Luxury", "Bus"];
 const TRIP_TYPES = ["ONE_WAY", "ROUND_TRIP"];
 
 const inputClass =
-  "rounded-lg border border-[#333] bg-black/40 px-3 py-2 text-xs text-[#F5F0E8] outline-none focus:border-[#C9A84C]";
+  "rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-emerald-500";
 
 const PRICE_KIND_LABEL: Record<string, { label: string; className: string }> = {
   CLIENT_OBSERVED: { label: "Client Quote", className: "bg-green-500/10 text-green-500 border-green-500/20" },
@@ -173,13 +173,13 @@ export function PricingBookClient({ entries }: { entries: PriceBookEntry[] }) {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <button
           onClick={() => setShowForm((v) => !v)}
-          className="inline-flex items-center gap-2 bg-[#C9A84C] text-[#0A0A0A] font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-lg hover:bg-[#B8963B] transition-colors w-fit"
+          className="inline-flex items-center gap-2 bg-emerald-600 text-slate-900 font-bold text-xs uppercase tracking-wider px-4 py-2.5 rounded-lg hover:bg-emerald-700 transition-colors w-fit"
         >
           <Plus className="h-4 w-4" /> {showForm ? "Cancel" : "Add Price"}
         </button>
 
         <div className="relative w-full sm:w-64">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7C8088]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
           <input
             placeholder="Search route or vehicle…"
             value={search}
@@ -204,54 +204,54 @@ export function PricingBookClient({ entries }: { entries: PriceBookEntry[] }) {
         />
         <select value={vehicleFilter} onChange={(e) => setVehicleFilter(e.target.value)} className={inputClass}>
           {vehicleOptions.map((v) => (
-            <option key={v} value={v} className="bg-[#121212]">{v}</option>
+            <option key={v} value={v} className="bg-white">{v}</option>
           ))}
         </select>
-        <label className="flex items-center gap-2 text-xs text-[#A1A1A6] cursor-pointer select-none">
+        <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
           <input type="checkbox" checked={crossBorderOnly} onChange={(e) => setCrossBorderOnly(e.target.checked)} className="accent-[#C9A84C]" />
           Cross-border only
         </label>
-        <span className="text-xs text-[#7C8088]">{filtered.length} of {entries.length} shown</span>
+        <span className="text-xs text-slate-500">{filtered.length} of {entries.length} shown</span>
       </div>
 
       {showForm && (
-        <form onSubmit={createEntry} className="bg-[#111] border border-[#C9A84C]/15 rounded-2xl p-5 grid gap-3 sm:grid-cols-6">
+        <form onSubmit={createEntry} className="bg-white border border-emerald-200 rounded-2xl p-5 grid gap-3 sm:grid-cols-6">
           <input required placeholder="From (e.g. Riyadh)" value={form.from_city} onChange={(e) => setForm((f) => ({ ...f, from_city: e.target.value }))} className={inputClass} />
           <input required placeholder="To (e.g. Makkah)" value={form.to_city} onChange={(e) => setForm((f) => ({ ...f, to_city: e.target.value }))} className={inputClass} />
           <select value={form.vehicle_type} onChange={(e) => setForm((f) => ({ ...f, vehicle_type: e.target.value }))} className={inputClass}>
             {VEHICLE_TYPES.map((v) => (
-              <option key={v} value={v} className="bg-[#121212]">{v}</option>
+              <option key={v} value={v} className="bg-white">{v}</option>
             ))}
           </select>
           <input required type="number" min={0} step="0.01" placeholder="Price (SAR)" value={form.price} onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))} className={inputClass} />
           <select value={form.trip_type} onChange={(e) => setForm((f) => ({ ...f, trip_type: e.target.value }))} className={inputClass}>
             {TRIP_TYPES.map((t) => (
-              <option key={t} value={t} className="bg-[#121212]">{t === "ONE_WAY" ? "One-way" : "Round-trip"}</option>
+              <option key={t} value={t} className="bg-white">{t === "ONE_WAY" ? "One-way" : "Round-trip"}</option>
             ))}
           </select>
           <input placeholder="Notes / client ref (optional)" value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))} className={inputClass} />
           <div className="sm:col-span-6 flex items-center gap-3">
-            <button disabled={creating} type="submit" className="rounded-lg bg-[#C9A84C]/15 border border-[#C9A84C]/25 px-3 py-2 text-xs font-bold text-[#C9A84C] hover:bg-[#C9A84C]/25 disabled:opacity-40">
+            <button disabled={creating} type="submit" className="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-40">
               {creating ? "Saving…" : "Save Price"}
             </button>
           </div>
         </form>
       )}
 
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-red-700">{error}</p>}
 
-      <div className="bg-[#111] border border-[#C9A84C]/15 rounded-2xl overflow-hidden">
+      <div className="bg-white border border-emerald-200 rounded-2xl overflow-hidden">
         {groups.length === 0 ? (
           <div className="p-12 text-center">
-            <BookOpen className="h-12 w-12 text-[#7C8088] mx-auto mb-4" />
-            <h3 className="font-heading text-xl font-bold text-[#F5F0E8] mb-2">No Prices Saved Yet</h3>
-            <p className="text-sm text-[#A1A1A6]">Add a price above every time you quote a client so it&apos;s here next time.</p>
+            <BookOpen className="h-12 w-12 text-slate-500 mx-auto mb-4" />
+            <h3 className="font-heading text-xl font-bold text-slate-900 mb-2">No Prices Saved Yet</h3>
+            <p className="text-sm text-slate-600">Add a price above every time you quote a client so it&apos;s here next time.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#1A1A1A] border-b border-[#C9A84C]/10 text-[0.65rem] uppercase tracking-widest text-[#7C8088]">
+                <tr className="bg-white border-b border-emerald-200 text-[0.65rem] uppercase tracking-widest text-slate-500">
                   <th className="p-4 font-bold">Route</th>
                   <th className="p-4 font-bold">Vehicle</th>
                   <th className="p-4 font-bold">Trip</th>
@@ -260,7 +260,7 @@ export function PricingBookClient({ entries }: { entries: PriceBookEntry[] }) {
                   <th className="p-4 font-bold text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#C9A84C]/5">
+              <tbody className="divide-y divide-slate-100">
                 {groups.map((g) => {
                   const key = `${g.fromCity}|${g.toCity}|${g.vehicleType}|${g.tripType}`;
                   const isOpen = expanded.has(key);
@@ -270,10 +270,10 @@ export function PricingBookClient({ entries }: { entries: PriceBookEntry[] }) {
                   const currency = g.entries[0].currency;
                   return (
                     <Fragment key={key}>
-                      <tr className="hover:bg-[#1A1A1A]/50 transition-colors cursor-pointer" onClick={() => toggleExpanded(key)}>
-                        <td className="p-4 text-sm font-bold text-[#F5F0E8]">
+                      <tr className="hover:bg-slate-50 transition-colors cursor-pointer" onClick={() => toggleExpanded(key)}>
+                        <td className="p-4 text-sm font-bold text-slate-900">
                           <div className="flex items-center gap-2">
-                            {g.entries.length > 1 ? (isOpen ? <ChevronDown className="h-3.5 w-3.5 text-[#7C8088] shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 text-[#7C8088] shrink-0" />) : <span className="w-3.5 shrink-0" />}
+                            {g.entries.length > 1 ? (isOpen ? <ChevronDown className="h-3.5 w-3.5 text-slate-500 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 text-slate-500 shrink-0" />) : <span className="w-3.5 shrink-0" />}
                             <span>{g.fromCity} → {g.toCity}</span>
                             {g.crossBorder && (
                               <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[0.55rem] font-bold uppercase tracking-wider border bg-blue-500/10 text-blue-400 border-blue-500/20">
@@ -282,38 +282,38 @@ export function PricingBookClient({ entries }: { entries: PriceBookEntry[] }) {
                             )}
                           </div>
                         </td>
-                        <td className="p-4 text-sm text-[#A1A1A6]">{g.vehicleType}</td>
-                        <td className="p-4 text-sm text-[#A1A1A6]">{g.tripType === "ONE_WAY" ? "One-way" : "Round-trip"}</td>
-                        <td className="p-4 text-sm font-mono font-bold text-[#C9A84C]">
+                        <td className="p-4 text-sm text-slate-600">{g.vehicleType}</td>
+                        <td className="p-4 text-sm text-slate-600">{g.tripType === "ONE_WAY" ? "One-way" : "Round-trip"}</td>
+                        <td className="p-4 text-sm font-mono font-bold text-emerald-700">
                           {lo === hi ? `${currency} ${lo.toLocaleString()}` : `${currency} ${lo.toLocaleString()}–${hi.toLocaleString()}`}
                         </td>
-                        <td className="p-4 text-xs text-[#A1A1A6]">{g.entries.length} quote{g.entries.length > 1 ? "s" : ""}</td>
-                        <td className="p-4 text-right text-[0.65rem] text-[#7C8088]">{g.entries.length > 1 ? (isOpen ? "Hide" : "View all") : ""}</td>
+                        <td className="p-4 text-xs text-slate-600">{g.entries.length} quote{g.entries.length > 1 ? "s" : ""}</td>
+                        <td className="p-4 text-right text-[0.65rem] text-slate-500">{g.entries.length > 1 ? (isOpen ? "Hide" : "View all") : ""}</td>
                       </tr>
                       {isOpen && g.entries.map((e) => {
                         const busy = busyId === e.id;
                         const kind = PRICE_KIND_LABEL[e.priceKind] ?? PRICE_KIND_LABEL.CLIENT_OBSERVED;
                         return (
-                          <tr key={e.id} className="bg-black/20">
-                            <td className="p-3 pl-11 text-xs text-[#A1A1A6]" colSpan={2}>
+                          <tr key={e.id} className="bg-slate-50">
+                            <td className="p-3 pl-11 text-xs text-slate-600" colSpan={2}>
                               <span className={`inline-flex items-center px-2 py-0.5 mr-2 rounded text-[0.55rem] font-bold uppercase tracking-wider border ${kind.className}`}>
                                 {kind.label}
                               </span>
                               <span className="truncate">{e.notes || "—"}</span>
                             </td>
-                            <td className="p-3 text-xs text-[#A1A1A6]">
+                            <td className="p-3 text-xs text-slate-600">
                               <span className={`inline-flex items-center px-2 py-0.5 rounded text-[0.55rem] font-bold uppercase tracking-wider border ${e.isActive ? "bg-green-500/10 text-green-500 border-green-500/20" : "bg-red-500/10 text-red-500 border-red-500/20"}`}>
                                 {e.isActive ? "Active" : "Inactive"}
                               </span>
                             </td>
-                            <td className="p-3 text-xs font-mono font-bold text-[#C9A84C]">{e.currency} {e.price.toLocaleString()}</td>
+                            <td className="p-3 text-xs font-mono font-bold text-emerald-700">{e.currency} {e.price.toLocaleString()}</td>
                             <td className="p-3" />
                             <td className="p-3 text-right">
                               <div className="flex items-center justify-end gap-2">
-                                <button disabled={busy} onClick={() => toggleActive(e.id, e.isActive)} className="p-1.5 rounded-lg border border-[#333] text-[#A1A1A6] hover:border-[#C9A84C]/40 disabled:opacity-40">
+                                <button disabled={busy} onClick={() => toggleActive(e.id, e.isActive)} className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:border-emerald-300 disabled:opacity-40">
                                   {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ToggleRight className={`h-3.5 w-3.5 ${e.isActive ? "text-green-500" : "text-red-500"}`} />}
                                 </button>
-                                <button disabled={busy} onClick={() => deleteEntry(e.id, `${e.fromCity} → ${e.toCity}`)} className="p-1.5 rounded-lg border border-red-500/20 text-red-400 hover:bg-red-500/10 disabled:opacity-40">
+                                <button disabled={busy} onClick={() => deleteEntry(e.id, `${e.fromCity} → ${e.toCity}`)} className="p-1.5 rounded-lg border border-red-500/20 text-red-700 hover:bg-red-500/10 disabled:opacity-40">
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
                               </div>
