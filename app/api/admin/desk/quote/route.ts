@@ -1,6 +1,15 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { createDeskQuote, type DeskQuoteInput } from "@/lib/ops/desk";
+import type { QuoteTemplate } from "@/lib/ops/quote-template";
+
+const list = (v: unknown) => (Array.isArray(v) ? v.map((x) => String(x ?? "").slice(0, 300).trim()).filter(Boolean).slice(0, 20) : []);
+/** Only the template sections the Ride Desk edits; anything else in the body is ignored. */
+function cleanTemplate(v: unknown): Partial<QuoteTemplate> | null {
+  if (!v || typeof v !== "object") return null;
+  const t = v as Record<string, unknown>;
+  return { included: list(t.included), excluded: list(t.excluded), customTerms: list(t.customTerms), itinerary: list(t.itinerary) };
+}
 
 // POST /api/admin/desk/quote — create a quotation from a pasted chat/email. Sends NOTHING to the customer.
 export async function POST(request: Request) {
@@ -28,6 +37,8 @@ export async function POST(request: Request) {
     payment: b.payment === "bank" ? "bank" : "cash",
     notes: str(b.notes, 1000),
     chat: str(b.chat, 8000),
+    est_cost: num(b.est_cost),
+    template: cleanTemplate(b.template),
   };
   try {
     const q = await createDeskQuote(input, auth.email ?? "admin");

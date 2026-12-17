@@ -26,25 +26,25 @@ export default async function AdminVehiclesPage() {
       {/* ─── HEADER ───────────────────────────────────────────────── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-3xl font-bold text-[#F5F0E8]">Fleet Management</h1>
-          <p className="text-[#A1A1A6] mt-1 text-sm">{vehicles.length} vehicles in the fleet.</p>
+          <h1 className="font-heading text-3xl font-bold text-slate-900">Fleet Management</h1>
+          <p className="text-slate-600 mt-1 text-sm">{vehicles.length} vehicles in the fleet.</p>
         </div>
         <AddVehicleForm />
       </div>
 
       {/* ─── VEHICLE GRID ─────────────────────────────────────────── */}
       {vehicles.length === 0 ? (
-        <div className="bg-[#111] border border-[#C9A84C]/15 rounded-2xl p-12 text-center">
-          <Car className="h-12 w-12 text-[#7C8088] mx-auto mb-4" />
-          <h3 className="font-heading text-xl font-bold text-[#F5F0E8] mb-2">No Vehicles Found</h3>
-          <p className="text-sm text-[#A1A1A6]">Add your first vehicle to start managing your fleet.</p>
+        <div className="bg-white border border-emerald-200 rounded-2xl p-12 text-center">
+          <Car className="h-12 w-12 text-slate-500 mx-auto mb-4" />
+          <h3 className="font-heading text-xl font-bold text-slate-900 mb-2">No Vehicles Found</h3>
+          <p className="text-sm text-slate-600">Add your first vehicle to start managing your fleet.</p>
         </div>
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {vehicles.map((vehicle) => (
-            <div key={vehicle.id} className="bg-[#111] border border-[#C9A84C]/15 rounded-2xl overflow-hidden hover:border-[#C9A84C]/30 transition-colors group">
+            <div key={vehicle.id} className="bg-white border border-emerald-200 rounded-2xl overflow-hidden hover:border-emerald-300 transition-colors group">
               {/* Vehicle Image */}
-              <div className="relative h-48 bg-[#1A1A1A]">
+              <div className="relative h-48 bg-white">
                 <Image 
                   src={vehicle.image} 
                   alt={vehicle.name} 
@@ -61,7 +61,7 @@ export default async function AdminVehiclesPage() {
                   </span>
                 </div>
                 <div className="absolute top-3 left-3">
-                  <span className="inline-flex items-center px-2 py-1 rounded text-[0.55rem] font-bold uppercase tracking-wider bg-[#0A0A0A]/80 text-[#C9A84C] border border-[#C9A84C]/20 backdrop-blur-md">
+                  <span className="inline-flex items-center px-2 py-1 rounded text-[0.55rem] font-bold uppercase tracking-wider bg-white/90 text-emerald-700 border border-emerald-200 backdrop-blur-md">
                     {vehicle.type}
                   </span>
                 </div>
@@ -69,23 +69,23 @@ export default async function AdminVehiclesPage() {
 
               {/* Vehicle Info */}
               <div className="p-6">
-                <h3 className="font-heading text-lg font-bold text-[#F5F0E8] mb-4">{vehicle.name}</h3>
+                <h3 className="font-heading text-lg font-bold text-slate-900 mb-4">{vehicle.name}</h3>
                 
-                <div className="grid grid-cols-3 gap-4 mb-6 pb-6 border-b border-[#C9A84C]/10">
+                <div className="grid grid-cols-3 gap-4 mb-6 pb-6 border-b border-emerald-200">
                   <div className="text-center">
-                    <Users className="h-4 w-4 text-[#7C8088] mx-auto mb-1" />
-                    <p className="text-xs text-[#7C8088] font-bold uppercase tracking-wider">Capacity</p>
-                    <p className="text-sm font-bold text-[#F5F0E8]">{vehicle.capacity} pax</p>
+                    <Users className="h-4 w-4 text-slate-500 mx-auto mb-1" />
+                    <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">Capacity</p>
+                    <p className="text-sm font-bold text-slate-900">{vehicle.capacity} pax</p>
                   </div>
                   <div className="text-center">
-                    <Gauge className="h-4 w-4 text-[#7C8088] mx-auto mb-1" />
-                    <p className="text-xs text-[#7C8088] font-bold uppercase tracking-wider">Price/km</p>
-                    <p className="text-sm font-bold text-[#C9A84C]">{vehicle.pricePerKm} SAR</p>
+                    <Gauge className="h-4 w-4 text-slate-500 mx-auto mb-1" />
+                    <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">Price/km</p>
+                    <p className="text-sm font-bold text-emerald-700">{vehicle.pricePerKm} SAR</p>
                   </div>
                   <div className="text-center">
-                    <Car className="h-4 w-4 text-[#7C8088] mx-auto mb-1" />
-                    <p className="text-xs text-[#7C8088] font-bold uppercase tracking-wider">Bookings</p>
-                    <p className="text-sm font-bold text-[#F5F0E8]">{vehicle._count.bookings}</p>
+                    <Car className="h-4 w-4 text-slate-500 mx-auto mb-1" />
+                    <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">Bookings</p>
+                    <p className="text-sm font-bold text-slate-900">{vehicle._count.bookings}</p>
                   </div>
                 </div>
 

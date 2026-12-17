@@ -190,6 +190,14 @@ export type StrictEmailResult =
  * no automatic admin CC, the real error text is returned, and a missing Gmail config is a
  * failure — never a silent "simulated" success. The caller records the outcome.
  */
+/** Which outbound mail setup the server is using (no secrets), for the admin "Email check" page. */
+export function emailTransportInfo(): { mode: "smtp" | "gmail" | "none"; host: string | null; user: string | null; from: string } {
+  const from = process.env.EMAIL_FROM || "info@taxisaudiarabia.com";
+  if (smtpHost && smtpUser && smtpPass) return { mode: "smtp", host: `${smtpHost}:${smtpPort}`, user: smtpUser, from };
+  if (gmailUser && gmailAppPassword) return { mode: "gmail", host: "smtp.gmail.com", user: gmailUser, from };
+  return { mode: "none", host: null, user: null, from };
+}
+
 export async function sendEmailStrict(
   to: string,
   subject: string,

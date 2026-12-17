@@ -13,7 +13,7 @@ export default async function EditBlogPostPage({ params }: { params: Promise<{ i
 
   return (
     <div className="space-y-6">
-      <h1 className="font-heading text-2xl font-bold text-[#F5F0E8]">Edit Article</h1>
+      <h1 className="font-heading text-2xl font-bold text-slate-900">Edit Article</h1>
       <BlogForm
         initial={{
           id: post.id,

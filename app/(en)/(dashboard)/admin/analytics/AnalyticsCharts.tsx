@@ -11,7 +11,7 @@ const PIE_COLORS = ["#C9A84C", "#B8963B", "#A0822E", "#886E22", "#6F5A16"];
 const tooltipStyle = { backgroundColor: "#1A1A1A", border: "1px solid rgba(201,168,76,0.3)", borderRadius: "12px", color: "#F5F0E8" };
 
 function EmptyState({ label }: { label: string }) {
-  return <p className="flex h-full items-center justify-center text-xs text-[#7C8088]">{label}</p>;
+  return <p className="flex h-full items-center justify-center text-xs text-slate-500">{label}</p>;
 }
 
 export function AnalyticsCharts({
@@ -28,16 +28,16 @@ export function AnalyticsCharts({
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-heading text-3xl font-bold text-[#F5F0E8]">Analytics</h1>
-        <p className="text-[#A1A1A6] mt-1 text-sm">Real performance data from your live bookings — a quiet chart means genuinely no bookings yet, not missing data.</p>
+        <h1 className="font-heading text-3xl font-bold text-slate-900">Analytics</h1>
+        <p className="text-slate-600 mt-1 text-sm">Real performance data from your live bookings — a quiet chart means genuinely no bookings yet, not missing data.</p>
       </div>
 
-      <div className="bg-[#111] border border-[#C9A84C]/15 rounded-2xl p-6">
+      <div className="bg-white border border-emerald-200 rounded-2xl p-6">
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-2 rounded-lg bg-[#C9A84C]/10"><TrendingUp className="h-5 w-5 text-[#C9A84C]" /></div>
+          <div className="p-2 rounded-lg bg-emerald-50"><TrendingUp className="h-5 w-5 text-emerald-700" /></div>
           <div>
-            <h3 className="font-heading text-lg font-bold text-[#F5F0E8]">Monthly Trends</h3>
-            <p className="text-xs text-[#7C8088]">Bookings &amp; paid revenue over the last 12 months</p>
+            <h3 className="font-heading text-lg font-bold text-slate-900">Monthly Trends</h3>
+            <p className="text-xs text-slate-500">Bookings &amp; paid revenue over the last 12 months</p>
           </div>
         </div>
         <div className="h-[350px]">
@@ -66,12 +66,12 @@ export function AnalyticsCharts({
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="bg-[#111] border border-[#C9A84C]/15 rounded-2xl p-6">
+        <div className="bg-white border border-emerald-200 rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-6">
-            <div className="p-2 rounded-lg bg-[#C9A84C]/10"><Map className="h-5 w-5 text-[#C9A84C]" /></div>
+            <div className="p-2 rounded-lg bg-emerald-50"><Map className="h-5 w-5 text-emerald-700" /></div>
             <div>
-              <h3 className="font-heading text-lg font-bold text-[#F5F0E8]">Popular Routes</h3>
-              <p className="text-xs text-[#7C8088]">Top booked pickup → drop-off pairs, all time</p>
+              <h3 className="font-heading text-lg font-bold text-slate-900">Popular Routes</h3>
+              <p className="text-xs text-slate-500">Top booked pickup → drop-off pairs, all time</p>
             </div>
           </div>
           <div className="h-[300px]">
@@ -91,12 +91,12 @@ export function AnalyticsCharts({
           </div>
         </div>
 
-        <div className="bg-[#111] border border-[#C9A84C]/15 rounded-2xl p-6">
+        <div className="bg-white border border-emerald-200 rounded-2xl p-6">
           <div className="flex items-center gap-3 mb-6">
-            <div className="p-2 rounded-lg bg-[#C9A84C]/10"><Car className="h-5 w-5 text-[#C9A84C]" /></div>
+            <div className="p-2 rounded-lg bg-emerald-50"><Car className="h-5 w-5 text-emerald-700" /></div>
             <div>
-              <h3 className="font-heading text-lg font-bold text-[#F5F0E8]">Revenue by Vehicle Type</h3>
-              <p className="text-xs text-[#7C8088]">Share of paid revenue per vehicle class, all time</p>
+              <h3 className="font-heading text-lg font-bold text-slate-900">Revenue by Vehicle Type</h3>
+              <p className="text-xs text-slate-500">Share of paid revenue per vehicle class, all time</p>
             </div>
           </div>
           <div className="h-[300px]">
@@ -123,12 +123,12 @@ export function AnalyticsCharts({
         </div>
       </div>
 
-      <div className="bg-[#111] border border-[#C9A84C]/15 rounded-2xl p-6">
+      <div className="bg-white border border-emerald-200 rounded-2xl p-6">
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-2 rounded-lg bg-[#C9A84C]/10"><Globe className="h-5 w-5 text-[#C9A84C]" /></div>
+          <div className="p-2 rounded-lg bg-emerald-50"><Globe className="h-5 w-5 text-emerald-700" /></div>
           <div>
-            <h3 className="font-heading text-lg font-bold text-[#F5F0E8]">Customer Nationalities</h3>
-            <p className="text-xs text-[#7C8088]">Registered accounts only — most bookings are guests with no account, so this will be sparse</p>
+            <h3 className="font-heading text-lg font-bold text-slate-900">Customer Nationalities</h3>
+            <p className="text-xs text-slate-500">Registered accounts only — most bookings are guests with no account, so this will be sparse</p>
           </div>
         </div>
         {customerNationalities.length === 0 ? (
@@ -136,12 +136,12 @@ export function AnalyticsCharts({
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             {customerNationalities.map((c, i) => (
-              <div key={i} className="bg-[#0A0A0A] border border-[#C9A84C]/10 rounded-xl p-4 flex items-center justify-between">
+              <div key={i} className="bg-white border border-emerald-200 rounded-xl p-4 flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-bold text-[#F5F0E8]">{c.country}</p>
-                  <p className="text-xs text-[#7C8088]">{c.customers} customer{c.customers === 1 ? "" : "s"}</p>
+                  <p className="text-sm font-bold text-slate-900">{c.country}</p>
+                  <p className="text-xs text-slate-500">{c.customers} customer{c.customers === 1 ? "" : "s"}</p>
                 </div>
-                <div className="text-2xl font-bold text-[#C9A84C]">{i + 1}</div>
+                <div className="text-2xl font-bold text-emerald-700">{i + 1}</div>
               </div>
             ))}
           </div>

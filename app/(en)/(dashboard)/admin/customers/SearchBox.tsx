@@ -26,7 +26,7 @@ export function SearchBox({ initial }: { initial: string }) {
         }, 400);
       }}
       placeholder="Search name / phone / email…"
-      className="w-full rounded-lg border border-[#333] bg-black/40 py-2.5 pl-9 pr-3 text-xs text-[#F5F0E8] outline-none focus:border-[#C9A84C]"
+      className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-xs text-slate-900 outline-none focus:border-emerald-500"
     />
   );
 }

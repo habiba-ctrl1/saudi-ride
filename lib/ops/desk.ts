@@ -7,6 +7,7 @@ import { createManualQuotation, updateQuotationStatus, type LeadSource, type Tri
 import { recordPayment } from "@/lib/ops/payments";
 import { sendOpsEmail } from "@/lib/ops/comms";
 import { captureVersionSafe } from "@/lib/ops/versions";
+import { joinNotes, reusablePart, splitNotes, type QuoteTemplate } from "@/lib/ops/quote-template";
 
 export type DeskCard = {
   id: string;
@@ -28,7 +29,22 @@ export type DeskCard = {
   created_at: string;
 };
 
-export type DeskBoard = { quoted: DeskCard[]; upcoming: DeskCard[]; toComplete: DeskCard[]; done: DeskCard[] };
+/** A completed ride whose books are not closed yet (driver or driver cost missing). */
+export type FinishRow = DeskCard & { paid: number | null; driver_name: string | null; partner_id: string | null; driver_cost: number | null };
+
+export type DeskBoard = { quoted: DeskCard[]; upcoming: DeskCard[]; toComplete: DeskCard[]; done: DeskCard[]; toFinish: FinishRow[] };
+
+/** The template (payment / included / not included / terms) of the most recent real quotation that has one.
+ *  New quotations start from it, so every quote looks like the last one the owner sent. */
+export async function getLastTemplate(excludeId?: string | null): Promise<{ ref: string; template: Partial<QuoteTemplate> } | null> {
+  const rows = await prisma.$queryRawUnsafe<{ ref: string; notes: string }[]>(
+    `SELECT quote_reference AS ref, luggage_notes AS notes FROM quotations
+      WHERE NOT is_test AND ($1::text IS NULL OR id::text <> $1::text)
+        AND luggage_notes ~ '(PAYMENT|INCLUDED|TERMS|ITINERARY):'
+      ORDER BY created_at DESC LIMIT 1`, excludeId ?? null);
+  if (!rows.length) return null;
+  return { ref: rows[0].ref, template: reusablePart(splitNotes(rows[0].notes).template) };
+}
 
 const COLS = `id::text, quote_reference AS ref, customer_name AS name, customer_phone AS phone, customer_email AS email,
   pickup_location AS pickup, drop_location AS dropoff, trip_date::text, to_char(trip_time,'HH24:MI') AS trip_time,
@@ -40,7 +56,7 @@ const ksaToday = () => new Date(Date.now() + 3 * 3600 * 1000).toISOString().slic
 
 export async function getBoard(): Promise<DeskBoard> {
   const today = ksaToday();
-  const [open, done] = await Promise.all([
+  const [open, done, toFinish] = await Promise.all([
     prisma.$queryRawUnsafe<DeskCard[]>(
       `SELECT ${COLS} FROM quotations
         WHERE NOT is_test AND status IN ('new','quoted','confirmed','assigned')
@@ -48,6 +64,12 @@ export async function getBoard(): Promise<DeskBoard> {
     prisma.$queryRawUnsafe<DeskCard[]>(
       `SELECT ${COLS} FROM quotations WHERE NOT is_test AND status = 'completed'
         ORDER BY trip_date DESC NULLS LAST LIMIT 12`),
+    prisma.$queryRawUnsafe<FinishRow[]>(
+      `SELECT ${COLS}, actual_amount_paid::float AS paid, driver_name, partner_id::text, driver_cost::float
+         FROM quotations
+        WHERE NOT is_test AND status = 'completed'
+          AND (driver_cost IS NULL OR (partner_id IS NULL AND driver_name IS NULL))
+        ORDER BY trip_date DESC NULLS LAST LIMIT 60`),
   ]);
   const quoted = open.filter((c) => c.status === "new" || c.status === "quoted");
   const booked = open.filter((c) => c.status === "confirmed" || c.status === "assigned");
@@ -57,6 +79,7 @@ export async function getBoard(): Promise<DeskBoard> {
     upcoming: booked.filter((c) => !c.trip_date || c.trip_date.slice(0, 10) > today),
     toComplete: booked.filter((c) => c.trip_date && c.trip_date.slice(0, 10) <= today),
     done,
+    toFinish,
   };
 }
 
@@ -78,6 +101,10 @@ export type DeskQuoteInput = {
   payment: "cash" | "bank";
   notes?: string | null;
   chat?: string | null;
+  /** Expected driver / vendor cost (for the expected profit). */
+  est_cost?: number | null;
+  /** Payment / included / not included / terms printed on the PDF. Payment comes from `payment`. */
+  template?: Partial<QuoteTemplate> | null;
 };
 
 const TRIP_TYPES = ["one_way", "round_trip", "airport_transfer", "hourly", "multi_day", "event"];
@@ -95,7 +122,7 @@ export async function createDeskQuote(i: DeskQuoteInput, actor: string): Promise
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Email address looks wrong");
 
   // The PDF reads "PAYMENT:" from luggage_notes to show bank details; everything else stays plain text.
-  const luggage = [i.luggage?.trim() || null, i.payment === "bank" ? "PAYMENT: Bank transfer" : null].filter(Boolean).join("\n") || null;
+  const luggage = joinNotes(i.luggage, { ...(i.template ?? {}), paymentMethod: i.payment === "bank" ? "Bank transfer" : "" });
 
   const { row, error } = await createManualQuotation({
     customer_name: req(i.customer_name, "Name"),
@@ -122,8 +149,9 @@ export async function createDeskQuote(i: DeskQuoteInput, actor: string): Promise
     i.chat?.trim() ? `--- Original ${i.channel === "email" ? "email" : "chat"} ---\n${i.chat.trim().slice(0, 6000)}` : null,
   ].filter(Boolean).join("\n");
   await prisma.$executeRawUnsafe(
-    `UPDATE quotations SET admin_notes = $2, price_notes = $3, payment_method_used = NULL WHERE id = $1::uuid`,
+    `UPDATE quotations SET admin_notes = $2, price_notes = $3, payment_method_used = NULL, est_driver_cost = $4::numeric WHERE id = $1::uuid`,
     row.id, note, i.payment === "bank" ? "Bank transfer" : "Cash on pickup to driver",
+    i.est_cost != null && Number.isFinite(i.est_cost) && i.est_cost >= 0 ? i.est_cost : null,
   );
   await captureVersionSafe(row.id, "created", actor);
   return { id: row.id, ref: row.quote_reference };

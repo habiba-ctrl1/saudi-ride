@@ -12,8 +12,8 @@ export const emptyDraft: LeadDraft = {
   passengers: "", luggage: "", vehicle: "", budget_text: "", prior_quote_text: "", preferences: "", notes: "",
 };
 
-const input = "w-full rounded-lg border bg-black/40 px-3 py-2 text-sm text-[#F5F0E8] outline-none focus:border-[#C9A84C]";
-const label = "mb-1 block text-[0.65rem] font-bold uppercase tracking-widest text-[#7C8088]";
+const input = "w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-500";
+const label = "mb-1 block text-[0.65rem] font-bold uppercase tracking-widest text-slate-500";
 
 type Spec = { k: keyof LeadDraft; label: string; type?: string; options?: [string, string][]; wide?: boolean; required?: boolean; area?: boolean };
 
@@ -42,11 +42,11 @@ export function LeadFields({ value, onChange }: { value: LeadDraft; onChange: (v
       {SPECS.map((s) => {
         const empty = !value[s.k].trim();
         const flag = s.required && empty;
-        const cls = `${input} ${flag ? "border-orange-500/60" : "border-[#333]"}`;
+        const cls = `${input} ${flag ? "border-orange-500/60" : "border-slate-200"}`;
         const set = (v: string) => onChange({ ...value, [s.k]: v });
         return (
           <label key={s.k} className={s.wide ? "sm:col-span-2 lg:col-span-3" : ""}>
-            <span className={label}>{s.label}{flag && <span className="ml-2 normal-case tracking-normal text-orange-400">missing</span>}</span>
+            <span className={label}>{s.label}{flag && <span className="ml-2 normal-case tracking-normal text-orange-700">missing</span>}</span>
             {s.options ? (
               <select className={cls} value={value[s.k]} onChange={(e) => set(e.target.value)}>{s.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
             ) : s.area ? (

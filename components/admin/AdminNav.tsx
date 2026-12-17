@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Car, BarChart3, LogOut, Tag, FileText, Receipt, UserCheck, CalendarClock, CalendarDays,
-  Users, DollarSign, Newspaper, BookOpen, Inbox, AlertTriangle, Star, MessageCircle, ClipboardList,
+  Users, DollarSign, Newspaper, BookOpen, Inbox, AlertTriangle, Star, MessageCircle, ClipboardList, Mail, LifeBuoy,
 } from "lucide-react";
 
 type Item = { name: string; href: string; icon: React.ComponentType<{ className?: string }> };
@@ -14,7 +14,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
   {
     title: "Daily work",
     items: [
-      { name: "Ride Desk", href: "/admin/desk", icon: ClipboardList },
+      { name: "Ride Desk (start here)", href: "/admin/desk", icon: ClipboardList },
       { name: "Follow-ups", href: "/admin/follow-ups", icon: CalendarClock },
       { name: "All bookings", href: "/admin/quotations", icon: FileText },
       { name: "Calendar", href: "/admin/calendar", icon: CalendarDays },
@@ -44,6 +44,13 @@ const GROUPS: { title: string; items: Item[] }[] = [
       { name: "Reports", href: "/admin/reports", icon: BarChart3 },
       { name: "Pricing Book", href: "/admin/pricing-book", icon: BookOpen },
       { name: "Reviews", href: "/admin/reviews", icon: Star },
+    ],
+  },
+  {
+    title: "Help",
+    items: [
+      { name: "How to use (guide)", href: "/admin/guide", icon: LifeBuoy },
+      { name: "Email check", href: "/admin/email-check", icon: Mail },
     ],
   },
 ];
