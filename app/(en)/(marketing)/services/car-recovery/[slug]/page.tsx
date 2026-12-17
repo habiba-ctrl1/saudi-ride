@@ -30,8 +30,14 @@ const BUSINESS_WA = recoveryContact.whatsappNumber;
 // 2026-12-14: the Riyadh car-transport page was showing (pos ~50) for
 // "dammam to riyadh taxi". Point people who want a ride, not a flatbed, to
 // the taxi route page so the two intents stay on separate pages.
-const TRANSPORT_TAXI_ROUTE: Record<string, { href: string; label: string }> = {
-  riyadh: { href: "/routes/dammam-to-riyadh", label: "Dammam to Riyadh taxi" },
+// 2026-12-17: the same page also showed for "riyadh to dammam taxi" (pos ~48,
+// 8 pages competing), so it now links the taxi route in both directions.
+const TRANSPORT_TAXI_ROUTE: Record<string, { href: string; label: string; also?: { href: string; label: string } }> = {
+  riyadh: {
+    href: "/routes/dammam-to-riyadh",
+    label: "Dammam to Riyadh taxi",
+    also: { href: "/routes/riyadh-to-dammam", label: "Riyadh to Dammam taxi" },
+  },
   jeddah: { href: "/routes/dammam-to-jeddah", label: "Dammam to Jeddah taxi" },
 };
 
@@ -360,7 +366,14 @@ function CityView({ city }: { city: NonNullable<ReturnType<typeof getRecoveryCit
         {city.transport && TRANSPORT_TAXI_ROUTE[city.slug] && (
           <p className="text-center text-sm text-[#6B7280] mt-8">
             Travelling yourself, not moving a car? See our{" "}
-            <Link href={TRANSPORT_TAXI_ROUTE[city.slug].href} className="text-[#16A34A] hover:underline">{TRANSPORT_TAXI_ROUTE[city.slug].label}</Link>.
+            <Link href={TRANSPORT_TAXI_ROUTE[city.slug].href} className="text-[#16A34A] hover:underline">{TRANSPORT_TAXI_ROUTE[city.slug].label}</Link>
+            {TRANSPORT_TAXI_ROUTE[city.slug].also && (
+              <>
+                {" "}or{" "}
+                <Link href={TRANSPORT_TAXI_ROUTE[city.slug].also!.href} className="text-[#16A34A] hover:underline">{TRANSPORT_TAXI_ROUTE[city.slug].also!.label}</Link>
+              </>
+            )}
+            .
           </p>
         )}
         {!city.transport && (

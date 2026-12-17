@@ -69,10 +69,14 @@ export const rootMetadata: Metadata = {
 const jsonLd = [
   {
     "@context": "https://schema.org",
-    "@type": ["TaxiService", "LocalBusiness"],
+    // 2026-12-17: was ["TaxiService","LocalBusiness"] with a Dammam street address.
+    // Taxi Saudi Arabia is a digital booking platform with no physical office, so the
+    // entity is an Organization (still valid as publisher / provider / worksFor across
+    // lib/schema.ts) and carries no street address, map coordinates or shop hours.
+    "@type": ["TaxiService", "Organization"],
     "name": "Taxi Saudi Arabia",
     "alternateName": ["Saudi Taxi Service", "Taxi Saudi Arabia Service", "Saudi Arabia Car Service"],
-    "description": "Professional taxi service in Saudi Arabia offering airport transfers, Umrah transport, and intercity rides. Book a private taxi or VIP taxi with professional chauffeurs across Riyadh, Jeddah, Makkah, Madinah, Taif, and Dammam. Clear pricing on WhatsApp, booking available 24/7.",
+    "description": "Taxi Saudi Arabia is a digital booking platform for private taxis, airport transfers, Umrah transport and intercity rides in Saudi Arabia and the GCC. You book online or on WhatsApp, and trips are carried out by licensed private transfer partners across Riyadh, Jeddah, Makkah, Madinah, Taif and Dammam. Clear pricing on WhatsApp, booking available 24/7.",
     "image": "https://taxisaudiarabia.com/fleet/mercedes-s-class.webp",
     "@id": "https://taxisaudiarabia.com/#taxiservice",
     "url": "https://taxisaudiarabia.com",
@@ -94,27 +98,7 @@ const jsonLd = [
         },
       },
     ],
-    "priceRange": "$$",
-    "currenciesAccepted": "SAR",
-    "paymentAccepted": "Cash, Credit Card, Bank Transfer",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "Sanaiya Industrial Area",
-      "addressLocality": "Dammam",
-      "addressRegion": "Eastern Province",
-      "addressCountry": "SA",
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": 26.4207,
-      "longitude": 50.0888,
-    },
-    "openingHoursSpecification": {
-      "@type": "OpeningHoursSpecification",
-      "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
-      "opens": "00:00",
-      "closes": "23:59",
-    },
+    "logo": "https://taxisaudiarabia.com/icon.png",
     "hasOfferCatalog": {
       "@type": "OfferCatalog",
       "name": "Taxi Services in Saudi Arabia",

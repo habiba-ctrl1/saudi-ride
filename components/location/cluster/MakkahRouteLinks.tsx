@@ -65,8 +65,12 @@ export function MakkahRouteLinks({ slug, fromCity, toCity }: { slug: string; fro
     if (routeFact(sb.slug)) links.push({ href: `/routes/${sb.slug}`, label: sb.label, why: sb.why });
   }
   if (isHotel) {
-    links.push({ href: "/routes/jeddah-airport-to-makkah", label: "All Jeddah Airport to Makkah transfers", why: "Main airport page with every vehicle option" });
+    // 2026-12-17: hotel pages rank 7-11 for their hotel queries while
+    // /routes/jeddah-airport-to-makkah sits at ~26 (GSC, 90 days). Commercial
+    // anchor to the main page, plus the next Umrah leg (Makkah to Madinah).
+    links.push({ href: "/routes/jeddah-airport-to-makkah", label: "Jeddah Airport to Makkah taxi for any hotel", why: "Main airport page with every vehicle option" });
     links.push({ href: "/guides/makkah-hotel-haram-dropoff-guide", label: "Haram-area drop-off guide", why: "Where cars can stop near the hotel" });
+    links.push({ href: "/routes/makkah-to-madinah", label: "Makkah to Madinah taxi after your stay", why: "Most Umrah trips continue to Madinah" });
   }
   links.push({ href: "/locations/makkah/private-driver", label: "Hire a private driver in Makkah", why: "Hourly or full-day hire" });
   links.push({ href: "/services/makkah-ziyarat", label: "Makkah Ziyarat by private car", why: "Sites visited by car with waiting time" });

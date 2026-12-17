@@ -2,7 +2,7 @@
 
 import { useLanguage } from "@/lib/context/LanguageContext";
 import { motion } from "framer-motion";
-import { Phone, Mail, MessageSquare, Clock, MapPin, Send, Loader2 } from "lucide-react";
+import { Phone, Mail, MessageSquare, Clock, Globe, Send, Loader2 } from "lucide-react";
 import { contactConfig } from "@/lib/config/contact";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -37,11 +37,11 @@ const translations = {
     ],
     // Hours & Map
     officeHoursTitle: "Concierge Operational Hours",
-    officeHoursDesc: "Our dispatch managers operate round-the-clock. Physical office assistance is available by appointment at our Dammam office.",
+    officeHoursDesc: "Our booking desk works round-the-clock on WhatsApp, phone and email. We have no walk-in office: every booking is handled online.",
     officeHoursDays: "Saturday – Thursday: 8:00 AM – 10:00 PM",
     officeHoursFriday: "Friday: 2:00 PM – 9:00 PM (Emergency Dispatch: 24/7)",
-    locationTitle: "Office Location",
-    locationDesc: "Sanaiya Industrial Area, Dammam, Eastern Province, Kingdom of Saudi Arabia",
+    locationTitle: "A digital booking platform",
+    locationDesc: "Taxi Saudi Arabia is a digital booking platform. You book online or on WhatsApp, and we arrange your trip with licensed private transfer partners across Saudi Arabia and the GCC.",
 
     // Form
     formTitle: "Send a Private Message",
@@ -93,11 +93,11 @@ const translations = {
     ],
     // Hours & Map
     officeHoursTitle: "أوقات عمل كونسيرج مكتبنا",
-    officeHoursDesc: "يعمل مديرو الحركة على مدار الساعة. خدمات الدعم والمقابلة الشخصية متاحة في مكتبنا بالدمام بموعد مسبق.",
+    officeHoursDesc: "مكتب الحجز يعمل على مدار الساعة عبر واتساب والهاتف والبريد الإلكتروني. لا يوجد مكتب لاستقبال الزوار، فكل الحجوزات تتم عبر الإنترنت.",
     officeHoursDays: "السبت – الخميس: 8:00 صباحاً – 10:00 مساءً",
     officeHoursFriday: "الجمعة: 2:00 ظهراً – 9:00 مساءً (الحركة: 24/7)",
-    locationTitle: "موقع المكتب",
-    locationDesc: "المنطقة الصناعية الثانية، الدمام، المنطقة الشرقية، المملكة العربية السعودية",
+    locationTitle: "منصة حجز رقمية",
+    locationDesc: "تاكسي السعودية منصة حجز رقمية: تحجز عبر الموقع أو واتساب، ونرتّب رحلتك مع شركاء نقل خاص مرخّصين في السعودية ودول الخليج.",
 
     // Form
     formTitle: "أرسل رسالة خاصة",
@@ -149,11 +149,11 @@ const translations = {
     ],
     // Hours & Map
     officeHoursTitle: "کنسیرج کے اوقات کار",
-    officeHoursDesc: "ہمارے ڈسپیچ مینیجرز چوبیس گھنٹے کام کرتے ہیں۔ ہمارے دمام آفس میں ملاقات کے لیے پیشگی وقت مقرر کرنا ضروری ہے۔",
+    officeHoursDesc: "ہمارا بکنگ ڈیسک واٹس ایپ، فون اور ای میل پر چوبیس گھنٹے کام کرتا ہے۔ ہمارا کوئی واک اِن آفس نہیں، ہر بکنگ آن لائن ہوتی ہے۔",
     officeHoursDays: "ہفتہ – جمعرات: 8:00 صبح – 10:00 رات",
     officeHoursFriday: "جمعہ: 2:00 دوپہر – 9:00 رات (ایمرجنسی ڈسپیچ: 24/7)",
-    locationTitle: "آفس کا مقام",
-    locationDesc: "صنائع صنعتی علاقہ، دمام، مشرقی صوبہ، سعودی عرب",
+    locationTitle: "ڈیجیٹل بکنگ پلیٹ فارم",
+    locationDesc: "ٹیکسی سعودی عرب ایک ڈیجیٹل بکنگ پلیٹ فارم ہے۔ آپ ویب سائٹ یا واٹس ایپ پر بک کرتے ہیں، اور ہم سعودی عرب اور خلیجی ممالک میں لائسنس یافتہ پرائیویٹ ٹرانسفر پارٹنرز کے ساتھ آپ کا سفر طے کرتے ہیں۔",
 
     // Form
     formTitle: "نجی پیغام بھیجیں",
@@ -319,7 +319,7 @@ export default function ContactPage() {
               </div>
             </motion.div>
 
-            {/* HQ Address Details */}
+            {/* Digital platform note (no physical office) */}
             <motion.div
               initial="hidden"
               whileInView="show"
@@ -328,28 +328,12 @@ export default function ContactPage() {
               className="rounded-3xl border border-[#C9A84C]/10 bg-white p-8 space-y-4"
             >
               <h3 className="font-heading text-xl font-bold text-[#1C1C1C] flex items-center gap-3">
-                <MapPin className="h-5 w-5 text-[#C9A84C]" />
+                <Globe className="h-5 w-5 text-[#C9A84C]" />
                 <span>{t.locationTitle}</span>
               </h3>
               <p className="text-xs text-[#6B7280] leading-relaxed font-semibold">{t.locationDesc}</p>
             </motion.div>
 
-            {/* Styled Custom-Darkened Saudi Map */}
-            <motion.div
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true }}
-              variants={fadeUp}
-              className="h-[260px] rounded-3xl overflow-hidden border border-[#16A34A]/12 relative"
-            >
-              <iframe
-                src="https://www.google.com/maps?q=Sanaiya,+Dammam,+Saudi+Arabia&output=embed"
-                className="w-full h-full border-0 grayscale opacity-90"
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-            </motion.div>
 
           </div>
 
