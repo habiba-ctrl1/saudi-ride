@@ -53,6 +53,17 @@ function relatedArRoutes(slug: string) {
 // /ar/routes/riyadh-to-doha = 1,454 impr/28d. Add slugs here only with evidence.
 const AR_HUB_LINKS: Record<string, { href: string; label: string }> = {
   "riyadh-to-doha": { href: "/ar/cross-border/saudi-to-qatar", label: "جميع رحلات السعودية إلى قطر بالسيارة" },
+  // 2026-12-17: Makkah hotel pages point to the main Jeddah Airport to Makkah page.
+  ...Object.fromEntries(
+    [
+      "jeddah-airport-to-swissotel-makkah",
+      "jeddah-airport-to-fairmont-makkah",
+      "jeddah-airport-to-pullman-zamzam-makkah",
+      "jeddah-airport-to-hilton-suites-makkah",
+      "jeddah-airport-to-conrad-makkah",
+      "jeddah-airport-to-makkah-clock-tower",
+    ].map((s) => [s, { href: "/ar/routes/jeddah-airport-to-makkah", label: "تاكسي من مطار جدة إلى مكة لجميع الفنادق" }]),
+  ),
 };
 
 export interface ArabicRouteContent {

@@ -55,6 +55,18 @@ RELATED_LINKS["jeddah-airport-guide"] = [
   { href: "/guides/jeddah-airport-sim-card", label: "Buying a SIM card at Jeddah Airport" },
 ];
 
+// 2026-12-17: for "riyadh to bahrain" (116 impressions / 90 days) the guide ranks
+// ~18.6 and the route page ~70, so the guide names its booking page near the top
+// with the commercial anchor. One owner page per commercial query.
+const GUIDE_OWNER_ROUTE: Record<string, { href: string; label: string; lead: string; tail: string }> = {
+  "riyadh-to-bahrain-taxi-vs-train": {
+    href: "/routes/riyadh-to-manama",
+    label: "Riyadh to Bahrain taxi",
+    lead: "Ready to go by road? Book a",
+    tail: "with a private car and driver, door to door across the King Fahd Causeway.",
+  },
+};
+
 export function generateStaticParams() {
   return GUIDES.map((guide) => ({
     slug: guide.slug,
@@ -173,6 +185,15 @@ export default async function GuideSinglePage({ params }: PageProps) {
         {/* Quick Answer (above-the-fold AI/snippet signal) */}
         {guide.tldr && (
           <TLDRSummary answer={guide.tldr} facts={guide.tldrFacts} className="mb-12" />
+        )}
+        {GUIDE_OWNER_ROUTE[guide.slug] && (
+          <p className="-mt-6 mb-12 text-[#475569] leading-relaxed max-w-[70ch]">
+            {GUIDE_OWNER_ROUTE[guide.slug].lead}{" "}
+            <Link href={GUIDE_OWNER_ROUTE[guide.slug].href} className="font-semibold text-[#15803D] hover:underline">
+              {GUIDE_OWNER_ROUTE[guide.slug].label}
+            </Link>{" "}
+            {GUIDE_OWNER_ROUTE[guide.slug].tail}
+          </p>
         )}
         {guide.sections && guide.sections.length > 0 ? (
           <div className="space-y-14">
