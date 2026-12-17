@@ -69,7 +69,7 @@ export default async function LeadInboxPage({ searchParams }: { searchParams: Pr
                 <td className="p-3">{l.pickup || l.dropoff ? `${l.pickup ?? "?"} → ${l.dropoff ?? "?"}` : <span className="text-slate-500">Not stated</span>}
                   <div className="text-slate-500">{[l.trip_date, l.trip_time, l.vehicle, l.passengers ? `${l.passengers} pax` : null].filter(Boolean).join(" · ")}</div>
                   {l.missing.length > 0 && <div className="mt-0.5 text-orange-700">Missing: {l.missing.join(", ")}</div>}</td>
-                <td className="p-3">{LEAD_SOURCE_LABEL[l.source]}{l.processing_status === "failed" && <div className="text-red-700">Processing failed</div>}</td>
+                <td className="p-3">{LEAD_SOURCE_LABEL[l.source]}{l.processing_status === "failed" && <div className="text-red-700">Processing failed</div>}{l.possible_duplicate_ref && <div className="text-amber-700">Possible duplicate of {l.possible_duplicate_ref}</div>}</td>
                 <td className="p-3"><span className={`rounded border px-1.5 py-0.5 text-[0.6rem] font-bold uppercase ${TONE[l.effective_status]}`}>{LEAD_STATUS_LABEL[l.effective_status]}</span>
                   {l.quote_reference && <div className="mt-1"><Link className="text-emerald-700 hover:underline" href={`/admin/quotations/${l.quotation_id}`}>{l.quote_reference}</Link> <span className="text-slate-500">({l.quote_status})</span></div>}</td>
                 <td className="whitespace-nowrap p-3 text-right">

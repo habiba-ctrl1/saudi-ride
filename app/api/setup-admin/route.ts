@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 // One-time admin setup route.
-// Visit GET /api/setup-admin to create the admin user from env credentials.
+// Call GET /api/setup-admin with header `x-setup-secret: <NEXTAUTH_SECRET>` (query-string secrets removed
+// 2026-11-22 — they leak into server/proxy logs and browser history).
 // This route auto-disables once an admin already exists.
 export async function GET(request: NextRequest) {
   const secret = process.env.NEXTAUTH_SECRET;
-  const provided = request.headers.get("x-setup-secret") ?? request.nextUrl.searchParams.get("secret");
+  const provided = request.headers.get("x-setup-secret");
   if (!secret || provided !== secret) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

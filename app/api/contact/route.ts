@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { sendEmail, recordNotificationFailure } from "@/lib/notifications";
 import { adminContactEmail, clientContactAutoReply } from "@/lib/email/templates";
 import { rateLimit, BOOKING_LIMIT } from "@/lib/rate-limit";
+import { captureLead } from "@/lib/ops/lead-capture";
 
 const adminEmail = process.env.ADMIN_EMAIL || "infotaxisaudiarabia@gmail.com";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -55,6 +56,12 @@ export async function POST(request: Request) {
         { status: 500 }
       );
     }
+
+    // Central Lead Inbox at submit time (never throws; same external_key as the page-load sync).
+    await captureLead({
+      source: "contact_form", externalKey: `contact:${submissionId}`,
+      name: data.name, phone: data.phone, email: data.email, notes: `Service: ${data.service}`, rawText: data.message,
+    });
 
     // Notification is best-effort from here on — a failure here must not
     // pretend the enquiry was lost; it's already safely stored.

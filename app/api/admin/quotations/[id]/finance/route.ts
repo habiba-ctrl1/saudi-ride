@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { prisma } from "@/lib/prisma";
 import { logEvent } from "@/lib/ops/events";
 import { recordPayment } from "@/lib/ops/payments";
+import { checkAssignment, confirmText, recordAssignment, syncActiveAssignmentDetails, type AssignmentCheck } from "@/lib/ops/assignments";
 
 type Body = {
   partner_id?: string | null;
@@ -16,6 +17,8 @@ type Body = {
   payment_status?: "unpaid" | "partial" | "paid";
   driver_cost?: number | null;
   extra_cost?: number | null;
+  /** Admin saw the replace/conflict warning (409 needs_confirmation) and chose to save anyway. */
+  confirm_assignment?: boolean;
 };
 
 const NUM = ["partner_share_pct", "actual_amount_paid", "driver_cost", "extra_cost"] as const;
@@ -40,6 +43,44 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   const cur = await prisma.$queryRawUnsafe<{ id: string }[]>(`SELECT id::text FROM quotations WHERE id=$1::uuid`, id);
   if (!cur.length) return NextResponse.json({ error: "Quotation not found" }, { status: 404 });
+
+  // Assigning a driver from the directory fills name/phone and the default share unless overridden.
+  let driverName = b.driver_name, driverPhone = b.driver_phone, share = b.partner_share_pct;
+  if (b.partner_id) {
+    const p = await prisma.$queryRawUnsafe<{ name: string; phone: string | null; default_share_pct: number }[]>(
+      `SELECT name, phone, default_share_pct::float FROM partners WHERE id=$1::uuid`, b.partner_id);
+    if (!p.length) return NextResponse.json({ error: "Driver not found" }, { status: 404 });
+    driverName ??= p[0].name;
+    driverPhone ??= p[0].phone;
+    share ??= p[0].default_share_pct;
+  }
+
+  // Assignment protection (runs BEFORE anything is written): replacing/removing an existing driver or a
+  // possible driver/vehicle/supplier overlap needs an explicit confirmation from the admin.
+  const confirmed = b.confirm_assignment === true;
+  delete b.confirm_assignment;
+  const touchesAssignment = b.partner_id !== undefined || driverName !== undefined || driverPhone !== undefined || b.vehicle_plate !== undefined;
+  let chk: AssignmentCheck | null = null;
+  let nextAssignment: Parameters<typeof recordAssignment>[1] | null = null;
+  if (touchesAssignment) {
+    const c = (await prisma.$queryRawUnsafe<{ partner_id: string | null; driver_name: string | null; driver_phone: string | null; vehicle_plate: string | null; vehicle_detail: string | null }[]>(
+      `SELECT partner_id::text, driver_name, driver_phone, vehicle_plate, vehicle_detail FROM quotations WHERE id=$1::uuid`, id))[0];
+    nextAssignment = {
+      partner_id: b.partner_id !== undefined ? b.partner_id || null : c.partner_id,
+      driver_name: driverName !== undefined ? driverName || null : c.driver_name,
+      driver_phone: driverPhone !== undefined ? driverPhone || null : c.driver_phone,
+      vehicle_plate: b.vehicle_plate !== undefined ? b.vehicle_plate || null : c.vehicle_plate,
+      vehicle_detail: b.vehicle_detail !== undefined ? b.vehicle_detail || null : c.vehicle_detail,
+    };
+    chk = await checkAssignment(id, nextAssignment);
+    if (chk.changed && (chk.replacing || chk.clearing || chk.conflicts.length) && !confirmed) {
+      return NextResponse.json({
+        error: "Please confirm this assignment change.",
+        needs_confirmation: true, confirm_text: confirmText(chk),
+        replacing: chk.replacing, clearing: chk.clearing, current: chk.current, conflicts: chk.conflicts,
+      }, { status: 409 });
+    }
+  }
 
   // Money received goes through the payments ledger (never a bare overwrite). `actual_amount_paid` here means
   // "total received so far": the difference to the ledger becomes a new payment. Reducing it requires voiding a payment.
@@ -69,16 +110,6 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   delete b.payment_method_used;
   delete b.payment_status;
 
-  // Assigning a driver from the directory fills name/phone and the default share unless overridden.
-  let driverName = b.driver_name, driverPhone = b.driver_phone, share = b.partner_share_pct;
-  if (b.partner_id) {
-    const p = await prisma.$queryRawUnsafe<{ name: string; phone: string | null; default_share_pct: number }[]>(
-      `SELECT name, phone, default_share_pct::float FROM partners WHERE id=$1::uuid`, b.partner_id);
-    if (!p.length) return NextResponse.json({ error: "Driver not found" }, { status: 404 });
-    driverName ??= p[0].name;
-    driverPhone ??= p[0].phone;
-    share ??= p[0].default_share_pct;
-  }
 
   const sets: string[] = [];
   const vals: unknown[] = [id];
@@ -101,6 +132,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   // keep the legacy `profit` column equal to the computed margin (second statement: sees the new values)
   await prisma.$executeRawUnsafe(
     `UPDATE quotations SET profit = CASE WHEN driver_cost IS NOT NULL THEN COALESCE(actual_amount_paid,0)-driver_cost-extra_cost END WHERE id=$1::uuid`, id);
+  if (chk?.changed && nextAssignment) {
+    const cost = (await prisma.$queryRawUnsafe<{ c: number | null }[]>(`SELECT driver_cost::float c FROM quotations WHERE id=$1::uuid`, id))[0]?.c ?? null;
+    await recordAssignment(id, nextAssignment, chk, auth.email, cost);
+    if (chk.conflicts.length) await logEvent(id, "assignment_conflict_confirmed", chk.conflicts.map((c) => c.quote_reference).join(", "));
+  } else {
+    await syncActiveAssignmentDetails(id, b.vehicle_detail === undefined ? undefined : b.vehicle_detail || null, b.driver_cost);
+  }
   if (b.partner_id !== undefined) await logEvent(id, "driver_assigned", driverName ?? null);
   if (b.driver_cost !== undefined) await logEvent(id, "costs_saved", b.driver_cost == null ? "cost cleared" : `driver cost SAR ${b.driver_cost}${b.extra_cost ? `, extra SAR ${b.extra_cost}` : ""}`);
   return NextResponse.json({ success: true });

@@ -171,8 +171,14 @@ export function QuotationDetailClient({ q, comms, drivers, pkrRate, docs, timeli
     setBusy(key);
     setMsg(null);
     try {
-      const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      const data = await res.json().catch(() => ({}));
+      let res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      let data = await res.json().catch(() => ({}));
+      // Assignment protection: the server lists replace/overlap warnings and waits for an explicit OK.
+      if (res.status === 409 && data.needs_confirmation) {
+        if (!window.confirm(data.confirm_text || "Confirm this assignment change?")) { setMsg({ ok: false, text: "Not saved — assignment unchanged." }); return false; }
+        res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...(body as object), confirm_assignment: true }) });
+        data = await res.json().catch(() => ({}));
+      }
       if (!res.ok) setMsg({ ok: false, text: data.error || "Action failed" });
       else { setMsg({ ok: true, text: okText }); router.refresh(); }
       return res.ok;

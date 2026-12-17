@@ -18,7 +18,7 @@ export default function VendorLoginPage() {
     setLoading(true);
     const r = await signIn("vendor-login", { email, password, redirect: false });
     setLoading(false);
-    if (r?.error) setError("Invalid email or password.");
+    if (r?.error) setError(r.error === "TooManyAttempts" ? "Too many sign-in attempts. Please wait 15 minutes and try again." : "Invalid email or password.");
     else { router.push("/vendor"); router.refresh(); }
   };
 

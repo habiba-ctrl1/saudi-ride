@@ -4,7 +4,7 @@ import { ROUTES_DATA } from '@/lib/data/routes';
 
 export async function GET(request: NextRequest) {
   const secret = process.env.NEXTAUTH_SECRET;
-  const provided = request.headers.get('x-setup-secret') ?? request.nextUrl.searchParams.get('secret');
+  const provided = request.headers.get('x-setup-secret');
   if (!secret || provided !== secret) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }

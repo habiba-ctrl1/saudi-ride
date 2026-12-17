@@ -11,6 +11,7 @@ const SELECT = `l.id::text, l.reference, l.source, l.status, l.customer_name, l.
   l.trip_date::text, l.trip_time, l.trip_type, l.passengers, l.luggage, l.vehicle, l.budget_text, l.prior_quote_text, l.preferences, l.notes, l.raw_text,
   l.missing, l.group_key, l.client_id::text, l.quotation_id::text, q.quote_reference, q.status::text AS quote_status, l.assigned_to,
   l.next_followup::text, l.processing_status, l.processing_error, l.received_at::text, l.updated_at::text,
+  l.possible_duplicate_of::text, (SELECT d.reference FROM lead_inbox d WHERE d.id = l.possible_duplicate_of) AS possible_duplicate_ref,
   CASE WHEN l.status NOT IN ('lost') AND q.status::text IN ('confirmed','assigned','completed') THEN 'converted' ELSE l.status END AS effective_status`;
 const FROM = `FROM lead_inbox l LEFT JOIN quotations q ON q.id = l.quotation_id`;
 
@@ -39,7 +40,22 @@ export async function syncWebsiteLeads(): Promise<{ added: number; error?: strin
        SELECT 'contact_form', 'contact:' || c.id, CASE WHEN c.created_at > now() - interval '14 days' THEN 'new' ELSE 'unreviewed' END, c.name, NULLIF(c.phone,''), c.email, 'Service: ' || COALESCE(c.service,'-'), c.message, c.created_at,
               ARRAY['pickup','drop-off','date']
        FROM contact_submissions c ON CONFLICT (external_key) DO NOTHING`);
-    return { added: Number(a) + Number(b) };
+    // Safety net for submit-time capture (lib/ops/lead-capture.ts, live from 2026-11-22): quote requests and /book
+    // bookings submitted from that date that are somehow missing from the inbox are added here. Older rows are not
+    // imported (they were already handled on the Quotes & Bookings / Bookings pages).
+    const c = await prisma.$executeRawUnsafe(
+      `INSERT INTO lead_inbox (source, external_key, status, customer_name, customer_phone, customer_email, pickup, dropoff, trip_date, trip_time, passengers, quotation_id, notes, received_at)
+       SELECT 'website_request', 'quotation:' || q.id, 'new', q.customer_name, q.customer_phone, q.customer_email, q.pickup_location, q.drop_location,
+              q.trip_date, q.trip_time::text, q.passengers_count, q.id, 'Quote request ' || COALESCE(q.quote_reference,'') || ' (added by sync)', q.created_at
+       FROM quotations q WHERE q.source = 'website' AND COALESCE(q.is_test,false) = false AND q.created_at >= '2026-11-22'
+       ON CONFLICT (external_key) DO NOTHING`);
+    const d = await prisma.$executeRawUnsafe(
+      `INSERT INTO lead_inbox (source, external_key, status, customer_name, customer_phone, customer_email, pickup, dropoff, trip_date, passengers, notes, received_at)
+       SELECT 'website_booking', 'booking:' || b.id, 'new', b."customerName", b."customerPhone", b."customerEmail", b."pickupLocation", b."dropoffLocation",
+              b."pickupDateTime"::date, b.passengers, '/book request ' || b."bookingRef" || ' (added by sync)', b."createdAt"
+       FROM "Booking" b WHERE COALESCE(b."isTest",false) = false AND b."createdAt" >= '2026-11-22'
+       ON CONFLICT (external_key) DO NOTHING`);
+    return { added: Number(a) + Number(b) + Number(c) + Number(d) };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error("syncWebsiteLeads failed:", msg);

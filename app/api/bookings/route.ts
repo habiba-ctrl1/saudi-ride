@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { captureLead } from "@/lib/ops/lead-capture";
 import { db, ensureVehiclesSeeded } from "@/lib/db";
 import { BookingStatus, PaymentStatus, VehicleType, Prisma } from "@prisma/client";
 import { getServerSession } from "next-auth";
@@ -150,6 +151,16 @@ export async function POST(request: Request) {
         distance: distance ? Number(distance) : null,
         duration: duration ? Number(duration) : null
       }
+    });
+
+    // Central Lead Inbox at submit time (never throws; idempotent on the booking id).
+    await captureLead({
+      source: "website_booking", externalKey: `booking:${booking.id}`,
+      name: booking.customerName, phone: booking.customerPhone, email: booking.customerEmail,
+      pickup: booking.pickupLocation, dropoff: booking.dropoffLocation,
+      tripDate: String(finalDateTime).slice(0, 10), tripTime: /T(\d{2}:\d{2})/.exec(String(finalDateTime))?.[1] ?? null,
+      tripType: booking.isRoundTrip ? "round_trip" : "one_way", passengers: booking.passengers, vehicle: vehicle?.name ?? null,
+      notes: [`/book request ${booking.bookingRef}`, booking.flightNumber && `Flight ${booking.flightNumber}`, booking.notes].filter(Boolean).join(" | "),
     });
 
     // Fire real notifications. The booking is already saved above; any channel

@@ -10,6 +10,7 @@ import { listInvoices } from "@/lib/ops/invoices";
 import { getTimeline, lifecycleState } from "@/lib/ops/events";
 import { isConvertedToBooking } from "@/lib/ops/quote-stage";
 import { prisma } from "@/lib/prisma";
+import { assignmentHistory } from "@/lib/ops/assignments";
 import { QuotationDetailClient } from "./QuotationDetailClient";
 
 export const metadata: Metadata = { title: "Booking Record | Admin Dashboard" };
@@ -46,5 +47,29 @@ export default async function QuotationDetailPage({ params }: { params: Promise<
     financialsClosed: completed && paid && row.financial_status === "confirmed",
   });
 
-  return <QuotationDetailClient q={row} comms={comms} drivers={drivers} pkrRate={pkrRate} docs={docs} timeline={timeline} lifecycle={lifecycle} payments={payments} versions={versions} invoices={invoices} />;
+  const history = await assignmentHistory(row.id).catch(() => []);
+  const ksa = (t: string | null) => (t ? new Date(t).toLocaleString("en-GB", { timeZone: "Asia/Riyadh", dateStyle: "medium", timeStyle: "short" }) : "");
+  return (
+    <>
+      <QuotationDetailClient q={row} comms={comms} drivers={drivers} pkrRate={pkrRate} docs={docs} timeline={timeline} lifecycle={lifecycle} payments={payments} versions={versions} invoices={invoices} />
+      <section className="mx-auto mt-6 max-w-6xl rounded-xl border border-slate-200 bg-white p-4" aria-labelledby="assign-hist">
+        <h2 id="assign-hist" className="text-sm font-semibold text-slate-900">Assignment history</h2>
+        {history.length === 0 ? (
+          <p className="mt-2 text-xs text-slate-500">No driver or vehicle has been assigned yet.</p>
+        ) : (
+          <ul className="mt-2 space-y-2 text-xs text-slate-700">
+            {history.map((h) => (
+              <li key={h.id} className="rounded-lg border border-slate-200 p-2">
+                <span className={h.status === "active" ? "font-semibold text-emerald-700" : "text-slate-500"}>{h.status === "active" ? "Current" : h.status === "replaced" ? "Replaced" : "Removed"}</span>
+                {" · "}{h.driver_name ?? "—"}{h.driver_phone ? ` (${h.driver_phone})` : ""}{h.vehicle_plate ? ` · ${h.vehicle_plate}` : ""}
+                {" · "}{h.source === "backfill" ? "recorded before history tracking" : `assigned ${ksa(h.created_at)}${h.created_by ? ` by ${h.created_by}` : ""}`}
+                {h.closed_at ? ` · ended ${ksa(h.closed_at)}` : ""}
+                {h.conflict_note && <div className="mt-1 text-amber-700">{h.conflict_note}</div>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  );
 }

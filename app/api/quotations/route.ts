@@ -5,6 +5,7 @@ import { createQuotation, listQuotations, type QuotationFilters, type TripType }
 import type { DriverVehicleType } from "@/lib/supabase/drivers";
 import { sendEmail, recordNotificationFailure } from "@/lib/notifications";
 import { adminQuotationEmail, clientQuotationEmail } from "@/lib/email/templates";
+import { captureLead } from "@/lib/ops/lead-capture";
 
 const adminEmail = process.env.ADMIN_EMAIL || "infotaxisaudiarabia@gmail.com";
 
@@ -68,6 +69,15 @@ export async function POST(request: Request) {
       console.error("createQuotation failed:", error);
       return NextResponse.json({ error: "Could not save your request. Please try again or contact us on WhatsApp." }, { status: 500 });
     }
+
+    // Central Lead Inbox at submit time (never throws; idempotent on the quotation id).
+    await captureLead({
+      source: "website_request", externalKey: `quotation:${row.id}`, quotationId: row.id,
+      name: customerName, phone: customerPhone, email: customerEmail || null, pickup, dropoff,
+      tripDate, tripTime: body.travelTime ? String(body.travelTime) : null, tripType,
+      passengers: Number.isFinite(passengers) && passengers >= 1 ? passengers : null,
+      vehicle: vehicleType, notes: `Quote request ${row.quote_reference ?? ""}${body.notes ? ` | ${String(body.notes).slice(0, 500)}` : ""}`,
+    });
 
     // Notifications — best-effort, never fail the request
     const emailData = {

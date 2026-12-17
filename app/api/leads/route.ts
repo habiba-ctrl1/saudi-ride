@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { sendLeadNotification, recordNotificationFailure } from "@/lib/notifications";
 import { rateLimit, BOOKING_LIMIT } from "@/lib/rate-limit";
+import { captureLead } from "@/lib/ops/lead-capture";
 
 // Public: captures a quote/enquiry BEFORE the WhatsApp hand-off so a visitor is
 // never lost just because they didn't finish the chat. The quote form awaits the
@@ -79,6 +80,17 @@ export async function POST(request: Request) {
       console.error("Lead insert with trip details failed — retrying minimal (is migration 0030 applied?):", e);
       lead = await prisma.lead.create({ data: base });
     }
+
+    // Central Lead Inbox at submit time (never throws; same external_key as the page-load sync).
+    await captureLead({
+      source: base.quotedPrice != null ? "website_quote" : "website_form", externalKey: `leads:${lead.id}`,
+      name: base.customerName, phone: base.customerPhone, email: base.customerEmail,
+      pickup: base.origin, dropoff: base.destination, tripDate: base.tripDate, tripType: extras.tripType,
+      passengers: extras.passengers, luggage: extras.luggage, vehicle: base.vehicleType, language: base.locale,
+      priorQuoteText: base.quotedPrice != null ? `Website calculator showed ${base.currency} ${base.quotedPrice}` : null,
+      notes: [`Page: ${base.pageUrl ?? "-"} | utm: ${base.utmSource ?? "-"}`, extras.flightNumber && `Flight ${extras.flightNumber}`,
+              extras.returnDateTime && `Return ${extras.returnDateTime}`, extras.hoursNeeded && `Hours ${extras.hoursNeeded}`, extras.notes].filter(Boolean).join(" | "),
+    });
 
     // Lead is already saved — a notification failure below must never lose it
     // or turn this response into an error. Same best-effort pattern as

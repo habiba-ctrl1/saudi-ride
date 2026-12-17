@@ -23,8 +23,11 @@ export async function middleware(request: NextRequest) {
   const isAdminApiRoute = !isArabic && pathname.startsWith('/api/admin');
   const isVendorRoute = !isArabic && pathname.startsWith('/vendor') && pathname !== '/vendor/login';
   const isVendorApiRoute = !isArabic && pathname.startsWith('/api/vendor');
+  // Future suppliers (cost-only portal). Asim's /vendor rules above are unchanged.
+  const isSupplierRoute = !isArabic && pathname.startsWith('/supplier') && pathname !== '/supplier/login';
+  const isSupplierApiRoute = !isArabic && pathname.startsWith('/api/supplier');
 
-  if (isAdminRoute || isCustomerRoute || isAdminApiRoute || isVendorRoute || isVendorApiRoute) {
+  if (isAdminRoute || isCustomerRoute || isAdminApiRoute || isVendorRoute || isVendorApiRoute || isSupplierRoute || isSupplierApiRoute) {
     const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });
 
     if (!token) {
@@ -32,7 +35,7 @@ export async function middleware(request: NextRequest) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
 
-      const loginUrl = isAdminRoute ? '/admin/login' : isVendorRoute ? '/vendor/login' : '/login';
+      const loginUrl = isAdminRoute ? '/admin/login' : isVendorRoute ? '/vendor/login' : isSupplierRoute ? '/supplier/login' : '/login';
       const url = new URL(loginUrl, request.url);
       url.searchParams.set('callbackUrl', encodeURI(request.url));
       return NextResponse.redirect(url);
@@ -50,6 +53,14 @@ export async function middleware(request: NextRequest) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
       return NextResponse.redirect(new URL('/vendor/login', request.url));
+    }
+
+    // Supplier area is SUPPLIER-only (an admin has no partner id, so there is nothing to show them there).
+    if ((isSupplierRoute || isSupplierApiRoute) && (token.role !== 'SUPPLIER' || !token.partnerId)) {
+      if (pathname.startsWith('/api/')) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      return NextResponse.redirect(new URL('/supplier/login', request.url));
     }
 
     if (isCustomerRoute && token.role !== 'CUSTOMER' && token.role !== 'ADMIN') {
@@ -104,6 +115,7 @@ export const config = {
   matcher: [
     "/((?!api|_next/static|_next/image|favicon.ico).*)",
     "/api/admin/:path*",
-    "/api/vendor/:path*"
+    "/api/vendor/:path*",
+    "/api/supplier/:path*"
   ],
 };

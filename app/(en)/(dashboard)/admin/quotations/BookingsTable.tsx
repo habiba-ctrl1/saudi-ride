@@ -45,12 +45,18 @@ export function BookingsTable({ rows, total, counts, view, filters, filterDriver
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = filters.page ?? 1;
 
-  async function run(key: string, fn: () => Promise<Response>, okText: string) {
+  async function run(key: string, fn: () => Promise<Response>, okText: string, onConfirm?: () => Promise<Response>) {
     setBusy(key);
     setMsg(null);
     try {
-      const res = await fn();
-      const data = await res.json().catch(() => ({}));
+      let res = await fn();
+      let data = await res.json().catch(() => ({}));
+      // Assignment protection: replace/overlap warnings need an explicit OK before anything is saved.
+      if (res.status === 409 && data.needs_confirmation && onConfirm) {
+        if (!window.confirm(data.confirm_text || "Confirm this assignment change?")) { setMsg({ ok: false, text: "Not saved — assignment unchanged." }); return; }
+        res = await onConfirm();
+        data = await res.json().catch(() => ({}));
+      }
       if (!res.ok) setMsg({ ok: false, text: data.error || "Action failed" });
       else { setMsg({ ok: true, text: okText }); router.refresh(); }
     } catch {
@@ -89,7 +95,7 @@ export function BookingsTable({ rows, total, counts, view, filters, filterDriver
       case "assign_driver":
         return driverFor === r.id ? (
           <select autoFocus className={input} defaultValue="" onBlur={() => setDriverFor(null)}
-            onChange={(e) => { const id = e.target.value; setDriverFor(null); if (id) run(`${r.id}-drv`, () => fetch(`/api/admin/quotations/${r.id}/finance`, json("PATCH", { partner_id: id })), "Driver assigned."); }}>
+            onChange={(e) => { const id = e.target.value; setDriverFor(null); if (id) run(`${r.id}-drv`, () => fetch(`/api/admin/quotations/${r.id}/finance`, json("PATCH", { partner_id: id })), "Driver assigned.", () => fetch(`/api/admin/quotations/${r.id}/finance`, json("PATCH", { partner_id: id, confirm_assignment: true }))); }}>
             <option value="">Choose…</option>
             <optgroup label="Main drivers">{assignable.filter((d) => d.kind === "main").map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</optgroup>
             <optgroup label="Local drivers">{assignable.filter((d) => d.kind === "local").map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</optgroup>
