@@ -1,20 +1,15 @@
-name: Urgent bookings cron
-
-# Restores the every-3-hours urgent re-alert that ran as a Vercel cron before the move to Hostinger
-# (Hostinger does not read vercel.json, so it silently stopped). /api/cron/urgent-bookings re-emails the
-# owner about (a) /book bookings still Pending with no price and pickup within 24h or overdue, and
-# (b) Lead Inbox enquiries still "New" whose trip is today/tomorrow (KSA). 3h cooldown per item server-side,
-# so re-running is safe. Schedule: minute 15 of every 3rd hour UTC (06:15, 09:15 … Riyadh time).
+name: Pickup checks cron
+# Hourly. /api/cron/pickup-checks emails the owner once per CONFIRMED ride ~5h before pickup (driver assigned? contact
+# shared?). Replaces the old every-3h URGENT alert (disabled 2026-12-18). Deduped server-side via booking_events.
 on:
   schedule:
-    - cron: "15 */3 * * *"
+    - cron: "10 * * * *"
   workflow_dispatch: {}
-
 jobs:
-  call-urgent-bookings:
+  call-pickup-checks:
     runs-on: ubuntu-latest
     steps:
-      - name: Hit the urgent-bookings endpoint
+      - name: Hit the pickup-checks endpoint
         env:
           SITE_URL: ${{ vars.SITE_URL || 'https://taxisaudiarabia.com' }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
@@ -23,7 +18,7 @@ jobs:
             echo "::error::Repo secret CRON_SECRET is not set (Settings > Secrets and variables > Actions > Secrets). It must equal CRON_SECRET in the Hostinger environment variables."
             exit 1
           fi
-          status=$(curl -sS -o response.txt -w "%{http_code}" -X GET "${SITE_URL%/}/api/cron/urgent-bookings" \
+          status=$(curl -sS -o response.txt -w "%{http_code}" -X GET "${SITE_URL%/}/api/cron/pickup-checks" \
             -H "Authorization: Bearer ${CRON_SECRET}")
           echo "HTTP $status"
           cat response.txt

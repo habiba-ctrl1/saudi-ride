@@ -2,8 +2,8 @@ name: Booking reminders cron
 
 # Replaces the Vercel cron in vercel.json (the site now runs on Hostinger,
 # which does not read vercel.json). Daily at 05:00 UTC = 08:00 Riyadh time.
-# /api/cron/booking-reminders emails the owner every ride 2 days / 1 day away
-# and unconfirmed-quote follow-ups; it is safe to re-run (deduped server-side).
+# /api/cron/booking-reminders sends ONE Daily brief: confirmed rides 3d/1d/today, priced-not-confirmed quotes
+# to chase, unpriced enquiries; it is safe to re-run (deduped server-side).
 on:
   schedule:
     - cron: "0 5 * * *"
