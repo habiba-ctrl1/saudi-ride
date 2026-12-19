@@ -3,14 +3,15 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { Candidate, RowPlan, ApplyResult } from "@/lib/ops/sheet-import";
+import type { Candidate, RowPlan, ApplyResult, ReceivedRow } from "@/lib/ops/sheet-import";
 import { readXlsx, tabToTsv, type SheetTab } from "@/lib/xlsx-lite";
 
 const isRideTab = (t: SheetTab) => t.rows.some((r) => r.some((c) => /route/i.test(c)) && r.some((c) => /date/i.test(c)));
 const label = (r: { tab: string | null; sheetRow: number }) => `${r.tab ? `${r.tab} ` : ""}row ${r.sheetRow}`;
 
 type Driver = { id: string; name: string; kind: string; share: number };
-type Choice = { on: boolean; target: string }; // target: quotation id, or "new"
+type Choice = { on: boolean; target: string; by: "driver" | "owner" }; // target: quotation id, or "new"; by: who the client paid
+type Balance = { margin: number; received: number; paidOut: number; outstanding: number } | null;
 
 const KIND: Record<RowPlan["kind"], { label: string; tone: string }> = {
   update: { label: "Found in CRM — will update", tone: "bg-emerald-50 text-emerald-700 ring-emerald-200" },
@@ -35,6 +36,11 @@ export function ImportClient({ drivers, vendor }: { drivers: Driver[]; vendor: {
   const [busy, setBusy] = useState<"" | "check" | "save" | "driver">("");
   const [error, setError] = useState("");
   const [results, setResults] = useState<ApplyResult[] | null>(null);
+  const [received, setReceived] = useState<ReceivedRow[]>([]);
+  const [recvOn, setRecvOn] = useState<Record<string, boolean>>({});
+  const [rate, setRate] = useState<number | null>(null);
+  const [balance, setBalance] = useState<Balance>(null);
+  const [recvResults, setRecvResults] = useState<{ key: string; ok: boolean; message: string }[] | null>(null);
   const driver = drivers.find((d) => d.id === driverId);
 
   async function call(body: unknown) {
@@ -63,7 +69,13 @@ export function ImportClient({ drivers, vendor }: { drivers: Driver[]; vendor: {
       const j = await call(body);
       const p = j.plans as RowPlan[];
       setPlans(p);
-      setChoice(Object.fromEntries(p.map((x) => [x.row.line, { on: x.kind === "update" || x.kind === "create", target: x.target?.id ?? "new" }])));
+      setChoice(Object.fromEntries(p.map((x) => [x.row.line, { on: x.kind === "update" || x.kind === "create", target: x.target?.id ?? "new", by: x.row.collectedBy ?? "driver" }])));
+      const rec = (j.received ?? []) as ReceivedRow[];
+      setReceived(rec);
+      setRecvOn(Object.fromEntries(rec.map((r) => [r.key, !r.skip])));
+      setRate(j.rate ?? null);
+      setBalance(j.balance ?? null);
+      setRecvResults(null);
     } catch (e) { setError(e instanceof Error ? e.message : "Failed"); } finally { setBusy(""); }
   }
 
@@ -88,11 +100,26 @@ export function ImportClient({ drivers, vendor }: { drivers: Driver[]; vendor: {
     setBusy("save"); setError("");
     try {
       const items = ticked.map((p) => {
-        const t = choice[p.row.line]?.target ?? "new";
-        return t === "new" ? { row: p.row, action: "create" } : { row: p.row, action: "update", quotationId: t };
+        const c = choice[p.row.line];
+        const t = c?.target ?? "new";
+        return t === "new" ? { row: p.row, action: "create", collectedBy: c?.by } : { row: p.row, action: "update", quotationId: t, collectedBy: c?.by };
       });
       const j = await call({ action: "apply", partnerId: driverId, items });
       setResults(j.results as ApplyResult[]);
+      if (j.balance) setBalance(j.balance);
+      router.refresh();
+    } catch (e) { setError(e instanceof Error ? e.message : "Failed"); } finally { setBusy(""); }
+  }
+
+  const recvTicked = received.filter((r) => recvOn[r.key] && !r.skip);
+  const recvTotal = recvTicked.reduce((n, r) => n + r.sar, 0);
+  async function saveRecv() {
+    if (!driverId) { setError("Choose the driver first"); return; }
+    setBusy("save"); setError("");
+    try {
+      const j = await call({ action: "save_received", partnerId: driverId, rows: recvTicked, rate });
+      setRecvResults(j.results);
+      if (j.balance) setBalance(j.balance);
       router.refresh();
     } catch (e) { setError(e instanceof Error ? e.message : "Failed"); } finally { setBusy(""); }
   }
@@ -203,6 +230,15 @@ export function ImportClient({ drivers, vendor }: { drivers: Driver[]; vendor: {
                             </select>
                           )}
                           {options.length === 0 && p.target == null && <div className="text-xs text-sky-700">{p.clientName ? `Client ${p.clientName} exists — new ride only` : "New client"}{p.leadRef ? ` · lead ${p.leadRef} has this number` : ""}</div>}
+                          {k !== "done" && (
+                            <label className="flex items-center gap-2 text-xs text-slate-600">Client paid
+                              <select value={c.by} onChange={(e) => setChoice({ ...choice, [p.row.line]: { ...c, by: e.target.value as "driver" | "owner" } })} className="rounded-md border border-slate-300 px-1.5 py-0.5 text-xs">
+                                <option value="driver">{driver?.name ?? "the driver"} (cash)</option>
+                                <option value="owner">you directly (bank / link)</option>
+                              </select>
+                              {p.row.collectedBy ? <span className="text-slate-400">from sheet note</span> : <span className="text-amber-600">not in sheet</span>}
+                            </label>
+                          )}
                           {p.changes.map((x) => <div key={x} className="text-xs text-slate-600">• {x}</div>)}
                           {p.warnings.map((x) => <div key={x} className="text-xs text-amber-700">⚠ {x}</div>)}
                           {p.target && <Link href={`/admin/quotations/${p.target.id}`} target="_blank" className="text-xs font-semibold text-emerald-700 hover:underline">Open {p.target.ref}</Link>}
@@ -222,6 +258,45 @@ export function ImportClient({ drivers, vendor }: { drivers: Driver[]; vendor: {
             <span className="text-sm text-slate-600">Profit on ticked rows: <b>{sar(sums.ticked)}</b></span>
             {!driverId && <span className="text-xs text-rose-600">Choose the driver first.</span>}
           </div>
+        </section>
+      )}
+
+      {(received.length > 0 || balance) && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          {balance && (
+            <div className="mb-4 grid gap-3 sm:grid-cols-3">
+              <div className="rounded-xl bg-slate-50 p-3"><div className="text-xs text-slate-500">Your profit on {driver?.name ?? "driver"}&apos;s completed rides</div><div className="text-lg font-bold">{sar(balance.margin)}</div></div>
+              <div className="rounded-xl bg-slate-50 p-3"><div className="text-xs text-slate-500">Already settled</div><div className="text-lg font-bold">{sar(balance.received - balance.paidOut)}</div></div>
+              <div className={`rounded-xl p-3 ${balance.outstanding >= 0 ? "bg-amber-50" : "bg-sky-50"}`}>
+                <div className="text-xs text-slate-500">{balance.outstanding >= 0 ? `${driver?.name ?? "Driver"} still owes you` : `You owe ${driver?.name ?? "the driver"}`}</div>
+                <div className={`text-lg font-bold ${balance.outstanding >= 0 ? "text-amber-700" : "text-sky-700"}`}>{sar(Math.abs(balance.outstanding))}</div>
+              </div>
+            </div>
+          )}
+          {received.length > 0 && (
+            <>
+              <h2 className="text-base font-bold text-slate-900">Profit {driver?.name ?? "the driver"} already paid you (from the sheet)</h2>
+              <p className="text-xs text-slate-500">{rate ? `PKR converted at ${rate} per SAR, as written in your sheet. ` : ""}Rows the sheet marks as “not counted” stay unticked.</p>
+              <div className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200">
+                {received.map((r) => (
+                  <label key={r.key} className="flex items-center gap-3 p-2.5 text-sm">
+                    <input type="checkbox" className="h-4 w-4" disabled={!!r.skip} checked={!!recvOn[r.key]} onChange={(e) => setRecvOn({ ...recvOn, [r.key]: e.target.checked })} />
+                    <span className="w-24 text-slate-600">{r.date ?? r.dateLabel}</span>
+                    <span className="w-32 font-semibold">{r.currency} {r.amount.toLocaleString("en-US")}</span>
+                    <span className="w-28 text-emerald-700">{sar(r.sar)}</span>
+                    <span className="text-xs text-slate-400">{r.skip ?? r.note}</span>
+                    {recvResults?.find((x) => x.key === r.key) && <span className={`ml-auto text-xs ${recvResults.find((x) => x.key === r.key)!.ok ? "text-emerald-700" : "text-rose-700"}`}>{recvResults.find((x) => x.key === r.key)!.message}</span>}
+                  </label>
+                ))}
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <button onClick={saveRecv} disabled={busy !== "" || !recvTicked.length || !driverId} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                  {busy === "save" ? "Saving…" : `Save received money (${sar(recvTotal)})`}
+                </button>
+                <span className="text-xs text-slate-500">Saved once only: the same date and amount is never added twice.</span>
+              </div>
+            </>
+          )}
         </section>
       )}
 
