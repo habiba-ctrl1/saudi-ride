@@ -78,7 +78,7 @@ const AIRPORT_JOURNEY: Record<string, { heading: string; steps: { title: string;
 
 // Hero trust chips — what this city's service actually covers, at a glance.
 const CITY_HERO_HIGHLIGHTS: Record<string, string[]> = {
-  jeddah: ["JED Airport", "Jeddah Hotels", "Makkah", "Madinah", "Local Chauffeur"],
+  jeddah: ["JED Airport", "Jeddah Hotels", "Makkah", "Madinah", "Hourly Driver"],
   riyadh: ["RUH Airport", "KAFD & Olaya", "Diplomatic Quarter", "Corporate Accounts", "24/7"],
 };
 
@@ -93,7 +93,7 @@ const SERVICE_SELECTOR: Record<string, { heading: string; tiles: ServiceTile[] }
       { icon: Car, label: "Makkah Transfer", desc: "Jeddah ↔ Makkah, ~85 km", href: "/routes/jeddah-to-makkah" },
       { icon: Car, label: "Madinah Transfer", desc: "Jeddah ↔ Madinah, ~420 km", href: "/routes/jeddah-to-madinah" },
       { icon: MapPin, label: "Local Jeddah", desc: "Hotels, Corniche, Al-Balad, malls", href: "#areas-we-serve" },
-      { icon: Clock, label: "Hourly Chauffeur", desc: "Multiple stops, business or sightseeing", href: "#hourly-chauffeur" },
+      { icon: Clock, label: "Chauffeur by the Hour", desc: "Multiple stops, business or sightseeing", href: "/locations/jeddah/private-driver" },
       { icon: Users, label: "Family & Group", desc: "SUV or van, extra luggage", href: "#vehicles" },
     ],
   },
@@ -338,7 +338,7 @@ const CITY_LEAD: Record<string, { heading: string; blurb: string; dropoff: strin
 
 // Hourly / full-day car-hire section per city (major commercial intent). Add a
 // city here to render it; EN-only. Content must be genuinely city-specific.
-const HOURLY_HIRE: Record<string, { heading: string; intro: string; useCases: string[]; waPrefill: string }> = {
+const HOURLY_HIRE: Record<string, { heading: string; intro: string; useCases: string[]; waPrefill: string; moreHref?: string; moreLabel?: string }> = {
   makkah: {
     heading: "Hourly Chauffeur & Full-Day Car Hire in Makkah",
     intro: "Need the car and driver for several hours rather than a single transfer? Keep a private car on hourly hire in Makkah — for Ziyarat around the historical sites, hotel-to-Haram runs timed around prayer-time road closures, shopping, or a full day that ends at Jeddah Airport.",
@@ -373,6 +373,8 @@ const HOURLY_HIRE: Record<string, { heading: string; intro: string; useCases: st
       "An Umrah stopover day in Jeddah before continuing to Makkah",
       "A full day ending with your Jeddah Airport (JED) departure",
     ],
+    moreHref: "/locations/jeddah/private-driver",
+    moreLabel: "Chauffeur service in Jeddah: cars, a sample day and FAQs",
     waPrefill: "Salam! Hourly chauffeur / full-day car hire in Jeddah.\n• Date & hours needed: \n• Passengers: \n• Vehicle (Sedan / SUV / Van): \n• Plan (business / sightseeing / shopping / airport): ",
   },
   dammam: {
@@ -491,7 +493,7 @@ const CITY_META_DESCRIPTION: Record<string, string> = {
   makkah: "Book a private taxi or transfer in Makkah — Jeddah Airport, Madinah, Taif, hotel and Ziyarat trips, plus a chauffeur by the hour. Fare agreed first, 24/7.",
   madinah: "Private taxi & transfers in Madinah — MED airport (~20 km), hotels near Masjid an-Nabawi, Ziyarat by car, a private driver by the hour, and trips to Makkah or AlUla. Fare agreed first.",
   riyadh: "Private transfers & chauffeurs in Riyadh — RUH airport (~35 km), hotel transfers, hourly drivers, KAFD business travel, intercity & GCC cars. Fare agreed first.",
-  jeddah: "Private taxi & chauffeur in Jeddah — JED airport transfers with flight tracking, Makkah (~80 km) and Madinah (~420 km) trips, hotel transfers, 24/7.",
+  jeddah: "Private taxi & transfers in Jeddah — JED airport transfers with flight tracking, Makkah (~80 km) and Madinah (~420 km) trips, hotel transfers, 24/7.",
   dammam: "Private taxi & chauffeur in Dammam, Al Khobar and Dhahran — DMM airport pickups with flight tracking, city rides, hourly drivers, Bahrain and Doha trips. Fare agreed first.",
   alula: "Private transfers and chauffeur service in AlUla — ULH airport, hotels, Hegra, Maraya, a private driver for multi-stop days, and Madinah or Red Sea transfers. Fare agreed first.",
   taif: "Private car with driver in Taif — Makkah (~90 km), Jeddah, JED and TIF airport transfers, Al Hada & Al Shafa day trips, hourly drivers. Fare agreed first, 24/7.",
@@ -515,7 +517,9 @@ const CITY_META_TITLE: Record<string, string> = {
   neom: "NEOM Taxi & Executive Transfer | Tabuk & NEOM Bay Airports",
   makkah: "Makkah Private Taxi & Transfers | Airport, Madinah & Ziyarat",
   madinah: "Madinah Taxi & Private Transfers | Ziyarat, MED Airport & Hotels",
-  jeddah: "Jeddah Taxi & Private Transfers | JED Airport, Makkah & Chauffeur",
+  // 2026-12-17: "Chauffeur" dropped so /locations/jeddah/private-driver owns chauffeur searches
+  // (GSC 90d: "chauffeur service jeddah" queries ~350 impressions, served by this hub at pos ~82).
+  jeddah: "Jeddah Taxi & Private Transfers | JED Airport, Makkah & Madinah",
   dammam: "Dammam Taxi & Private Transfers | DMM Airport, Khobar & Bahrain",
   alkhobar: "Al Khobar Taxi & Private Transfers | DMM Airport & Bahrain",
   alula: "AlUla Taxi & Private Car Hire | Hegra, ULH Airport & Tours",
@@ -1115,6 +1119,12 @@ export default async function CityLocationPage({ params }: PageProps) {
                 <MessageSquare className="h-4 w-4" />
                 Request an hourly chauffeur quote
               </a>
+              {hourlyHire.moreHref && (
+                <Link href={hourlyHire.moreHref} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#16A34A] hover:underline sm:ml-4">
+                  {hourlyHire.moreLabel}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              )}
             </section>
           )}
 
