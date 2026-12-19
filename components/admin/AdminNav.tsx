@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Car, BarChart3, LogOut, Tag, FileText, Receipt, UserCheck, CalendarClock, CalendarDays,
-  Users, DollarSign, Newspaper, BookOpen, Inbox, AlertTriangle, Star, MessageCircle, ClipboardList, Mail, LifeBuoy,
+  Users, DollarSign, Newspaper, BookOpen, Inbox, AlertTriangle, Star, MessageCircle, ClipboardList, Mail, LifeBuoy, Upload,
 } from "lucide-react";
 
 type Item = { name: string; href: string; icon: React.ComponentType<{ className?: string }> };
@@ -43,6 +43,7 @@ const GROUPS: { title: string; tint: string; items: Item[] }[] = [
     title: "Money & records",
     tint: "text-amber-400",
     items: [
+      { name: "Driver sheet → CRM", href: "/admin/import", icon: Upload },
       { name: "Receipts", href: "/admin/receipts", icon: Receipt },
       { name: "Ride Register", href: "/admin/ride-register", icon: FileText },
       { name: "Reports", href: "/admin/reports", icon: BarChart3 },
