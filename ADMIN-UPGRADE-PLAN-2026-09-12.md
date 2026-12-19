@@ -8,7 +8,7 @@
 | Login method | Email | How it gets admin access |
 |---|---|---|
 | Password (`/admin/login` form) | `infotaxisaudiarabia@gmail.com` | Matches `ADMIN_EMAIL`/`ADMIN_PASSWORD` in `.env.local` — a single hardcoded pair |
-| Google sign-in | `habiti747@gmail.com` | The only row in the `User` table, with `role = ADMIN` set explicitly |
+| Google sign-in | the owner's Google account | The only row in the `User` table, with `role = ADMIN` set explicitly |
 
 I checked the `User` table directly — it has exactly **1 row total**, and new sign-ups default to `role = CUSTOMER` (confirmed in the Prisma schema). So a stranger signing in with Google cannot get admin by accident. The two emails you're switching between are both correctly yours.
 

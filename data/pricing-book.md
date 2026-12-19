@@ -102,5 +102,5 @@ client, per `CLAUDE.md` rule 1.
 | 2026-11-04 | Dubai | Riyadh | SUV (GMC Tahoe) | One-way | 4800 | Direct transfer, no vehicle switch; reverse same price |
 | 2026-11-04 | Riyadh | Dubai | SUV (GMC Tahoe) | One-way | 4500 | With vehicle switch; reverse of Dubai → Riyadh |
 | 2026-11-04 | Riyadh | Dubai | SUV (GMC Tahoe) | One-way | 4800 | Direct transfer, no vehicle switch; reverse of Dubai → Riyadh |
-| 2026-11-04 | Jeddah | Riyadh | Van (Hyundai Staria Luxury) | One-way | 1500 | TSA-2026-624220 "farsi", +966550064456; web booking, fare was NOT SET |
+| 2026-11-04 | Jeddah | Riyadh | Van (Hyundai Staria Luxury) | One-way | 1500 | TSA-2026-624220 (client details removed); web booking, fare was NOT SET |
 | 2026-11-06 | Manama (Bahrain) | Riyadh | SUV (GMC Tahoe) | One-way | 1700 | Anton Jakabos, +36209577953; lead asked round trip (out 7 Nov 01:20, back 12 Nov 17:00), 2 pax 2 bags; owner said "1700" without saying per leg or total — confirm before reuse |

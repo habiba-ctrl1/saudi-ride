@@ -53,3 +53,10 @@ __pycache__/
 
 # customer-data backups/exports (never commit)
 /exports/
+
+# Client / driver personal data must never be committed (the repo is public).
+# Keep one-off client scripts, exports and lead lists in /private (ignored) or in .env.local.
+/private/
+/scripts/private/
+/docs/audit/*.csv
+*.leads.csv
