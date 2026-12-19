@@ -44,7 +44,9 @@ const HUB_WA = "Salam! Jeddah transport enquiry.\n• From (JED / hotel / addres
 // Jeddah hub — built around the city's real journeys: the JED arrival, the
 // Makkah and Madinah corridors, hotel legs, and the coast. Title/H1 kept from
 // the ranking version (rule 3: GSC pos ~56, title kept anyway — it already
-// matches "taxi jeddah" / "jeddah chauffeur" queries).
+// matches "taxi jeddah" queries). 2026-12-19: "Chauffeur" taken out of the H1 and
+// schema name so /locations/jeddah/private-driver owns chauffeur searches (GSC 90d:
+// ~350 impressions, this hub served at pos ~82).
 export function JeddahHub({ name, nameAr }: { name: string; nameAr: string }) {
   const groups: ExplorerGroup[] = JEDDAH_DEST_GROUPS.map((g) => ({
     id: g.id,
@@ -73,7 +75,7 @@ export function JeddahHub({ name, nameAr }: { name: string; nameAr: string }) {
       "@context": "https://schema.org",
       "@type": "TaxiService",
       "@id": `${SITE}${PATH}#service`,
-      name: "Private transfers & chauffeur service in Jeddah",
+      name: "Private taxi & transfers in Jeddah",
       description:
         "Pre-booked private transfers from King Abdulaziz International Airport (JED), Jeddah–Makkah and Jeddah–Madinah transfers, hotel transfers, private drivers by the hour and intercity cars, coordinated through a vetted partner network. Fare agreed before booking.",
       url: `${SITE}${PATH}`,
@@ -126,7 +128,7 @@ export function JeddahHub({ name, nameAr }: { name: string; nameAr: string }) {
               <MapPin className="h-3.5 w-3.5" aria-hidden="true" /> Jeddah · {nameAr}
             </p>
             <h1 className="mt-5 font-heading text-[2.25rem] font-bold leading-[1.08] text-[#FFFFFF] sm:text-5xl md:text-[3.5rem]">
-              Private Taxi &amp; Chauffeur Service in <span className="text-[#FACC15]">Jeddah</span>
+              Private Taxi &amp; Transfers in <span className="text-[#FACC15]">Jeddah</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-white/85 md:text-lg">
               Pre-booked private cars for international visitors, Umrah travellers, families, business travellers and companies — from JED arrivals to Makkah, Madinah, your hotel or a day around the city. One fare, agreed before you book.
