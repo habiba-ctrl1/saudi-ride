@@ -1,0 +1,86 @@
+{
+  "version": 3,
+  "middleware": {
+    "/": {
+      "files": [
+        "server/edge-runtime-webpack.js",
+        "server/middleware.js"
+      ],
+      "name": "middleware",
+      "page": "/",
+      "matchers": [
+        {
+          "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?(?:\\/((?!api|_next\\/static|_next\\/image|favicon.ico).*))(\\.json|\\.rsc|\\.segments\\/.+\\.segment\\.rsc)?[\\/#\\?]?$",
+          "originalSource": "/((?!api|_next/static|_next/image|favicon.ico).*)"
+        },
+        {
+          "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/api\\/admin(?:\\/((?:[^\\/#\\?]+?)(?:\\/(?:[^\\/#\\?]+?))*))?(\\.json|\\.rsc|\\.segments\\/.+\\.segment\\.rsc)?[\\/#\\?]?$",
+          "originalSource": "/api/admin/:path*"
+        },
+        {
+          "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/api\\/vendor(?:\\/((?:[^\\/#\\?]+?)(?:\\/(?:[^\\/#\\?]+?))*))?(\\.json|\\.rsc|\\.segments\\/.+\\.segment\\.rsc)?[\\/#\\?]?$",
+          "originalSource": "/api/vendor/:path*"
+        },
+        {
+          "regexp": "^(?:\\/(_next\\/data\\/[^/]{1,}))?\\/api\\/supplier(?:\\/((?:[^\\/#\\?]+?)(?:\\/(?:[^\\/#\\?]+?))*))?(\\.json|\\.rsc|\\.segments\\/.+\\.segment\\.rsc)?[\\/#\\?]?$",
+          "originalSource": "/api/supplier/:path*"
+        }
+      ],
+      "wasm": [],
+      "assets": [],
+      "env": {
+        "__NEXT_BUILD_ID": "4xa7ULk4inDps_RQoMu8C",
+        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "9MMb9ZKJfJ8q0q4XygldIKMJm0zcxjp1/ljXuMYGty8=",
+        "__NEXT_PREVIEW_MODE_ID": "63b3289d7053915f355b2ae295502b69",
+        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "585346b7a05cf8adb9b9f4ccaf3bb65adba1360001fd5fbd51e5274a71ecac99",
+        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "8e1d334e053deb5b426871655599a95ec534d421f3e80e8a0cf15355977cce73"
+      }
+    }
+  },
+  "functions": {
+    "/opengraph-image/route": {
+      "files": [
+        "server/middleware-build-manifest.js",
+        "server/middleware-react-loadable-manifest.js",
+        "server/next-font-manifest.js",
+        "server/interception-route-rewrite-manifest.js",
+        "server/edge-runtime-webpack.js",
+        "server/app/opengraph-image/route.js"
+      ],
+      "name": "app/opengraph-image/route",
+      "page": "/opengraph-image/route",
+      "matchers": [
+        {
+          "regexp": "^/opengraph\\-image$",
+          "originalSource": "/opengraph-image"
+        }
+      ],
+      "wasm": [
+        {
+          "name": "wasm_77d9faebf7af9e421806970ce10a58e9d83116d7",
+          "filePath": "server/edge-chunks/wasm_77d9faebf7af9e421806970ce10a58e9d83116d7.wasm"
+        },
+        {
+          "name": "wasm_ef4866ecae192fd87727067cf2c0c0cf9fb8b020",
+          "filePath": "server/edge-chunks/wasm_ef4866ecae192fd87727067cf2c0c0cf9fb8b020.wasm"
+        }
+      ],
+      "assets": [
+        {
+          "name": "noto-sans-v27-latin-regular.5dda3fca77107598.ttf",
+          "filePath": "server/edge-chunks/asset_noto-sans-v27-latin-regular.5dda3fca77107598.ttf"
+        }
+      ],
+      "env": {
+        "__NEXT_BUILD_ID": "4xa7ULk4inDps_RQoMu8C",
+        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "9MMb9ZKJfJ8q0q4XygldIKMJm0zcxjp1/ljXuMYGty8=",
+        "__NEXT_PREVIEW_MODE_ID": "63b3289d7053915f355b2ae295502b69",
+        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "585346b7a05cf8adb9b9f4ccaf3bb65adba1360001fd5fbd51e5274a71ecac99",
+        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "8e1d334e053deb5b426871655599a95ec534d421f3e80e8a0cf15355977cce73"
+      }
+    }
+  },
+  "sortedMiddleware": [
+    "/"
+  ]
+}
