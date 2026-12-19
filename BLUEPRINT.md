@@ -32,7 +32,7 @@ Abhi alag-alag jagah alag naam/domain hai (confusion → SEO ko nuksan):
 - package.json: `riyadh-taxi`
 - seo.ts: `saudiride.com`
 - contact.ts: `riyadhtaxi.sa`, email `bookings@riyadhtaxi.sa`
-- Aapka email: `haramtaxiservice@gmail.com` → shayad brand **"Haram Taxi"** (Makkah/Madinah/Umrah focus)
+- Aapka email: (owner email removed) → shayad brand **"Haram Taxi"** (Makkah/Madinah/Umrah focus)
 
 **Decision chahiye (tum batao):** Final brand name, domain, aur NAP (Name-Address-Phone). Sab jagah EK jaisa hona zaroori hai (Entity Consistency).
 

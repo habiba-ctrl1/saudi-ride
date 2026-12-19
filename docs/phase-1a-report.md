@@ -17,13 +17,13 @@
 
 ## 1 · Lead recovery — what was found
 
-Script: [`scripts/export-leads.ts`](../scripts/export-leads.ts) (read‑only). Output: [`docs/audit/existing-leads.csv`](audit/existing-leads.csv).
+Script: [`scripts/export-leads.ts`](../scripts/export-leads.ts) (read‑only). Output: `docs/audit/existing-leads.csv` (local only, git-ignored: it holds client details).
 
 | Metric | Value |
 |---|---|
 | Rows in `Booking` table | **1** |
 | Date range | 2026‑08‑01T07:24:32Z → 2026‑08‑01T07:24:32Z (a single row) |
-| The lead | `jagdish yashvantrai soni` · +974 3032 5916 · qatarvismaya@gmail.com · **Dammam → Doha, Qatar** · Toyota Camry · pickup **2026‑08‑03 10:00** · **SAR 500** · `PENDING` / `UNPAID` |
+| The lead | (client name, phone and email removed) · **Dammam → Doha, Qatar** · Toyota Camry · pickup **2026‑08‑03 10:00** · **SAR 500** · `PENDING` / `UNPAID` |
 
 **Interpretation:** low volume overall (consistent with the "no traffic yet" finding in the audit), but the one genuine enquiry that did arrive was **lost to silence**, not to lack of interest. Follow up with this customer even though the date passed — and every future one now reaches you automatically.
 
