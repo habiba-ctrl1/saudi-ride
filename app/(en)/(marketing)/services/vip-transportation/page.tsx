@@ -15,12 +15,17 @@ const waLink = (msg: string) =>
   `https://wa.me/${contactConfig.whatsappNumber}?text=${encodeURIComponent(msg)}`;
 
 const CANONICAL = "https://taxisaudiarabia.com/services/vip-transportation";
-const TITLE = "VIP Transportation Riyadh | Chauffeur & Event Transport";
-const DESCRIPTION = "VIP transportation in Riyadh — luxury chauffeur-driven Mercedes-Maybach, S-Class, Range Rover & Lexus for corporate events, conferences, weddings & airport arrivals. Tailored quotes.";
+// 2026-12-19: "Limousine" added (Google Ads SA: vip transport riyadh 480/mo, limousine service
+// riyadh 70, ليموزين الرياض 210 → Arabic twin at /ar/services/vip-transportation).
+const TITLE = "VIP Transportation & Limousine Riyadh | Chauffeur & Events";
+const DESCRIPTION = "VIP transportation and limousine service in Riyadh — chauffeur-driven Mercedes S-Class, Cadillac Escalade, GMC Yukon and more for events, weddings, delegations and RUH arrivals. Tailored quotes.";
 const OG_IMAGE = "https://taxisaudiarabia.com/services/vip-luxury-hero.webp";
 
 export const metadata: Metadata = {
-  alternates: { canonical: CANONICAL },
+  alternates: {
+    canonical: CANONICAL,
+    languages: { en: CANONICAL, ar: "https://taxisaudiarabia.com/ar/services/vip-transportation", "x-default": CANONICAL },
+  },
   title: TITLE,
   description: DESCRIPTION,
   openGraph: {
@@ -38,7 +43,8 @@ export const metadata: Metadata = {
   },
 };
 
-const RIYADH_VIP_SLUGS = ["mercedes-maybach-s-class", "range-rover-autobiography", "lexus-lx-600"];
+// 2026-12-19: S-Class, Escalade (owner-confirmed 2026-12-16) and GMC Yukon XL added.
+const RIYADH_VIP_SLUGS = ["mercedes-s-class", "cadillac-escalade", "gmc-yukon-xl", "mercedes-maybach-s-class", "range-rover-autobiography", "lexus-lx-600"];
 const RIYADH_VIP_FLEET = RIYADH_VIP_SLUGS
   .map((slug) => FLEET_VEHICLES.find((v) => v.slug === slug))
   .filter((v): v is NonNullable<typeof v> => Boolean(v));
@@ -243,7 +249,7 @@ export default function VIPTransportationPage() {
             <Crown className="h-3 w-3" /> Luxury Fleet · Riyadh
           </span>
           <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4">
-            The Riyadh VIP Fleet — <span className="text-[#16A34A]">Maybach, Range Rover & Lexus</span>
+            The Riyadh VIP & Limousine Fleet — <span className="text-[#16A34A]">S-Class, Escalade, GMC & more</span>
           </h2>
           <p className="text-sm md:text-base text-[#6B7280] leading-relaxed">
             Three flagship vehicles with a professional chauffeur for VIP movement inside Riyadh — the

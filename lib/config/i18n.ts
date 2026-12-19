@@ -58,6 +58,8 @@ export const AR_REAL_ROUTES = [
   // Arabic car-with-driver pages (app/(ar)/ar/locations/{jeddah,riyadh}/private-driver, 2026-12-14).
   "/locations/jeddah/private-driver",
   "/locations/riyadh/private-driver",
+  // Arabic Riyadh VIP / limousine page (app/(ar)/ar/services/vip-transportation, 2026-12-19).
+  "/services/vip-transportation",
   // Kept as a literal list (not imported from the data module) so middleware stays lean.
   ...["private-driver", "hegra", "maraya", "elephant-rock"].map((s) => `/locations/alula/${s}`),
   ...AR_CROSS_BORDER_PATHS,
