@@ -5,7 +5,7 @@ import { addMainDriver, applyImport, parseSheet, planImport, type ApplyItem, typ
 export const dynamic = "force-dynamic";
 
 type Body =
-  | { action: "preview"; text: string; partnerId?: string | null }
+  | { action: "preview"; text?: string; tabs?: { name: string; text: string }[]; partnerId?: string | null }
   | { action: "apply"; partnerId: string; items: ApplyItem[] }
   | { action: "add_driver"; name: string; phone?: string | null };
 
@@ -20,10 +20,15 @@ export async function POST(request: Request) {
   if (!b || !("action" in b)) return NextResponse.json({ error: "Invalid body" }, { status: 400 });
   try {
     if (b.action === "preview") {
-      if (typeof b.text !== "string" || !b.text.trim()) return NextResponse.json({ error: "Paste the sheet rows first" }, { status: 400 });
-      if (b.text.length > 200_000) return NextResponse.json({ error: "Too much text — paste one tab at a time" }, { status: 400 });
-      const rows = parseSheet(b.text);
-      if (!rows.length) return NextResponse.json({ error: "No ride rows found. Copy the rows from the sheet (with the header row) and paste again." }, { status: 400 });
+      const tabs = Array.isArray(b.tabs) && b.tabs.length
+        ? b.tabs.filter((t) => t && typeof t.text === "string").slice(0, 20)
+        : typeof b.text === "string" ? [{ name: "", text: b.text }] : [];
+      const size = tabs.reduce((n, t) => n + t.text.length, 0);
+      if (!size) return NextResponse.json({ error: "Paste the sheet rows or upload the file first" }, { status: 400 });
+      if (size > 400_000) return NextResponse.json({ error: "File is too big — upload fewer tabs at once" }, { status: 400 });
+      const rows: SheetRow[] = [];
+      tabs.forEach((t, i) => rows.push(...parseSheet(t.text, new Date(), t.name ? String(t.name).slice(0, 60) : null, i * 10000 + 1)));
+      if (!rows.length) return NextResponse.json({ error: "No ride rows found. The tab needs a header row with Date and Route." }, { status: 400 });
       return NextResponse.json({ plans: await planImport(rows, b.partnerId ?? null) });
     }
     if (b.action === "apply") {

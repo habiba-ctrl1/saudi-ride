@@ -4,6 +4,10 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Candidate, RowPlan, ApplyResult } from "@/lib/ops/sheet-import";
+import { readXlsx, tabToTsv, type SheetTab } from "@/lib/xlsx-lite";
+
+const isRideTab = (t: SheetTab) => t.rows.some((r) => r.some((c) => /route/i.test(c)) && r.some((c) => /date/i.test(c)));
+const label = (r: { tab: string | null; sheetRow: number }) => `${r.tab ? `${r.tab} ` : ""}row ${r.sheetRow}`;
 
 type Driver = { id: string; name: string; kind: string; share: number };
 type Choice = { on: boolean; target: string }; // target: quotation id, or "new"
@@ -24,6 +28,8 @@ export function ImportClient({ drivers, vendor }: { drivers: Driver[]; vendor: {
   const asim = drivers.find((d) => /asim/i.test(d.name));
   const [driverId, setDriverId] = useState(asim?.id ?? "");
   const [text, setText] = useState("");
+  const [file, setFile] = useState<{ name: string; tabs: SheetTab[] } | null>(null);
+  const [tabOn, setTabOn] = useState<Record<string, boolean>>({});
   const [plans, setPlans] = useState<RowPlan[] | null>(null);
   const [choice, setChoice] = useState<Record<number, Choice>>({});
   const [busy, setBusy] = useState<"" | "check" | "save" | "driver">("");
@@ -38,10 +44,23 @@ export function ImportClient({ drivers, vendor }: { drivers: Driver[]; vendor: {
     return j;
   }
 
+  async function onFile(f: File | undefined) {
+    if (!f) return;
+    setError(""); setPlans(null); setResults(null);
+    try {
+      const tabs = await readXlsx(await f.arrayBuffer());
+      setFile({ name: f.name, tabs });
+      setTabOn(Object.fromEntries(tabs.map((t) => [t.name, isRideTab(t)])));
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not read the file"); }
+  }
+
   async function check() {
     setBusy("check"); setError(""); setResults(null);
     try {
-      const j = await call({ action: "preview", text, partnerId: driverId || null });
+      const body = file
+        ? { action: "preview", partnerId: driverId || null, tabs: file.tabs.filter((t) => tabOn[t.name]).map((t) => ({ name: t.name, text: tabToTsv(t) })) }
+        : { action: "preview", text, partnerId: driverId || null };
+      const j = await call(body);
       const p = j.plans as RowPlan[];
       setPlans(p);
       setChoice(Object.fromEntries(p.map((x) => [x.row.line, { on: x.kind === "update" || x.kind === "create", target: x.target?.id ?? "new" }])));
@@ -107,11 +126,28 @@ export function ImportClient({ drivers, vendor }: { drivers: Driver[]; vendor: {
             )}
           </div>
           <div>
-            <div className="text-xs font-semibold text-slate-500">2. Paste the rows (select the rows in Google Sheets with the header, copy, paste here)</div>
-            <textarea value={text} onChange={(e) => setText(e.target.value)} rows={7} placeholder={"#\tDate\tRoute\tClient Number\tAmount Quoted (SAR)\tVAT\tNotes\tProfit Received?\tProfit Amount\tCurrency\tDriver Price (SAR)\n1\t11 Oct\tDubai → Riyadh\t+966 55 …\t4,500\t\t\tYes\t800\tSAR\t3,700"}
-              className="mt-1 w-full rounded-xl border border-slate-300 p-3 font-mono text-xs" />
+            <div className="text-xs font-semibold text-slate-500">2. Upload the sheet (.xlsx) — or paste rows below</div>
+            <label className="mt-1 flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50/50 px-4 py-3 text-sm hover:bg-emerald-50">
+              <span className="font-semibold text-emerald-800">{file ? file.name : "Choose the .xlsx file (Google Sheets → File → Download → Microsoft Excel)"}</span>
+              <span className="rounded-lg bg-white px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">{file ? "Change" : "Browse"}</span>
+              <input type="file" accept=".xlsx" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
+            </label>
+            {file && (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {file.tabs.map((t) => (
+                  <label key={t.name} className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs ring-1 ${tabOn[t.name] ? "bg-emerald-600 text-white ring-emerald-600" : "bg-white text-slate-600 ring-slate-200"}`}>
+                    <input type="checkbox" className="h-3 w-3" checked={!!tabOn[t.name]} onChange={(e) => setTabOn({ ...tabOn, [t.name]: e.target.checked })} />
+                    {t.name}{!isRideTab(t) ? " (not rides)" : ""}
+                  </label>
+                ))}
+              </div>
+            )}
+            {!file && (
+              <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} placeholder={"Or paste rows copied from the sheet, with the header row"}
+                className="mt-2 w-full rounded-xl border border-slate-300 p-3 font-mono text-xs" />
+            )}
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <button onClick={check} disabled={busy !== "" || !text.trim()} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+              <button onClick={check} disabled={busy !== "" || (!file && !text.trim())} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
                 {busy === "check" ? "Checking…" : "3. Check matches"}
               </button>
               <span className="text-xs text-slate-500">Checking changes nothing.</span>
@@ -150,6 +186,7 @@ export function ImportClient({ drivers, vendor }: { drivers: Driver[]; vendor: {
                         <input type="checkbox" className="mt-1 h-4 w-4" disabled={!canTick} checked={c.on} onChange={(e) => setChoice({ ...choice, [p.row.line]: { ...c, on: e.target.checked } })} />
                         <div>
                           <div className="font-semibold text-slate-900">{p.row.no ? `#${p.row.no} · ` : ""}{p.row.route}</div>
+                          <div className="text-[11px] text-slate-400">{label(p.row)}</div>
                           <div className="text-xs text-slate-500">{p.row.dateLabel} · {p.row.phone}</div>
                           <div className="mt-0.5 text-xs text-slate-600">
                             {p.row.amount != null ? sar(p.row.amount) : "no amount"}{p.row.vat ? " + VAT" : ""} · driver {p.row.driverPrice != null ? sar(p.row.driverPrice) : "?"} ·{" "}
@@ -194,7 +231,7 @@ export function ImportClient({ drivers, vendor }: { drivers: Driver[]; vendor: {
           <div className="mt-2 space-y-1 text-sm">
             {results.map((r) => (
               <div key={r.line} className={r.ok ? "text-emerald-700" : "text-rose-700"}>
-                Line {r.line}: {r.message}{r.ref && r.id ? <> · <Link href={`/admin/quotations/${r.id}`} className="font-semibold underline">{r.ref}</Link></> : null}
+                {(() => { const pl = plans?.find((x) => x.row.line === r.line); return pl ? label(pl.row) : `Row ${r.line}`; })()}: {r.message}{r.ref && r.id ? <> · <Link href={`/admin/quotations/${r.id}`} className="font-semibold underline">{r.ref}</Link></> : null}
               </div>
             ))}
           </div>

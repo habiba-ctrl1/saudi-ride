@@ -13,7 +13,9 @@ import { updateQuotationStatus } from "@/lib/supabase/quotations";
 import { checkAssignment, recordAssignment, type ProposedAssignment } from "@/lib/ops/assignments";
 
 export type SheetRow = {
-  line: number; // 1-based line in the pasted text
+  line: number; // unique id of the row in this import
+  tab: string | null; // sheet tab it came from, when a whole file was uploaded
+  sheetRow: number; // row number inside that tab (or pasted text)
   no: string | null;
   dateLabel: string;
   dateFrom: string | null; // YYYY-MM-DD
@@ -44,6 +46,11 @@ const money = (s: string | undefined): number | null => {
 /** '11 Oct', '12–15 Oct', '20-31 Oct', 'Oct 11', '2026-10-11', '11/10/2026' → [from, to]. Year: the latest one that is not > 60 days ahead. */
 export function parseDateLabel(raw: string, today = new Date()): [string | null, string | null] {
   const s = raw.trim().toLowerCase().replace(/[–—]/g, "-");
+  // Real date cells come out of an .xlsx file as Excel serial numbers (days since 1899-12-30).
+  if (/^\d{5}(\.\d+)?$/.test(s) && +s > 30000 && +s < 70000) {
+    const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(+s) * 864e5).toISOString().slice(0, 10);
+    return [d, d];
+  }
   const iso = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
   if (iso) { const d = `${iso[1]}-${pad(+iso[2])}-${pad(+iso[3])}`; return [d, d]; }
   const dmy = s.match(/^(\d{1,2})[/.](\d{1,2})[/.](\d{2,4})$/);
@@ -86,7 +93,7 @@ const HEADER_HINTS: Record<string, RegExp> = {
 const DEFAULT_ORDER = ["no", "date", "route", "phone", "amount", "vat", "notes", "received", "profit", "currency", "driver"];
 
 /** Parse rows copied from Google Sheets / Excel (tab-separated). A header row, if present, sets the column order. */
-export function parseSheet(text: string, today = new Date()): SheetRow[] {
+export function parseSheet(text: string, today = new Date(), tab: string | null = null, firstLine = 1): SheetRow[] {
   const lines = text.replace(/\r/g, "").split("\n");
   let order = DEFAULT_ORDER;
   const out: SheetRow[] = [];
@@ -104,13 +111,16 @@ export function parseSheet(text: string, today = new Date()): SheetRow[] {
     }
     const get = (k: string) => { const idx = order.indexOf(k); return idx >= 0 ? cells[idx] ?? "" : ""; };
     const route = get("route");
-    const phoneRaw = get("phone");
+    let phoneRaw = get("phone");
+    if (/^\d+(\.\d+)?e\+\d+$/i.test(phoneRaw)) phoneRaw = Number(phoneRaw).toFixed(0); // number cell in .xlsx
     if (!route || digits(phoneRaw).length < 6) return; // totals / summary / blank rows
     const [dateFrom, dateTo] = parseDateLabel(get("date"), today);
     const [pickup, dropoff] = splitRoute(route);
     const rec = get("received").toLowerCase();
     const row: SheetRow = {
-      line: i + 1,
+      line: firstLine + i,
+      tab,
+      sheetRow: i + 1,
       no: get("no") || null,
       dateLabel: get("date"),
       dateFrom, dateTo,
@@ -118,7 +128,7 @@ export function parseSheet(text: string, today = new Date()): SheetRow[] {
       phone: phoneRaw,
       phoneKey: digits(phoneRaw).slice(-8),
       amount: money(get("amount")),
-      vat: /vat/i.test(get("vat")) || /\+\s*vat/i.test(get("amount")),
+      vat: /vat|^true$|^yes$|^y$|15/i.test(get("vat").trim()) || /\+\s*vat/i.test(get("amount")),
       notes: get("notes"),
       profitReceived: rec.startsWith("y") ? true : rec.startsWith("n") ? false : null,
       profit: money(get("profit")),
@@ -136,6 +146,8 @@ export function parseSheet(text: string, today = new Date()): SheetRow[] {
   });
   return out;
 }
+
+export const rowLabel = (r: Pick<SheetRow, "tab" | "sheetRow">) => `${r.tab ? `${r.tab} ` : ""}row ${r.sheetRow}`;
 
 // ---------- matching ----------
 
@@ -222,7 +234,7 @@ export async function planImport(rows: SheetRow[], partnerId: string | null): Pr
   }
 
   // Same client + same route + same date twice in the paste = duplicate line.
-  const seen = new Map<string, number>();
+  const seen = new Map<string, string>();
 
   return rows.map((row, r) => {
     const mine = cands.filter((x) => x.key === row.phoneKey);
@@ -234,8 +246,8 @@ export async function planImport(rows: SheetRow[], partnerId: string | null): Pr
       changes: [], warnings: [...row.problems],
     };
     const dupKey = `${row.phoneKey}|${cityOf(row.pickup)}|${cityOf(row.dropoff)}|${row.dateFrom}`;
-    if (seen.has(dupKey)) plan.warnings.push(`Same client, route and date as line ${seen.get(dupKey)} — possible duplicate line`);
-    else seen.set(dupKey, row.line);
+    if (seen.has(dupKey)) plan.warnings.push(`Same client, route and date as ${seen.get(dupKey)} — possible duplicate line`);
+    else seen.set(dupKey, rowLabel(row));
 
     if (row.problems.some((p) => /Date not readable|pickup and a drop-off|No amount|No driver price/.test(p))) {
       plan.kind = "problem";
@@ -362,7 +374,7 @@ export async function applyImport(partnerId: string, items: ApplyItem[], actor: 
         });
         id = created.id;
         ref = created.quote_reference;
-        const note = [`Added from ${partner.name}'s sheet (line ${row.line}${row.no ? `, #${row.no}` : ""}, date "${row.dateLabel}")`, row.notes].filter(Boolean).join(" — ");
+        const note = [`Added from ${partner.name}'s sheet (${rowLabel(row)}${row.no ? `, #${row.no}` : ""}, date "${row.dateLabel}")`, row.notes].filter(Boolean).join(" — ");
         await prisma.$executeRawUnsafe(`UPDATE quotations SET admin_notes = COALESCE(admin_notes||E'\\n','') || $2 WHERE id=$1::uuid`, id, note.slice(0, 600));
       }
       if (!id) throw new Error("No ride chosen");
