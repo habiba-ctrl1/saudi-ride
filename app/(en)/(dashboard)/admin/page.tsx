@@ -319,7 +319,14 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         <MoneyBlock k={k} rate={rate} fx={showAll ? d.foreignAll : d.foreignMonth} />
       </section>
 
-      {/* 5 — history folders */}
+      {/* 5–6 — less urgent numbers, folded so the page stays calm. One click opens them. */}
+      <details className="group rounded-2xl border border-slate-200 bg-white/80 shadow-sm">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-sm font-semibold text-slate-700 hover:text-slate-900">
+          <span>More: ride history, website enquiries, losses and driver balances</span>
+          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-500 group-open:hidden">Show</span>
+          <span className="hidden rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-500 group-open:inline">Hide</span>
+        </summary>
+        <div className="space-y-6 border-t border-slate-100 p-5">
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><span className="h-5 w-1.5 rounded-full bg-gradient-to-b from-emerald-400 to-teal-600" />Ride history</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -387,6 +394,8 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
           )}
         </section>
       </div>
+        </div>
+      </details>
     </div>
   );
 }
