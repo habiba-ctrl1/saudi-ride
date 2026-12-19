@@ -31,6 +31,9 @@ export type SheetRow = {
   profitReceived: boolean | null;
   profit: number | null;
   driverPrice: number | null;
+  driverName: string | null; // "Driver" column (Nov/Dec layout)
+  ref: string | null; // booking number written in the notes as the ride itself (e.g. "TSA-2026-0072 Aleksandr" / "DB TSA-2026-0050")
+  collectedBy: "driver" | "owner" | null; // who the client paid, when the notes say it
   problems: string[];
 };
 
@@ -45,6 +48,14 @@ const money = (s: string | undefined): number | null => {
 
 /** '11 Oct', '12–15 Oct', '20-31 Oct', 'Oct 11', '2026-10-11', '11/10/2026' → [from, to]. Year: the latest one that is not > 60 days ahead. */
 export function parseDateLabel(raw: string, today = new Date()): [string | null, string | null] {
+  // "18 Dec + 1 Jan" (round trip on two days): first and last day.
+  if (raw.includes("+")) {
+    const parts = raw.split("+").map((p) => parseDateLabel(p, today)).filter((p): p is [string, string] => !!p[0] && !!p[1]);
+    if (parts.length) {
+      const all = parts.flat().sort();
+      return [all[0], all[all.length - 1]];
+    }
+  }
   const s = raw.trim().toLowerCase().replace(/[–—]/g, "-");
   // Real date cells come out of an .xlsx file as Excel serial numbers (days since 1899-12-30).
   if (/^\d{5}(\.\d+)?$/.test(s) && +s > 30000 && +s < 70000) {
@@ -88,7 +99,8 @@ const HEADER_HINTS: Record<string, RegExp> = {
   received: /received/i,
   profit: /profit amount|^profit$/i,
   currency: /currency/i,
-  driver: /driver/i,
+  driver: /driver.*(price|cost)|(price|cost).*driver/i,
+  driverName: /^driver(\s*name)?$/i,
 };
 const DEFAULT_ORDER = ["no", "date", "route", "phone", "amount", "vat", "notes", "received", "profit", "currency", "driver"];
 
@@ -103,7 +115,8 @@ export function parseSheet(text: string, today = new Date(), tab: string | null 
     if (cells.some((c) => /route/i.test(c)) && cells.some((c) => /date/i.test(c))) {
       const used = new Set<string>();
       order = cells.map((c) => {
-        const key = Object.keys(HEADER_HINTS).find((k) => !used.has(k) && HEADER_HINTS[k].test(c)) ?? `x${Math.random()}`;
+        const keys = ["received", "profit", "driver", "driverName", ...Object.keys(HEADER_HINTS)];
+        const key = keys.find((k) => !used.has(k) && HEADER_HINTS[k].test(c)) ?? `x${Math.random()}`;
         used.add(key);
         return key;
       });
@@ -133,6 +146,10 @@ export function parseSheet(text: string, today = new Date(), tab: string | null 
       profitReceived: rec.startsWith("y") ? true : rec.startsWith("n") ? false : null,
       profit: money(get("profit")),
       driverPrice: money(get("driver")),
+      driverName: get("driverName") || null,
+      ref: noteRef(get("notes")),
+      collectedBy: /bank transfer|telr|payment link|paid to (me|you|us)|transfer to/i.test(get("notes")) ? "owner"
+        : /cash to driver|cash\b|paid to driver|driver collect/i.test(get("notes")) ? "driver" : null,
       problems: [],
     };
     if (!dateFrom) row.problems.push("Date not readable");
@@ -149,6 +166,82 @@ export function parseSheet(text: string, today = new Date(), tab: string | null 
 
 export const rowLabel = (r: Pick<SheetRow, "tab" | "sheetRow">) => `${r.tab ? `${r.tab} ` : ""}row ${r.sheetRow}`;
 
+/** The ride's own booking number: a ref at the very start of the note, or written as "DB TSA-…". A ref that is only
+ *  mentioned ("whether TSA-…?", "1st: TSA-…") is not taken. */
+export function noteRef(note: string): string | null {
+  const n = note.trim();
+  const start = n.match(/^(?:DB\s+)?(TSA-\d{4}-\d{3,6})/i);
+  if (start) return start[1].toUpperCase();
+  const db = n.match(/\bDB\s+(TSA-\d{4}-\d{3,6})/i);
+  return db ? db[1].toUpperCase() : null;
+}
+
+// ---------- "Profit Received" tab ----------
+
+export type ReceivedRow = { key: string; tab: string | null; sheetRow: number; date: string | null; dateLabel: string; amount: number; currency: string; sar: number; note: string; skip: string | null };
+
+/** Rows of money the driver handed over. PKR is converted with the rate written in the sheet header ("SAR @ 74"). */
+export function parseReceived(text: string, tab: string | null, today = new Date()): ReceivedRow[] {
+  const lines = text.replace(/\r/g, "").split("\n");
+  const hi = lines.findIndex((l) => /amount received|received amount/i.test(l) && /currency/i.test(l) && !/route/i.test(l));
+  if (hi < 0) return [];
+  const head = lines[hi].split("\t");
+  const col = (re: RegExp) => head.findIndex((h) => re.test(h));
+  const cDate = col(/period|date/i), cAmt = col(/amount/i), cCur = col(/currency/i), cNote = col(/note|from/i);
+  if (cDate < 0 || cAmt < 0 || cCur < 0) return [];
+  const rate = Number((lines[hi].match(/SAR\s*@\s*(\d+(\.\d+)?)/i) ?? [])[1]) || null;
+  const out: ReceivedRow[] = [];
+  lines.slice(hi + 1).forEach((l, i) => {
+    const c = l.split("\t");
+    const amount = money(c[cAmt]);
+    if (!amount) return;
+    const cur = (c[cCur] ?? "").toUpperCase();
+    const note = (cNote >= 0 ? c[cNote] : "") ?? "";
+    const [date] = parseDateLabel(c[cDate] ?? "", today);
+    let skip: string | null = null;
+    if (/not counted|duplicate|ignore/i.test(note) || /old/i.test(cur)) skip = "Marked in the sheet as not counted";
+    else if (!/PKR|SAR/.test(cur)) skip = "Currency not clear";
+    else if (/PKR/.test(cur) && !rate) skip = "No PKR rate in the sheet header";
+    const sar = /PKR/.test(cur) && rate ? Math.round((amount / rate) * 100) / 100 : amount;
+    out.push({ key: `${tab ?? ""}:${hi + 2 + i}`, tab, sheetRow: hi + 2 + i, date, dateLabel: c[cDate] ?? "", amount, currency: /PKR/.test(cur) ? "PKR" : "SAR", sar, note: note.trim(), skip });
+  });
+  return out;
+}
+
+/** Save money the driver handed over. Skips a row already saved (same driver, date and SAR amount). */
+export async function saveReceived(partnerId: string, rows: ReceivedRow[], rate: number | null): Promise<{ key: string; ok: boolean; message: string }[]> {
+  const out: { key: string; ok: boolean; message: string }[] = [];
+  for (const r of rows) {
+    try {
+      if (r.skip) throw new Error(r.skip);
+      if (!(r.sar > 0)) throw new Error("Amount must be more than 0");
+      const had = await prisma.$queryRawUnsafe<{ n: number }[]>(
+        `SELECT count(*)::int n FROM partner_settlements WHERE partner_id=$1::uuid AND direction='received_from_partner'
+            AND abs(amount - $2::numeric) < 0.01 AND settled_on = COALESCE($3::date, settled_on)`, partnerId, r.sar, r.date);
+      if (had[0]?.n) { out.push({ key: r.key, ok: true, message: "Already saved before" }); continue; }
+      await prisma.$executeRawUnsafe(
+        `INSERT INTO partner_settlements (partner_id, direction, amount, settled_on, note) VALUES ($1::uuid,'received_from_partner',$2::numeric,COALESCE($3::date,current_date),$4)`,
+        partnerId, r.sar, r.date,
+        `Profit received (driver sheet)${r.currency === "PKR" ? `: PKR ${r.amount.toLocaleString("en-US")}${rate ? ` @ ${rate}` : ""}` : ""}${r.note ? ` — ${r.note}` : ""}`.slice(0, 500));
+      out.push({ key: r.key, ok: true, message: "Saved" });
+    } catch (e) {
+      out.push({ key: r.key, ok: false, message: e instanceof Error ? e.message : "Failed" });
+    }
+  }
+  return out;
+}
+
+/** What the CRM says the driver still owes (positive) or is owed (negative), same formula as the Drivers page. */
+export async function driverBalance(partnerId: string): Promise<{ margin: number; received: number; paidOut: number; outstanding: number } | null> {
+  const r = await prisma.$queryRawUnsafe<{ margin: number; received: number; paid_out: number }[]>(
+    `SELECT COALESCE((SELECT SUM((COALESCE(actual_amount_paid,0)-driver_cost-extra_cost)*(100-COALESCE(partner_share_pct,0))/100)
+                        FROM quotations WHERE partner_id=$1::uuid AND NOT COALESCE(is_test,false) AND status::text='completed' AND financial_status='confirmed'),0)::float margin,
+            COALESCE((SELECT SUM(amount) FROM partner_settlements WHERE partner_id=$1::uuid AND direction='received_from_partner'),0)::float received,
+            COALESCE((SELECT SUM(amount) FROM partner_settlements WHERE partner_id=$1::uuid AND direction='paid_to_partner'),0)::float paid_out`, partnerId).catch(() => []);
+  if (!r[0]) return null;
+  return { margin: r[0].margin, received: r[0].received, paidOut: r[0].paid_out, outstanding: r[0].margin - r[0].received + r[0].paid_out };
+}
+
 // ---------- matching ----------
 
 const CITY_ALIASES: Record<string, string> = { qatar: "doha", "abu dhabi": "abudhabi", "al ahsa": "alahsa", alahsa: "alahsa", hofuf: "alahsa", riyad: "riyadh", kafd: "riyadh", damman: "dammam", khobar: "dammam", "al khobar": "dammam", manama: "bahrain", jedda: "jeddah", makkah: "makkah", mecca: "makkah", madinah: "madinah", medina: "madinah" };
@@ -164,7 +257,7 @@ function cityOf(raw: string | null | undefined): string | null {
 export type Candidate = {
   id: string; ref: string; name: string | null; phone: string | null; pickup: string | null; dropoff: string | null;
   trip_date: string | null; price: number | null; status: string; partner_id: string | null; driver_name: string | null;
-  driver_cost: number | null; paid: number; is_complete_name: boolean;
+  driver_cost: number | null; paid: number; is_complete_name: boolean; key?: string;
 };
 
 export type RowPlan = {
@@ -196,7 +289,8 @@ function score(row: SheetRow, c: Candidate): number {
 
 export async function planImport(rows: SheetRow[], partnerId: string | null): Promise<RowPlan[]> {
   const keys = [...new Set(rows.map((r) => r.phoneKey).filter((k) => k.length >= 6))];
-  const cands = keys.length
+  const refs = [...new Set(rows.map((r) => r.ref).filter((x): x is string => !!x))];
+  const cands = keys.length || refs.length
     ? await prisma.$queryRawUnsafe<(Candidate & { key: string })[]>(
         `SELECT q.id::text, q.quote_reference ref, q.customer_name name, q.customer_phone phone, q.pickup_location pickup, q.drop_location dropoff,
                 q.trip_date::text, q.quoted_price::float price, q.status::text, q.partner_id::text, q.driver_name, q.driver_cost::float,
@@ -204,8 +298,9 @@ export async function planImport(rows: SheetRow[], partnerId: string | null): Pr
                 (q.customer_name IS NOT NULL AND q.customer_name !~* '^name missing') is_complete_name,
                 right(regexp_replace(COALESCE(q.customer_phone,''),'\\D','','g'),8) key
            FROM quotations q
-          WHERE NOT COALESCE(q.is_test,false) AND right(regexp_replace(COALESCE(q.customer_phone,''),'\\D','','g'),8) = ANY($1::text[])
-          ORDER BY q.trip_date NULLS LAST`, keys)
+          WHERE NOT COALESCE(q.is_test,false)
+            AND (right(regexp_replace(COALESCE(q.customer_phone,''),'\\D','','g'),8) = ANY($1::text[]) OR upper(q.quote_reference) = ANY($2::text[]))
+          ORDER BY q.trip_date NULLS LAST`, keys, refs)
     : [];
   const leads = keys.length
     ? await prisma.$queryRawUnsafe<{ key: string; ref: string }[]>(
@@ -219,9 +314,11 @@ export async function planImport(rows: SheetRow[], partnerId: string | null): Pr
     : [];
 
   // Greedy: best-scoring (row, ride) pairs first, each ride used by at most one row.
+  // A booking number written in the row's notes wins outright (score 100).
   const pairs: { r: number; c: Candidate; s: number }[] = [];
   rows.forEach((row, r) => {
-    for (const c of cands.filter((x) => x.key === row.phoneKey)) pairs.push({ r, c, s: score(row, c) });
+    for (const c of cands.filter((x) => x.key === row.phoneKey || (row.ref && x.ref?.toUpperCase() === row.ref)))
+      pairs.push({ r, c, s: row.ref && c.ref?.toUpperCase() === row.ref ? 100 : c.key === row.phoneKey ? score(row, c) : 0 });
   });
   pairs.sort((a, b) => b.s - a.s);
   const used = new Set<string>();
@@ -238,6 +335,7 @@ export async function planImport(rows: SheetRow[], partnerId: string | null): Pr
 
   return rows.map((row, r) => {
     const mine = cands.filter((x) => x.key === row.phoneKey);
+    const byRef = row.ref ? cands.find((x) => x.ref?.toUpperCase() === row.ref) : undefined;
     const got = pick.get(r);
     const plan: RowPlan = {
       row, kind: "create", target: null, others: mine.filter((c) => c.id !== got?.c.id),
@@ -259,9 +357,12 @@ export async function planImport(rows: SheetRow[], partnerId: string | null): Pr
       plan.warnings.push("More than one ride of this client fits — pick the right one");
       return plan;
     }
+    if (row.ref && !byRef) plan.warnings.push(`${row.ref} (from the sheet note) is not in the CRM`);
+    if (row.ref && byRef && got?.c.id !== byRef.id) plan.warnings.push(`${row.ref} from the note is already matched to another sheet line`);
     if (got) {
       const c = got.c;
       plan.target = c;
+      if (got.s === 100 && c.key !== row.phoneKey) plan.warnings.push(`Phone in sheet differs from ${c.ref} in the CRM (${c.phone ?? "none"})`);
       const sameDriver = partnerId && c.partner_id === partnerId;
       if (c.partner_id && !sameDriver) {
         plan.kind = "problem";
@@ -271,12 +372,12 @@ export async function planImport(rows: SheetRow[], partnerId: string | null): Pr
       if (c.status === "cancelled") plan.warnings.push("This ride is Cancelled in the CRM");
       if (c.price != null && row.amount != null && Math.abs(c.price - row.amount) >= 1)
         plan.warnings.push(row.vat && c.price > row.amount
-          ? `CRM price SAR ${c.price} includes VAT; sheet says SAR ${row.amount} + VAT. CRM price kept, so CRM profit shows the VAT part too`
+          ? `CRM price SAR ${c.price} includes VAT; sheet says SAR ${row.amount} + VAT. The VAT part is kept out of profit`
           : `CRM price SAR ${c.price} vs sheet SAR ${row.amount}${row.vat ? " + VAT" : ""} — CRM price kept`);
       if (!sameDriver) plan.changes.push("Assign the driver");
       if (c.driver_cost == null || Math.abs((c.driver_cost ?? 0) - (row.driverPrice ?? 0)) >= 1) plan.changes.push(`Driver cost SAR ${row.driverPrice}`);
       if (c.price == null) plan.changes.push(`Set price SAR ${row.amount}`);
-      if (c.paid <= 0) plan.changes.push(`Client paid SAR ${row.amount} (collected by the driver)`);
+      if (c.paid <= 0) plan.changes.push(`Record client paid SAR ${row.amount}`);
       if (c.status !== "completed" && c.status !== "cancelled" && row.dateTo && row.dateTo < new Date().toISOString().slice(0, 10)) plan.changes.push("Mark ride completed (no email)");
       plan.kind = plan.changes.length ? "update" : "done";
       return plan;
@@ -284,7 +385,8 @@ export async function planImport(rows: SheetRow[], partnerId: string | null): Pr
     // No ride of this client fits: add a new ride. Reuse the existing client if the number is known.
     plan.changes.push(plan.clientName ? `New ride for existing client ${plan.clientName}` : "New client + new ride (name missing — add it later)");
     plan.changes.push(`Price SAR ${row.amount}${row.vat ? " (+ VAT noted)" : ""}, driver cost SAR ${row.driverPrice}`);
-    if (row.dateTo && row.dateTo < new Date().toISOString().slice(0, 10)) plan.changes.push("Completed, client paid the driver (no email)");
+    if (row.dateTo && row.dateTo < new Date().toISOString().slice(0, 10)) plan.changes.push("Completed, client paid recorded (no email)");
+    else plan.warnings.push("Ride date not passed yet — saved as booked, not completed");
     if (mine.length) plan.warnings.push(`This client already has ${mine.length} other ride(s) in the CRM: ${mine.map((m) => m.ref).join(", ")}`);
     if (row.dateFrom !== row.dateTo) plan.warnings.push(`Exact day unknown (${row.dateLabel}) — first day used`);
     return plan;
@@ -293,7 +395,7 @@ export async function planImport(rows: SheetRow[], partnerId: string | null): Pr
 
 // ---------- apply ----------
 
-export type ApplyItem = { row: SheetRow; action: "update" | "create"; quotationId?: string | null };
+export type ApplyItem = { row: SheetRow; action: "update" | "create"; quotationId?: string | null; collectedBy?: "driver" | "owner" };
 export type ApplyResult = { line: number; ok: boolean; ref?: string; id?: string; message: string };
 
 async function partnerInfo(partnerId: string) {
@@ -321,23 +423,53 @@ async function assignDriver(id: string, partner: { id: string; name: string; pho
   await logEvent(id, "costs_saved", `driver cost SAR ${cost} (driver sheet import)`);
 }
 
-async function finishMoney(id: string, row: SheetRow, partnerName: string, actor: string) {
-  const q = (await prisma.$queryRawUnsafe<{ status: string; paid: number; price: number | null }[]>(
-    `SELECT q.status::text, q.quoted_price::float price, COALESCE((SELECT SUM(amount) FROM payments WHERE quotation_id=q.id AND voided_at IS NULL),0)::float paid
+async function finishMoney(id: string, row: SheetRow, partner: { id: string; name: string }, collectedBy: "driver" | "owner", actor: string) {
+  const partnerName = partner.name;
+  const q = (await prisma.$queryRawUnsafe<{ status: string; paid: number; price: number | null; ref: string }[]>(
+    `SELECT q.status::text, q.quoted_price::float price, q.quote_reference ref, COALESCE((SELECT SUM(amount) FROM payments WHERE quotation_id=q.id AND voided_at IS NULL),0)::float paid
        FROM quotations q WHERE q.id=$1::uuid`, id))[0];
   if (!q || q.status === "cancelled") return;
   if (q.price == null && row.amount != null) await prisma.$executeRawUnsafe(`UPDATE quotations SET quoted_price=$2::numeric WHERE id=$1::uuid`, id, row.amount);
+  const vat = row.vat ? " — VAT charged on top, not part of profit" : "";
   if (q.paid <= 0 && row.amount) {
-    await recordPayment(id, { amount: row.amount, method: "Other", closes_balance: true, paid_at: row.dateTo ?? null,
-      note: `Collected by ${partnerName} (driver sheet import)${row.vat ? " — VAT charged on top, not part of profit" : ""}` }, actor);
+    await recordPayment(id, collectedBy === "owner"
+      ? { amount: row.amount, method: "Bank transfer", closes_balance: true, paid_at: row.dateTo ?? null, note: `Client paid you directly (driver sheet import)${vat}` }
+      : { amount: row.amount, method: "Other", closes_balance: true, paid_at: row.dateTo ?? null, note: `Collected by ${partnerName} (driver sheet import)${vat}` }, actor);
+  }
+  // VAT is charged on top and is not profit. When the CRM holds the VAT-inclusive amount, keep the VAT part out of the
+  // margin by saving it as an extra cost (only if no extra cost was entered before).
+  if (row.vat && row.amount) {
+    const now = (await prisma.$queryRawUnsafe<{ paid: number; extra: number }[]>(
+      `SELECT COALESCE(actual_amount_paid,0)::float paid, COALESCE(extra_cost,0)::float extra FROM quotations WHERE id=$1::uuid`, id))[0];
+    if (now && now.extra === 0 && now.paid > row.amount + 0.5) {
+      await prisma.$executeRawUnsafe(
+        `UPDATE quotations SET extra_cost=$2::numeric, financial_note=concat_ws(' · ', financial_note, $3::text) WHERE id=$1::uuid`,
+        id, Math.round((now.paid - row.amount) * 100) / 100, `VAT SAR ${Math.round((now.paid - row.amount) * 100) / 100} kept out of profit (driver sheet)`);
+    }
   }
   const today = new Date().toISOString().slice(0, 10);
-  if (q.status !== "completed" && row.dateTo && row.dateTo < today) {
+  let completed = q.status === "completed";
+  if (!completed && row.dateTo && row.dateTo < today) {
     const { error } = await updateQuotationStatus(id, "completed", actor);
     if (error) throw new Error(error);
+    completed = true;
   }
   await prisma.$executeRawUnsafe(
     `UPDATE quotations SET profit = CASE WHEN driver_cost IS NOT NULL THEN COALESCE(actual_amount_paid,0)-driver_cost-extra_cost END WHERE id=$1::uuid`, id);
+  // Client paid the owner: the driver owes nothing on this ride and is owed his driver price. Counting the full fare
+  // against his balance gives exactly that (balance = margin − fare = −driver price). Only for completed rides, because
+  // the balance only counts completed rides. Marked with the ride number so it is never added twice.
+  if (collectedBy === "owner" && completed && row.amount) {
+    const marker = `[ride ${q.ref}]`;
+    const had = await prisma.$queryRawUnsafe<{ n: number }[]>(
+      `SELECT count(*)::int n FROM partner_settlements WHERE partner_id=$1::uuid AND position($2 in COALESCE(note,'')) > 0`, partner.id, marker);
+    if (!had[0]?.n) {
+      await prisma.$executeRawUnsafe(
+        `INSERT INTO partner_settlements (partner_id, direction, amount, settled_on, note) VALUES ($1::uuid,'received_from_partner',$2::numeric,COALESCE($3::date,current_date),$4)`,
+        partner.id, row.amount, row.dateTo ?? null,
+        `${marker} Client paid you SAR ${row.amount} directly, so ${partnerName} is owed his driver price SAR ${row.driverPrice} for this ride (not cash from him).`);
+    }
+  }
 }
 
 export async function applyImport(partnerId: string, items: ApplyItem[], actor: string): Promise<ApplyResult[]> {
@@ -379,7 +511,7 @@ export async function applyImport(partnerId: string, items: ApplyItem[], actor: 
       }
       if (!id) throw new Error("No ride chosen");
       await assignDriver(id, partner, row.driverPrice, actor);
-      await finishMoney(id, row, partner.name, actor);
+      await finishMoney(id, row, partner, it.collectedBy ?? row.collectedBy ?? "driver", actor);
       if (!ref) ref = (await prisma.$queryRawUnsafe<{ r: string }[]>(`SELECT quote_reference r FROM quotations WHERE id=$1::uuid`, id))[0]?.r;
       out.push({ line: row.line, ok: true, ref, id, message: it.action === "create" ? "Added" : "Updated" });
     } catch (e) {
