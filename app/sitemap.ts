@@ -97,7 +97,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // Arabic Makkah hub + Ziyarat (hreflang pairs of the English pages).
-  const arMakkahItems = ["/ar/locations/makkah", "/ar/services/makkah-ziyarat", "/ar/locations/madinah", "/ar/locations/jeddah", "/ar/services/corporate", "/ar/locations/dammam", "/ar/locations/jubail", "/ar/locations/yanbu", "/ar/locations/riyadh", "/ar/services/madinah-ziyarat", "/ar/locations/jeddah/private-driver", "/ar/locations/riyadh/private-driver"].map((p) => ({
+  const arMakkahItems = ["/ar/locations/makkah", "/ar/services/makkah-ziyarat", "/ar/locations/madinah", "/ar/locations/jeddah", "/ar/services/corporate", "/ar/locations/dammam", "/ar/locations/jubail", "/ar/locations/yanbu", "/ar/locations/riyadh", "/ar/services/madinah-ziyarat", "/ar/locations/jeddah/private-driver", "/ar/locations/riyadh/private-driver", "/ar/services/vip-transportation"].map((p) => ({
     url: `${DOMAIN}${p}`,
     changeFrequency: "weekly" as const,
     priority: 0.8,

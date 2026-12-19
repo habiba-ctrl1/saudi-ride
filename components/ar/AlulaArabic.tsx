@@ -524,9 +524,9 @@ const ALULA_HUB: ArChildHub = {
   relatedHeading: "ذو صلة في العلا", allLabel: "كل خيارات النقل في العلا", navLabel: "صفحات أخرى عن العلا",
 };
 
-export function AlulaChildPageAr({ page, hub = ALULA_HUB }: { page: ArChildPage; hub?: ArChildHub }) {
+export function AlulaChildPageAr({ page, hub = ALULA_HUB, path: pathOverride }: { page: ArChildPage; hub?: ArChildHub; /** Page path when it does not sit under hub.path (2026-12-19: /ar/services/vip-transportation). */ path?: string }) {
   const HUB = hub.path;
-  const path = `${HUB}/${page.slug}`;
+  const path = pathOverride ?? `${HUB}/${page.slug}`;
   const alulaImg = hub === ALULA_HUB ? CHILD_IMAGE[page.slug] : undefined;
   const hero = hub.image ?? (alulaImg ? { src: alulaImg.src, alt: alulaImg.altAr } : undefined);
   const service: Record<string, unknown> = {

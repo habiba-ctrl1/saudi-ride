@@ -270,6 +270,11 @@ export const DESTINATION_GROUPS: { id: string; label: string; intro: string; ite
       { slug: "riyadh-to-jeddah", name: "Jeddah", purpose: "Cross-Kingdom to the Red Sea" },
       { slug: "riyadh-to-alula", name: "AlUla", purpose: "Hegra & heritage trips" },
       { slug: "riyadh-to-neom", name: "NEOM", purpose: "Project & site travel" },
+      { slug: "riyadh-to-alkharj", name: "Al Kharj", purpose: "Short trip, same-day return" },
+      { slug: "riyadh-to-hafar-al-batin", name: "Hafar Al Batin", purpose: "North-east, one way or return" },
+      { slug: "riyadh-to-albaha", name: "Al Baha", purpose: "Sarawat mountains, family trips" },
+      { slug: "riyadh-to-sakaka", name: "Sakaka", purpose: "Al Jouf region" },
+      { slug: "riyadh-to-arar", name: "Arar", purpose: "Northern Borders region" },
     ],
   },
   {
@@ -282,6 +287,7 @@ export const DESTINATION_GROUPS: { id: string; label: string; intro: string; ite
       { slug: "riyadh-to-kuwait", name: "Kuwait City", purpose: "Northern GCC corridor" },
       { slug: "riyadh-to-abudhabi", name: "Abu Dhabi, UAE", purpose: "Long-distance business trips" },
       { slug: "riyadh-to-dubai", name: "Dubai, UAE", purpose: "Car with driver to Dubai" },
+      { slug: "riyadh-to-muscat", name: "Muscat, Oman", purpose: "Via the Empty Quarter crossing" },
     ],
   },
   {

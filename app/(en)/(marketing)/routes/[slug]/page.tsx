@@ -115,6 +115,49 @@ const LEAD_FORM_CONFIG: Record<string, { heading: string; blurb: string; pickup:
     pickup: "Riyadh",
     dropoff: "Abha",
   },
+  // Added 2026-12-19 (Riyadh plan).
+  "riyadh-to-albaha": {
+    heading: "Get your Riyadh to Al Baha quote",
+    blurb:
+      "Send your Riyadh pickup, the town or hotel in the Al Baha region, the date, and how many people and bags. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Riyadh",
+    dropoff: "Al Baha",
+  },
+  "riyadh-to-hafar-al-batin": {
+    heading: "Get your Riyadh to Hafar Al Batin quote",
+    blurb:
+      "Send your Riyadh pickup, your address in Hafar Al Batin, the date, and whether you need the car back. We confirm one fixed fare on WhatsApp before you book.",
+    pickup: "Riyadh",
+    dropoff: "Hafar Al Batin",
+  },
+  "riyadh-to-arar": {
+    heading: "Get your Riyadh to Arar quote",
+    blurb:
+      "Send your Riyadh pickup, your address in Arar, the date and your preferred departure time, and how many people and bags. We confirm one fixed fare on WhatsApp before you book.",
+    pickup: "Riyadh",
+    dropoff: "Arar",
+  },
+  "riyadh-to-sakaka": {
+    heading: "Get your Riyadh to Sakaka quote",
+    blurb:
+      "Send your Riyadh pickup, your address in Sakaka or elsewhere in Al Jouf, the date, and how many people and bags. We confirm one fixed fare on WhatsApp before you book.",
+    pickup: "Riyadh",
+    dropoff: "Sakaka",
+  },
+  "riyadh-to-alkharj": {
+    heading: "Get your Riyadh to Al Kharj quote",
+    blurb:
+      "Send your Riyadh pickup, your address in Al Kharj, the time, and whether you want a same-day return. We confirm one fixed fare on WhatsApp before you book.",
+    pickup: "Riyadh",
+    dropoff: "Al Kharj",
+  },
+  "riyadh-to-muscat": {
+    heading: "Get your Riyadh to Muscat quote",
+    blurb:
+      "Send your Riyadh pickup, your address in Muscat, the date, every passenger's nationality and how many bags. We confirm the route, the border plan and one fixed fare on WhatsApp before you book.",
+    pickup: "Riyadh",
+    dropoff: "Muscat",
+  },
   "buraydah-to-riyadh": {
     heading: "Get your Buraydah to Riyadh quote",
     blurb:
@@ -1516,6 +1559,104 @@ const ROUTE_CONTENT: Record<string, { tldr: string; tldrFacts: { label: string; 
       { question: "How do I pay, and can I cancel?", answer: "You can pay cash to the driver or by bank transfer, and an electronic receipt is available on request. Cancellation is free up to 24 hours before pickup." },
     ],
   },
+  // Added 2026-12-19 (Riyadh plan). Figures match routes.ts and its source comment.
+  // No fare, no road number, no border-time promise.
+  "riyadh-to-albaha": {
+    tldr: "A private car from Riyadh to Al Baha is about 900 km by road, around 10 to 11 hours of driving, south-west to the Sarawat mountains. The driver collects you from your home or hotel in Riyadh and takes you to Al Baha city or another town in the region, with rest and prayer stops planned with you. The car is for your party only and the fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~900 km" },
+      { label: "Driving time", value: "~10–11 hours + stops" },
+      { label: "Drop-off", value: "Al Baha city · region towns" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Al Baha from Riyadh by road?", answer: "About 900 km, which route planners put at around 10 to 11 hours of driving. With rest, meal and prayer stops, plan on a full day on the road." },
+      { question: "Is a private car better than flying to Al Baha?", answer: "Flying is faster for one or two people with light bags. A private car suits families, groups and heavy luggage, and it goes door to door with no airport transfers at either end." },
+      { question: "Can you drop us outside Al Baha city?", answer: "Yes. Give us the exact town, village or hotel in the Al Baha region when you ask for a quote and the driver takes you there." },
+      { question: "Which car suits a family of seven?", answer: "A GMC Yukon XL seats up to seven with luggage, and a Hyundai Staria suits larger families, through our partner network. Tell us the number of people and bags and we confirm the car for your date." },
+      { question: "Can we split the trip with an overnight stop?", answer: "If you would rather not do the whole drive in one day, say so when you ask for a quote and we plan it with you." },
+    ],
+  },
+  "riyadh-to-hafar-al-batin": {
+    tldr: "A private car from Riyadh to Hafar Al Batin is about 505 km by road and roughly 6 hours of driving, north-east towards the Kuwait and Iraq borders. The driver collects you anywhere in Riyadh and takes you door to door, one way or with a return trip. The fare for the whole car is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~505 km" },
+      { label: "Driving time", value: "~6 hours" },
+      { label: "Booked as", value: "One way or return" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Hafar Al Batin from Riyadh?", answer: "About 505 km by road, roughly 6 hours of driving, plus any rest and prayer stops you want." },
+      { question: "Can I book the return from Hafar Al Batin to Riyadh too?", answer: "Yes. Book both legs together or the return on its own; tell us the dates and times and we quote each leg." },
+      { question: "Can you pick up from King Khalid International Airport?", answer: "Yes. Share your flight number and the driver meets you at arrivals in Riyadh, then drives straight to Hafar Al Batin." },
+      { question: "Which cars are available?", answer: "Executive sedans for one to three people, and a GMC Yukon XL or Hyundai Staria for families and groups with luggage, through our partner network. The car is confirmed for your date when we quote." },
+      { question: "Can my company book regular trips?", answer: "Yes. Email the company name, the dates and the number of trips and the quote comes back in writing." },
+    ],
+  },
+  "riyadh-to-arar": {
+    tldr: "A private car from Riyadh to Arar, capital of the Northern Borders region, is about 1,060 km by road, around 11 to 11.5 hours of driving. That is a full day on the road, so the driver agrees the departure time and the rest and prayer stops with you before you set off. The car is yours alone, door to door, with one fixed fare on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~1,060 km" },
+      { label: "Driving time", value: "~11–11.5 hours + stops" },
+      { label: "Region", value: "Northern Borders" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Arar from Riyadh by car?", answer: "About 1,060 km, which route planners put at around 11 to 11.5 hours of driving. With stops it is a full day, so an early start is best." },
+      { question: "Why take a private car instead of flying to Arar?", answer: "Flying is quicker for one person travelling light. A car makes sense for families, groups, heavy luggage or when you want to leave from your door at your own time." },
+      { question: "Can we stop on the way?", answer: "Yes. Rest, meal and prayer stops are part of a drive this long. Tell us any stop you want and we include it in the plan." },
+      { question: "Can we split the trip with an overnight stop?", answer: "If you would rather not do the whole drive in one day, say so when you ask for a quote and we plan it with you." },
+      { question: "Which car do you recommend for a long drive?", answer: "For comfort over a full day, a GMC Yukon XL or a Hyundai Staria for families, or an executive sedan for one to three people, through our partner network. The car is confirmed when we quote." },
+    ],
+  },
+  "riyadh-to-sakaka": {
+    tldr: "A private car from Riyadh to Sakaka, capital of the Al Jouf region, is about 870 km by road, a full day of driving north-west. The driver collects you in Riyadh and takes you door to door to Sakaka or nearby towns such as Dumat Al Jandal, with rest and prayer stops planned with you. The fare for the whole car is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~870 km" },
+      { label: "Trip", value: "A full day on the road" },
+      { label: "Drop-off", value: "Sakaka · Al Jouf towns" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Sakaka from Riyadh?", answer: "About 870 km by road. With rest and prayer stops it is a full day, so most travellers leave early in the morning." },
+      { question: "Can you drop us in Dumat Al Jandal or elsewhere in Al Jouf?", answer: "Yes. Give us the exact town or address when you ask for a quote and the driver takes you there." },
+      { question: "Is a private car better than flying to Al Jouf?", answer: "For one person with light bags, flying is quicker. A private car suits families, groups and heavy luggage, and saves the airport transfers at both ends." },
+      { question: "Can we split the trip with an overnight stop?", answer: "If you would rather not do the whole drive in one day, say so when you ask for a quote and we plan it with you." },
+      { question: "Which cars are available?", answer: "Executive sedans, a GMC Yukon XL for up to seven with luggage, and a Hyundai Staria for larger families, through our partner network. The car is confirmed for your date when we quote." },
+    ],
+  },
+  "riyadh-to-alkharj": {
+    tldr: "A private car from Riyadh to Al Kharj is about 100 km south-east, roughly 1 hour 15 minutes to 1 hour 30 minutes depending on traffic and where in Riyadh you start. Book it one way, or keep the car for a same-day return after your visit, appointment or meeting. The fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~100 km" },
+      { label: "Time", value: "~1 hr 15 – 1 hr 30" },
+      { label: "Booked as", value: "One way or same-day return" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How long is the drive from Riyadh to Al Kharj?", answer: "About 100 km, roughly 1 hour 15 minutes to 1 hour 30 minutes. Rush hour on the way out of Riyadh can add to that." },
+      { question: "Can the driver wait and bring me back the same day?", answer: "Yes. Tell us when you want to leave Riyadh and roughly when you expect to head back, and we quote the whole return trip as one fare." },
+      { question: "Can you pick up from King Khalid International Airport?", answer: "Yes. Share your flight number and the driver meets you at arrivals and drives straight to Al Kharj." },
+      { question: "Which car should I book?", answer: "A sedan for up to three people, or a GMC Yukon XL or Hyundai Staria for families and groups, through our partner network. The car is confirmed for your date when we quote." },
+      { question: "Can my company book regular trips between Riyadh and Al Kharj?", answer: "Yes. Email the company name, the dates and the number of trips and the quote comes back in writing." },
+    ],
+  },
+  "riyadh-to-muscat": {
+    tldr: "A private car from Riyadh to Muscat is about 1,300 km by road, around 14 to 15 hours of driving plus border time. The direct land route between Saudi Arabia and Oman is the Empty Quarter road to the Rub' Al Khali crossing, with Ramlat Khaylah on the Omani side; we confirm the exact route and border plan with your quote. Vehicle border fees are included in the fixed fare. Every passenger needs their own valid passport and permission to enter Oman.",
+    tldrFacts: [
+      { label: "Distance", value: "~1,300 km" },
+      { label: "Driving time", value: "~14–15 hours + border" },
+      { label: "Border", value: "Rub' Al Khali – Ramlat Khaylah" },
+      { label: "Fare", value: "On WhatsApp, border fees included" },
+    ],
+    faqs: [
+      { question: "How far is Muscat from Riyadh by road?", answer: "About 1,300 km, which route planners put at around 14 to 15 hours of driving, plus time at the border. It is a long trip, so we plan the departure time and stops with you." },
+      { question: "Which border do you cross between Saudi Arabia and Oman?", answer: "The direct land link is the Empty Quarter road to the Rub' Al Khali border crossing, with Ramlat Khaylah on the Omani side. We confirm the route and border plan when we quote." },
+      { question: "What documents do I need?", answer: "Each passenger needs a valid passport and permission to enter Oman, and residents of Saudi Arabia need the right exit and re-entry papers. We do not arrange visas, so check official sources before you travel." },
+      { question: "Are border fees included?", answer: "Yes. Vehicle border crossing fees are included in the fixed fare." },
+      { question: "Can we split the trip with an overnight stop?", answer: "If you would rather not do the whole drive in one day, say so when you ask for a quote and we plan it with you." },
+    ],
+  },
   // Added 2026-12-14. Mirrors riyadh-to-buraydah (350 km, ~3 h 10 min).
   "buraydah-to-riyadh": {
     tldr: "A private car from Buraydah to Riyadh is about 350 km and takes roughly 3 hours 10 minutes south on the highway. The driver collects you in Buraydah, Unaizah or at Prince Naif bin Abdulaziz International Airport (ELQ) and takes you to your Riyadh office, hotel, home or King Khalid International Airport. One way or a same-day return, with the fare fixed on WhatsApp before you book.",
@@ -2703,6 +2844,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "riyadh-to-dammam": "Riyadh to Dammam Taxi | Private Car & Chauffeur",
     // 2026-12-14: new page; GSC shows "jubail to riyadh taxi fare / price" with no page to answer it.
     "riyadh-to-abha": "Riyadh to Abha Private Car — 950 km, GMC or Sedan",
+    // 2026-12-19 new Riyadh routes.
+    "riyadh-to-albaha": "Riyadh to Al Baha Private Car — About 900 km, Door to Door",
+    "riyadh-to-hafar-al-batin": "Riyadh to Hafar Al Batin Private Car — About 505 km",
+    "riyadh-to-arar": "Riyadh to Arar Private Car — About 1,060 km, Door to Door",
+    "riyadh-to-sakaka": "Riyadh to Sakaka (Al Jouf) Private Car — About 870 km",
+    "riyadh-to-alkharj": "Riyadh to Al Kharj Taxi & Private Car — About 100 km",
+    "riyadh-to-muscat": "Riyadh to Muscat by Road — Private Car to Oman, ~1,300 km",
     "buraydah-to-riyadh": "Buraydah to Riyadh Private Car — 350 km, Same-Day Return",
     "dammam-to-alahsa": "Dammam to Al Ahsa Private Car — 155 km, From DMM & Khobar",
     "abha-to-riyadh": "Abha to Riyadh Private Car — 950 km, GMC or Sedan",
@@ -2798,6 +2946,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "riyadh-to-taif": "Private car from Riyadh to Taif — about 785 km on Highway 40, roughly 8 hours, door to door with rest stops. One fixed fare agreed on WhatsApp before booking.",
     "riyadh-to-dammam": "Private Riyadh to Dammam transfer by sedan, SUV or van. Fixed fare agreed on WhatsApp before booking. Free cancellation up to 24 hours before pickup.",
     "riyadh-to-abha": "Riyadh to Abha by private car: about 950 km, 8 hours of driving plus stops. Door to door to Abha, Khamis Mushait or Al Soudah. Fixed fare on WhatsApp.",
+    "riyadh-to-albaha": "Riyadh to Al Baha by private car: about 900 km, 10–11 hours of driving plus stops. Door to door to Al Baha city or region towns. Fixed fare on WhatsApp.",
+    "riyadh-to-hafar-al-batin": "Riyadh to Hafar Al Batin by private car: about 505 km, roughly 6 hours. One way or return, door to door, sedan or GMC. Fixed fare on WhatsApp.",
+    "riyadh-to-arar": "Riyadh to Arar by private car: about 1,060 km, a full day on the road with rest and prayer stops. Door to door, one fixed fare on WhatsApp.",
+    "riyadh-to-sakaka": "Riyadh to Sakaka and Al Jouf by private car: about 870 km, a full day on the road. Door to door to Sakaka or Dumat Al Jandal. Fixed fare on WhatsApp.",
+    "riyadh-to-alkharj": "Riyadh to Al Kharj by private car: about 100 km, around 1 hr 15–1 hr 30. One way or a same-day return, sedan or GMC. Fixed fare on WhatsApp.",
+    "riyadh-to-muscat": "Riyadh to Muscat, Oman by private car: about 1,300 km via the Empty Quarter crossing. Border fees included, door to door, fixed fare on WhatsApp.",
     "buraydah-to-riyadh": "Buraydah to Riyadh private car from Buraydah, Unaizah or Qassim airport: about 350 km, 3 hours 10 minutes. One way or same-day return, fixed fare on WhatsApp.",
     "dammam-to-alahsa": "Dammam to Al Ahsa private car from Dammam, Al Khobar or DMM airport to Hofuf and Mubarraz: about 155 km, 1 hour 45 minutes. Fixed fare on WhatsApp.",
     "abha-to-riyadh": "Abha to Riyadh private car from Abha, Khamis Mushait or Al Soudah: about 950 km, 8 hours of driving plus stops. Door to door, fixed fare on WhatsApp.",
