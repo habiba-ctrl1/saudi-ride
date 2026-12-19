@@ -1817,15 +1817,15 @@ const ROUTE_CONTENT: Record<string, { tldr: string; tldrFacts: { label: string; 
     ],
   },
   "dammam-to-hafar-al-batin": {
-    tldr: "A private car from Dammam to Hafar Al Batin is about 485 km by road, around 5 to 5.5 hours of driving north-west. The driver collects you from Dammam, Al Khobar or Dhahran and takes you door to door to Hafar Al Batin or King Khalid Military City, one way or with a return. The fare for the whole car is fixed on WhatsApp before you book.",
+    tldr: "A private car from Dammam to Hafar Al Batin is about 485 km by road, around 5.5 to 6 hours of driving north-west. The driver collects you from Dammam, Al Khobar or Dhahran and takes you door to door to Hafar Al Batin or King Khalid Military City, one way or with a return. The fare for the whole car is fixed on WhatsApp before you book.",
     tldrFacts: [
       { label: "Distance", value: "~485 km" },
-      { label: "Driving time", value: "~5–5.5 hours" },
+      { label: "Driving time", value: "~5.5–6 hours" },
       { label: "Booked as", value: "One way or return" },
       { label: "Fare", value: "On WhatsApp" },
     ],
     faqs: [
-      { question: "How far is Hafar Al Batin from Dammam?", answer: "About 485 km by road, around 5 to 5.5 hours of driving, plus any rest and prayer stops you want." },
+      { question: "How far is Hafar Al Batin from Dammam?", answer: "About 485 km by road, around 5.5 to 6 hours of driving, plus any rest and prayer stops you want." },
       { question: "Can you drop us at King Khalid Military City?", answer: "We drive to the address or gate you give us. Entry to a military site is arranged by your host, so give us the meeting point when you ask for a quote." },
       { question: "Can I book the return to Dammam too?", answer: "Yes. Book both legs together or the return on its own. Tell us the dates and times and we quote each leg." },
       { question: "Can you pick up from King Fahd International Airport?", answer: "Yes. Share your flight number and the driver meets you at DMM arrivals, then drives straight to Hafar Al Batin." },
@@ -3206,7 +3206,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "dammam-to-abha": "Dammam to Abha by private car: about 1,350 km to Abha, Khamis Mushait or Al Soudah, with stops planned with you. One fixed fare on WhatsApp.",
     "dammam-to-taif": "Dammam to Taif by private car: about 1,200 km, 11–12 hours of driving, door to door to Taif, Al Hada or Al Shafa. Fixed fare on WhatsApp.",
     "dammam-to-tabuk": "Dammam to Tabuk by private car: about 1,630 km, usually two days with an overnight stop. Door to door for families and luggage. Fare on WhatsApp.",
-    "dammam-to-hafar-al-batin": "Dammam to Hafar Al Batin taxi: private car, about 485 km, 5–5.5 hours, one way or return, door to door. Fixed fare on WhatsApp.",
+    "dammam-to-hafar-al-batin": "Dammam to Hafar Al Batin taxi: private car, about 485 km, 5.5–6 hours, one way or return, door to door. Fixed fare on WhatsApp.",
     "buraydah-to-riyadh": "Buraydah to Riyadh private car from Buraydah, Unaizah or Qassim airport: about 350 km, 3 hours 10 minutes. One way or same-day return, fixed fare on WhatsApp.",
     "dammam-to-alahsa": "Dammam to Al Ahsa private car from Dammam, Al Khobar or DMM airport to Hofuf and Mubarraz: about 155 km, 1 hour 45 minutes. Fixed fare on WhatsApp.",
     "abha-to-riyadh": "Abha to Riyadh private car from Abha, Khamis Mushait or Al Soudah: about 950 km, 8 hours of driving plus stops. Door to door, fixed fare on WhatsApp.",
