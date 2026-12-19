@@ -183,7 +183,7 @@ export function DammamHub({ name, nameAr }: { name: string; nameAr: string }) {
 
         {/* ─── CORRIDORS ────────────────────────────────────────── */}
         <section id="destinations" aria-labelledby="routes-heading" className="scroll-mt-24">
-          <SectionHeader id="routes-heading" eyebrow="Popular routes" title="Bahrain, Qatar, Riyadh and beyond from Dammam" intro="Every route has its own page and quote form. Distances and drive times are approximate and come from the same route data as the route pages." />
+          <SectionHeader id="routes-heading" eyebrow="Popular routes" title="Taxi from Dammam to Jubail, Bahrain, Qatar, Riyadh and across the Kingdom" intro="Every route has its own page and quote form, from the hour to Jubail to two-day drives to Madinah, Abha or Tabuk. Distances and drive times are approximate and come from the same route data as the route pages." />
           <ol className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {corridors.map((c) => (
               <li key={c.slug} className="group relative overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#16A34A]/40 hover:shadow-[0_14px_30px_-20px_rgba(15,23,42,0.45)] focus-within:border-[#16A34A]">

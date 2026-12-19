@@ -27,6 +27,7 @@ export const KH_MANAMA = routeFact("alkhobar-to-manama")!;
 export const D_DOHA = routeFact("dammam-to-doha")!;
 export const D_RIYADH = routeFact("dammam-to-riyadh")!;
 export const D_KUWAIT = routeFact("dammam-to-kuwait")!;
+export const D_JUBAIL = routeFact("dammam-to-jubail")!;
 
 const REF = "\n(ref: dammam-hub)";
 
@@ -162,6 +163,14 @@ export const DAMMAM_CORRIDORS: { slug: string; label: string; note: string }[] =
   { slug: "dammam-to-jeddah", label: "Dammam → Jeddah", note: "Coast to coast across the Kingdom." },
   { slug: "jeddah-to-dammam", label: "Jeddah → Dammam", note: "The reverse cross-Kingdom drive." },
   { slug: "dammam-to-makkah", label: "Dammam → Makkah", note: "For Umrah travellers starting in the east." },
+  // Added 2026-12-19 (Dammam plan): routes with measured demand that had no page.
+  { slug: "dammam-to-jubail", label: "Dammam → Jubail", note: "About an hour north to Jubail City or the Industrial City." },
+  { slug: "jubail-to-dammam", label: "Jubail → Dammam", note: "From your Jubail home, camp or site gate to Dammam or Khobar." },
+  { slug: "dammam-to-madinah", label: "Dammam → Madinah", note: "A full day west to your hotel near the Prophet's Mosque." },
+  { slug: "dammam-to-abha", label: "Dammam → Abha", note: "To the Asir mountains, often split over two days." },
+  { slug: "dammam-to-taif", label: "Dammam → Taif", note: "To Taif, Al Hada or Al Shafa, or on towards Makkah." },
+  { slug: "dammam-to-tabuk", label: "Dammam → Tabuk", note: "Across the Kingdom, usually with an overnight stop." },
+  { slug: "dammam-to-hafar-al-batin", label: "Dammam → Hafar Al Batin", note: "North-west, one way or with a return." },
 ];
 
 /* ─── Hub: vehicle fit ──────────────────────────────────────────────── */
@@ -222,6 +231,7 @@ export const DAMMAM_HUB_FAQS: { question: string; answer: string; category: stri
   { category: "Hourly", question: "Can I hire a driver by the hour in Dammam or Al Khobar?", answer: "Yes. Book a car and driver for a block of hours or a full day — the driver waits between stops. Send the date, start time, hours and rough stops, and the fare is agreed before booking." },
   { category: "Bahrain", question: "Can you take us from Dammam or Al Khobar to Bahrain?", answer: `Yes. Dammam to Manama is about ${D_MANAMA.km} km and Al Khobar to Manama about ${KH_MANAMA.km} km over the King Fahd Causeway. The vehicle's crossing fee is included; passengers bring their own passports and entry documents.` },
   { category: "Qatar", question: "Can I go from Dammam to Doha by car?", answer: `Yes. It is about ${D_DOHA.km} km through the Salwa border. The vehicle's border fees are included in the fare; visas and entry are each passenger's own.` },
+  { category: "Jubail", question: "How far is Jubail from Dammam, and can I book a taxi there?", answer: `Jubail is about ${D_JUBAIL.km} km north of Dammam, roughly an hour by car. Book a private car one way, as a same-day return or as regular runs; give the company and site name if you are going to a plant or camp gate.` },
   { category: "Business", question: "Can you pick up visitors for Aramco, KFUPM or Jubail sites?", answer: "Yes — send the host company, gate or building and the meeting time. Site access is arranged by your host; the driver uses those details to plan the pickup point. We are not affiliated with any of these organisations." },
   { category: "Corporate", question: "Can my company get a written quote and invoice?", answer: `Yes. Email the trips, dates and passengers for a written quote. ${CORPORATE_INVOICE_LINE}` },
   { category: "Vehicles", question: "Which cars are available in the Eastern Province?", answer: "Sedans, full-size SUVs such as the GMC Yukon XL, vans, coasters and luxury cars including the Mercedes S-Class are available through our partner network. The exact vehicle is confirmed for your date and group size when we quote." },

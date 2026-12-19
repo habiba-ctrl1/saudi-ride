@@ -135,6 +135,14 @@ export const AR_DAMMAM_HUB: ArHubConfig = {
     { slug: "dammam-to-doha", label: "الدمام ← الدوحة", note: "براً عبر منفذ سلوى." },
     { slug: "doha-to-dammam", label: "الدوحة ← الدمام", note: "العودة من قطر." },
     { slug: "riyadh-to-dammam", label: "الرياض ← الدمام", note: "من أي عنوان في الرياض." },
+    // Added 2026-12-19 (Dammam plan).
+    { slug: "dammam-to-jubail", label: "الدمام ← الجبيل", note: "نحو ساعة إلى الجبيل والمدينة الصناعية." },
+    { slug: "jubail-to-dammam", label: "الجبيل ← الدمام", note: "من الجبيل إلى الدمام أو الخبر أو الظهران." },
+    { slug: "dammam-to-madinah", label: "الدمام ← المدينة المنورة", note: "يوم كامل إلى فندقك قرب المسجد النبوي." },
+    { slug: "dammam-to-abha", label: "الدمام ← أبها", note: "إلى جبال عسير، وغالباً على يومين." },
+    { slug: "dammam-to-taif", label: "الدمام ← الطائف", note: "إلى الطائف والهدا والشفا." },
+    { slug: "dammam-to-tabuk", label: "الدمام ← تبوك", note: "رحلة طويلة مع مبيت في الطريق." },
+    { slug: "dammam-to-hafar-al-batin", label: "الدمام ← حفر الباطن", note: "ذهاباً أو ذهاباً وعودة." },
   ],
   compare: {
     heading: "سيارة مع سائق ليوم كامل أم مشوار لكل موعد؟",
@@ -177,6 +185,9 @@ export const AR_DAMMAM_HUB: ArHubConfig = {
     { href: arRouteHref("dammam-airport-to-bahrain"), label: "مطار الدمام إلى البحرين" },
     { href: arRouteHref("alkhobar-to-doha"), label: "من الخبر إلى الدوحة" },
     { href: arRouteHref("dammam-to-alahsa"), label: "من الدمام إلى الأحساء" },
+    { href: arRouteHref("dammam-to-jubail"), label: "تاكسي من الدمام إلى الجبيل" },
+    { href: arRouteHref("dammam-to-madinah"), label: "من الدمام إلى المدينة المنورة" },
+    { href: arRouteHref("dammam-to-abha"), label: "من الدمام إلى أبها" },
     // 2026-12-14: Rampify/GSC list these three Arabic cross-border pages as
     // unknown to Google; this hub is their closest parent. Direct /ar paths
     // because arRouteHref only knows AR_ROUTE_CONTENT, not the cross-border set.

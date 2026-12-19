@@ -158,6 +158,56 @@ const LEAD_FORM_CONFIG: Record<string, { heading: string; blurb: string; pickup:
     pickup: "Riyadh",
     dropoff: "Muscat",
   },
+  // Added 2026-12-19 (Dammam plan).
+  "dammam-to-jubail": {
+    heading: "Get your Dammam to Jubail quote",
+    blurb:
+      "Send your Dammam, Al Khobar or Dhahran pickup, where in Jubail you are going (Jubail City, Industrial City or a site gate), the time, and whether you need a return. We confirm one fixed fare on WhatsApp before you book.",
+    pickup: "Dammam",
+    dropoff: "Jubail",
+  },
+  "jubail-to-dammam": {
+    heading: "Get your Jubail to Dammam quote",
+    blurb:
+      "Send your pickup in Jubail (home, camp, hotel or site gate), your address in Dammam, Al Khobar or Dhahran, the time, and whether you need a return. We confirm one fixed fare on WhatsApp before you book.",
+    pickup: "Jubail",
+    dropoff: "Dammam",
+  },
+  "dammam-to-madinah": {
+    heading: "Get your Dammam to Madinah quote",
+    blurb:
+      "Send your pickup in Dammam, Al Khobar or Dhahran, your hotel in Madinah, the date, and how many people and bags. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Dammam",
+    dropoff: "Madinah",
+  },
+  "dammam-to-abha": {
+    heading: "Get your Dammam to Abha quote",
+    blurb:
+      "Send your Eastern Province pickup, where in Asir you are going (Abha city, Khamis Mushait or Al Soudah), the date, and how many people and bags. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Dammam",
+    dropoff: "Abha",
+  },
+  "dammam-to-taif": {
+    heading: "Get your Dammam to Taif quote",
+    blurb:
+      "Send your pickup in Dammam, Al Khobar or Dhahran, your address or hotel in Taif, the date, and how many people and bags. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Dammam",
+    dropoff: "Taif",
+  },
+  "dammam-to-tabuk": {
+    heading: "Get your Dammam to Tabuk quote",
+    blurb:
+      "Send your Eastern Province pickup, your address in Tabuk, the date, how many people and bags, and whether you want an overnight stop on the way. We confirm the plan and one fixed fare on WhatsApp before you book.",
+    pickup: "Dammam",
+    dropoff: "Tabuk",
+  },
+  "dammam-to-hafar-al-batin": {
+    heading: "Get your Dammam to Hafar Al Batin quote",
+    blurb:
+      "Send your pickup in Dammam, Al Khobar or Dhahran, your address in Hafar Al Batin or King Khalid Military City, the date, and whether you need the car back. We confirm one fixed fare on WhatsApp before you book.",
+    pickup: "Dammam",
+    dropoff: "Hafar Al Batin",
+  },
   "buraydah-to-riyadh": {
     heading: "Get your Buraydah to Riyadh quote",
     blurb:
@@ -747,6 +797,15 @@ Thank you.`,
     waPrefill: `Salam! Corporate transfer enquiry — Jubail to Riyadh.\n• Company: \n• Pickup (camp / hotel / site gate): \n• Riyadh drop-off (office / hotel / RUH flight): \n• Trip(s) & dates: \n• Passengers & equipment: \n• Vehicle (Executive sedan / SUV / Van): \n• Email (for written quote): \n• Invoicing needed (VAT / PO)? : `,
     emailSubject: "Corporate transfer RFQ — Jubail to Riyadh",
     emailBody: `Hello Taxi Saudi Arabia team,\n\nWe'd like a written quote for corporate transfers between Jubail and Riyadh.\n\n• Company name: \n• Contact name & role: \n• Pickup in Jubail (camp / hotel / site): \n• Riyadh drop-off: \n• Trip(s) & dates: \n• Passengers per trip: \n• Vehicle preference (Executive sedan / SUV / Van): \n• VAT number: \n• PO reference: \n\nPlease confirm invoicing details and a fixed fare before booking.\n\nThank you.`,
+  },
+  // Added 2026-12-19 (Dammam plan).
+  "dammam-to-jubail": {
+    heading: "Moving staff or visitors between Dammam and Jubail?",
+    intro:
+      "Companies with people in Jubail Industrial City and offices or hotels in Dammam, Al Khobar or Dhahran can get a written quote by email: executive sedans, full-size SUVs and vans through our partner network, one-way, same-day return or regular runs, with a fixed fare before booking. Give the company and site name so the pickup point is agreed in advance; site access is arranged by your host. Corporate invoicing can be arranged through our sister company.",
+    waPrefill: `Salam! Corporate transfer enquiry — Dammam / Khobar / Dhahran to Jubail.\n• Company: \n• Pickup (Dammam / Khobar / Dhahran / DMM): \n• Jubail drop-off (camp / hotel / site gate): \n• Trip(s) & dates: \n• One way, return or regular runs: \n• Passengers: \n• Email (for written quote): \n• Invoicing needed (VAT / PO)? : `,
+    emailSubject: "Corporate transfer RFQ — Dammam to Jubail",
+    emailBody: `Hello Taxi Saudi Arabia team,\n\nWe'd like a written quote for corporate transfers between Dammam and Jubail.\n\n• Company name: \n• Contact name & role: \n• Pickup: \n• Jubail drop-off (camp / hotel / site): \n• Trip(s) & dates: \n• Passengers per trip: \n• Vehicle preference (Executive sedan / SUV / Van): \n• VAT number: \n• PO reference: \n\nPlease confirm invoicing details and a fixed fare before booking.\n\nThank you.`,
   },
   "dammam-to-riyadh": {
     heading: "Sending staff from the Eastern Province to Riyadh?",
@@ -1657,6 +1716,122 @@ const ROUTE_CONTENT: Record<string, { tldr: string; tldrFacts: { label: string; 
       { question: "Can we split the trip with an overnight stop?", answer: "If you would rather not do the whole drive in one day, say so when you ask for a quote and we plan it with you." },
     ],
   },
+  // Added 2026-12-19 (Dammam plan). Figures match routes.ts and its source comment.
+  // No fare, no road number, no cancellation promise.
+  "dammam-to-jubail": {
+    tldr: "A private car from Dammam to Jubail is about 95 km and roughly an hour of driving, north along the Gulf coast. The driver collects you from your home, hotel or office in Dammam, Al Khobar or Dhahran and takes you to Jubail City, Jubail Industrial City or the site gate your host gives. The car is for your party only, and the fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~95 km" },
+      { label: "Driving time", value: "~1 hour" },
+      { label: "Drop-off", value: "Jubail City · Industrial City" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Jubail from Dammam?", answer: "About 95 km from central Dammam, roughly an hour of driving. From Al Khobar or Dhahran it is a little further, around 100 to 105 km. Traffic at shift changes can add time." },
+      { question: "How much is a taxi from Dammam to Jubail?", answer: "The fare depends on the vehicle, your exact pickup and drop-off, and whether you need a return. Send them on WhatsApp and we confirm one fixed fare for the whole car before you book. There is no meter and no surge." },
+      { question: "Can you drop me at a plant gate or camp in Jubail Industrial City?", answer: "Yes. Give us the company and site name when you ask for a quote and we agree the drop-off point in advance. Site access is arranged by your host, so the driver goes to the gate or point your host gives." },
+      { question: "Can I book a same-day return?", answer: "Yes. Tell us your meeting or shift times and the driver comes back for you, or waits if the visit is short. Both legs are quoted together." },
+      { question: "Can my company book regular runs between Dammam and Jubail?", answer: "Yes. Email the company name, the days, the pickup points and the number of people, and the quote comes back in writing." },
+      { question: "Can you pick up from King Fahd International Airport instead?", answer: "Yes. Arrivals at DMM going straight to Jubail have their own airport transfer page; share your flight number and the driver meets you at arrivals." },
+    ],
+  },
+  "jubail-to-dammam": {
+    tldr: "A private car from Jubail to Dammam is about 95 km and roughly an hour of driving, south along the Gulf coast. The driver collects you from your home, camp, hotel or site gate in Jubail and takes you to your address in Dammam, Al Khobar or Dhahran, such as a hospital appointment, a mall or the Corniche. The car is for your party only, and the fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~95 km" },
+      { label: "Driving time", value: "~1 hour" },
+      { label: "Drop-off", value: "Dammam · Khobar · Dhahran" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How long is the drive from Jubail to Dammam?", answer: "About 95 km to central Dammam, roughly an hour. Al Khobar is a little further south, around 100 to 105 km from Jubail." },
+      { question: "How much is a taxi from Jubail to Dammam?", answer: "The fare depends on the vehicle, your exact pickup and drop-off, and whether the driver brings you back. Send them on WhatsApp and we confirm one fixed fare for the whole car before you book." },
+      { question: "Can the driver wait while I finish an appointment in Dammam or Al Khobar?", answer: "Yes. Book a return and tell us roughly how long you need. The driver waits nearby or comes back at the agreed time, and both legs are in one fare." },
+      { question: "Can you collect me from a camp or a plant gate?", answer: "Yes. Send the company and site name when you ask for a quote and we agree the pickup point with you in advance. Site access is arranged by your host." },
+      { question: "I have a flight from Dammam airport. Should I book this page?", answer: "No, book the Jubail to Dammam Airport transfer instead. That page works the pickup time back from your flight." },
+      { question: "Which car suits a family with shopping bags?", answer: "An executive sedan suits up to three people. A GMC Yukon XL seats up to seven with luggage, and a Hyundai Staria suits larger families, through our partner network, subject to availability on your date." },
+    ],
+  },
+  "dammam-to-madinah": {
+    tldr: "A private car from Dammam to Madinah is about 1,230 km by road, around 11 to 12 hours of driving west across the Kingdom, plus rest and prayer stops. The driver collects you from Dammam, Al Khobar or Dhahran and takes you to your Madinah hotel near the Prophet's Mosque, with the stops and departure time agreed with you. The car is yours alone and the fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~1,230 km" },
+      { label: "Driving time", value: "~11–12 hours + stops" },
+      { label: "Pickup", value: "Dammam · Khobar · Dhahran" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Madinah from Dammam by road?", answer: "About 1,230 km, which route planners put at around 11 to 12 hours of driving. With meal, fuel and prayer stops, plan for a full day on the road." },
+      { question: "Is a private car better than flying from Dammam to Madinah?", answer: "Flying is faster for one or two people with light bags. A private car suits families, elderly relatives and heavy luggage: one car from your door to your hotel, with no airport transfers at either end and stops when you want them." },
+      { question: "Can we break the trip overnight, for example in Riyadh?", answer: "Yes. Many families split a drive this long. Tell us where you want to stop when you ask for a quote and we plan the two days with you." },
+      { question: "Can you take us on to Makkah after Madinah?", answer: "Yes. Ask for both legs together. Pilgrims going from Madinah to Makkah for Umrah enter Ihram at Dhul Hulaifah, and the driver can stop there." },
+      { question: "Which car suits a family of seven?", answer: "A GMC Yukon XL seats up to seven with luggage, and a Hyundai Staria suits larger families, through our partner network. Tell us the number of people and bags and we confirm the car for your date." },
+    ],
+  },
+  "dammam-to-abha": {
+    tldr: "A private car from Dammam to Abha is about 1,350 km by road. Route planners give anywhere from about 13 to 16 hours of driving, so this is a full day or two on the road, south-west to the Asir mountains. The driver collects you from Dammam, Al Khobar or Dhahran and takes you to Abha, Khamis Mushait or Al Soudah, with rest and prayer stops planned with you. The fare for the whole car is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~1,350 km" },
+      { label: "Driving time", value: "~13–16 hours + stops" },
+      { label: "Drop-off", value: "Abha · Khamis Mushait · Al Soudah" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Abha from Dammam by road?", answer: "About 1,350 km. Route planners give between roughly 13 and 16 hours of driving, depending on the road they choose. Add meal, fuel and prayer stops." },
+      { question: "Should we do it in one day or two?", answer: "With children or elderly relatives, two days is easier. Many families stop for the night in Riyadh. Tell us your plan when you ask for a quote and the timing and fare reflect it." },
+      { question: "When is the busiest time to travel to Abha?", answer: "Abha is a summer holiday destination, so June to August is the busiest time. Book a few weeks ahead for the widest choice of vehicles." },
+      { question: "Can you drop us in Khamis Mushait or Al Soudah?", answer: "Yes. Give us the exact address or hotel in the Asir region when you ask for a quote." },
+      { question: "Which car suits a family with a lot of luggage?", answer: "A GMC Yukon XL seats up to seven with luggage, and a Hyundai Staria suits larger families, through our partner network, subject to availability on your date." },
+    ],
+  },
+  "dammam-to-taif": {
+    tldr: "A private car from Dammam to Taif is about 1,200 km by road, around 11 to 12 hours of driving, plus rest and prayer stops. The driver collects you from Dammam, Al Khobar or Dhahran and takes you door to door to your address or hotel in Taif, Al Hada or Al Shafa. The car is for your party only, and the fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~1,200 km" },
+      { label: "Driving time", value: "~11–12 hours + stops" },
+      { label: "Drop-off", value: "Taif · Al Hada · Al Shafa" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Taif from Dammam?", answer: "About 1,200 km by road, around 11 to 12 hours of driving. With stops, plan for a full day, or split it with a night in Riyadh." },
+      { question: "We are going on to Makkah for Umrah. Where is the Miqat?", answer: "Pilgrims coming from this direction enter Ihram at Qarn Al-Manazil (As-Sayl), near Taif. Tell us when you book and we plan the stop, and we can quote the Taif to Makkah leg as well." },
+      { question: "Can you drop us in Al Hada or Al Shafa?", answer: "Yes. Give us the hotel, chalet or address when you ask for a quote and the driver takes you there." },
+      { question: "Which car suits a family?", answer: "A GMC Yukon XL seats up to seven with luggage, and a Hyundai Staria suits larger families, through our partner network. We confirm the car for your date when we quote." },
+      { question: "Can we book the return from Taif to Dammam?", answer: "Yes. Book both legs together or the return on its own. Send the dates and we quote each leg." },
+    ],
+  },
+  "dammam-to-tabuk": {
+    tldr: "A private car from Dammam to Tabuk is about 1,630 km by road, around 17 to 19 hours of driving across the Kingdom to the north-west. That is usually planned over two days with an overnight stop, agreed with you before you set off. The driver collects you from Dammam, Al Khobar or Dhahran and takes you door to door in Tabuk. The fare for the whole car is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~1,630 km" },
+      { label: "Driving time", value: "~17–19 hours" },
+      { label: "Usually", value: "Two days, one overnight stop" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Tabuk from Dammam by road?", answer: "About 1,630 km, which route planners put at around 17 to 19 hours of driving. It is one of the longest drives in the Kingdom." },
+      { question: "Can the trip be done in one day?", answer: "We plan it over two days with an overnight stop so the drive stays safe and comfortable. Tell us where you would like to stop and we build the plan around it." },
+      { question: "Is flying a better option?", answer: "For one or two people with light bags, flying is much faster. A private car makes sense when you are moving a family or a lot of luggage, or want stops along the way." },
+      { question: "Which car suits a family move?", answer: "A GMC Yukon XL seats up to seven with luggage, and a Hyundai Staria suits larger families, through our partner network. Tell us the number of people and bags and we confirm the car for your date." },
+      { question: "Can you carry on to Jordan from Tabuk?", answer: "Ask us. Cross-border trips need their own plan and documents, so we quote them separately once we know your dates and passports." },
+    ],
+  },
+  "dammam-to-hafar-al-batin": {
+    tldr: "A private car from Dammam to Hafar Al Batin is about 485 km by road, around 5 to 5.5 hours of driving north-west. The driver collects you from Dammam, Al Khobar or Dhahran and takes you door to door to Hafar Al Batin or King Khalid Military City, one way or with a return. The fare for the whole car is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~485 km" },
+      { label: "Driving time", value: "~5–5.5 hours" },
+      { label: "Booked as", value: "One way or return" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Hafar Al Batin from Dammam?", answer: "About 485 km by road, around 5 to 5.5 hours of driving, plus any rest and prayer stops you want." },
+      { question: "Can you drop us at King Khalid Military City?", answer: "We drive to the address or gate you give us. Entry to a military site is arranged by your host, so give us the meeting point when you ask for a quote." },
+      { question: "Can I book the return to Dammam too?", answer: "Yes. Book both legs together or the return on its own. Tell us the dates and times and we quote each leg." },
+      { question: "Can you pick up from King Fahd International Airport?", answer: "Yes. Share your flight number and the driver meets you at DMM arrivals, then drives straight to Hafar Al Batin." },
+      { question: "Which cars are available?", answer: "Executive sedans for one to three people, and a GMC Yukon XL or Hyundai Staria for families and groups with luggage, through our partner network. The car is confirmed for your date when we quote." },
+    ],
+  },
   // Added 2026-12-14. Mirrors riyadh-to-buraydah (350 km, ~3 h 10 min).
   "buraydah-to-riyadh": {
     tldr: "A private car from Buraydah to Riyadh is about 350 km and takes roughly 3 hours 10 minutes south on the highway. The driver collects you in Buraydah, Unaizah or at Prince Naif bin Abdulaziz International Airport (ELQ) and takes you to your Riyadh office, hotel, home or King Khalid International Airport. One way or a same-day return, with the fare fixed on WhatsApp before you book.",
@@ -2534,6 +2709,72 @@ const MORE_RIYADH_ROUTES: { slug: string; label: string; distance: number; price
 
 
 const EP_RIYADH_LINKS: Record<string, { heading: string; links: { href: string; label: string }[] }> = {
+  // Added 2026-12-19 (Dammam plan).
+  "dammam-to-jubail": {
+    heading: "Planning the Dammam to Jubail trip",
+    links: [
+      { href: "/routes/jubail-to-dammam", label: "Return leg: Jubail to Dammam" },
+      { href: "/routes/dammam-airport-to-jubail", label: "Landing at DMM: airport to Jubail" },
+      { href: "/locations/jubail", label: "Private cars in and around Jubail" },
+      { href: "/routes/jubail-to-riyadh", label: "Jubail to Riyadh private car" },
+      { href: "/locations/dammam", label: "Taxi and private cars in Dammam" },
+    ],
+  },
+  "jubail-to-dammam": {
+    heading: "Planning the Jubail to Dammam trip",
+    links: [
+      { href: "/routes/dammam-to-jubail", label: "Going back: Dammam to Jubail" },
+      { href: "/routes/jubail-to-dammam-airport", label: "Catching a flight: Jubail to Dammam Airport (DMM)" },
+      { href: "/locations/alkhobar", label: "Private cars in Al Khobar" },
+      { href: "/routes/dammam-to-manama", label: "On to Bahrain over the causeway" },
+      { href: "/locations/dammam", label: "Taxi and private cars in Dammam" },
+    ],
+  },
+  "dammam-to-madinah": {
+    heading: "Planning the Dammam to Madinah trip",
+    links: [
+      { href: "/routes/dammam-to-makkah", label: "Dammam to Makkah private car" },
+      { href: "/routes/dammam-to-riyadh", label: "Dammam to Riyadh, if you want to break the journey" },
+      { href: "/routes/riyadh-to-madinah", label: "Riyadh to Madinah, the second half of the road" },
+      { href: "/locations/madinah", label: "Private cars in Madinah" },
+      { href: "/locations/dammam", label: "Taxi and private cars in Dammam" },
+    ],
+  },
+  "dammam-to-abha": {
+    heading: "Planning the Dammam to Abha trip",
+    links: [
+      { href: "/routes/riyadh-to-abha", label: "Riyadh to Abha, if you stop in Riyadh" },
+      { href: "/routes/dammam-to-riyadh", label: "Dammam to Riyadh private car" },
+      { href: "/locations/abha", label: "Private cars in Abha" },
+      { href: "/locations/dammam", label: "Taxi and private cars in Dammam" },
+    ],
+  },
+  "dammam-to-taif": {
+    heading: "Planning the Dammam to Taif trip",
+    links: [
+      { href: "/routes/dammam-to-makkah", label: "Going straight on to Makkah" },
+      { href: "/routes/riyadh-to-taif", label: "Riyadh to Taif, if you stop in Riyadh" },
+      { href: "/guides/meeqat-locations", label: "Miqat locations for Umrah" },
+      { href: "/locations/dammam", label: "Taxi and private cars in Dammam" },
+    ],
+  },
+  "dammam-to-tabuk": {
+    heading: "Planning the Dammam to Tabuk trip",
+    links: [
+      { href: "/routes/riyadh-to-tabuk", label: "Riyadh to Tabuk, if you stop in Riyadh" },
+      { href: "/routes/dammam-to-riyadh", label: "Dammam to Riyadh private car" },
+      { href: "/locations/dammam", label: "Taxi and private cars in Dammam" },
+    ],
+  },
+  "dammam-to-hafar-al-batin": {
+    heading: "Planning the Dammam to Hafar Al Batin trip",
+    links: [
+      { href: "/routes/riyadh-to-hafar-al-batin", label: "Riyadh to Hafar Al Batin private car" },
+      { href: "/routes/dammam-to-kuwait", label: "On to Kuwait City" },
+      { href: "/airports/king-fahd-dammam", label: "King Fahd International Airport (DMM) transfers" },
+      { href: "/locations/dammam", label: "Taxi and private cars in Dammam" },
+    ],
+  },
   "riyadh-to-abha": {
     heading: "Planning the Riyadh to Abha trip",
     links: [
@@ -2851,6 +3092,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "riyadh-to-sakaka": "Riyadh to Sakaka (Al Jouf) Private Car — About 870 km",
     "riyadh-to-alkharj": "Riyadh to Al Kharj Taxi & Private Car — About 100 km",
     "riyadh-to-muscat": "Riyadh to Muscat by Road — Private Car to Oman, ~1,300 km",
+    "dammam-to-jubail": "Dammam to Jubail Taxi — Private Car, ~95 km, About 1 Hour",
+    "jubail-to-dammam": "Jubail to Dammam Taxi — Private Car to Dammam & Khobar",
+    "dammam-to-madinah": "Dammam to Madinah by Road — Private Car, ~1,230 km",
+    "dammam-to-abha": "Dammam to Abha by Road — Private Car with Driver, ~1,350 km",
+    "dammam-to-taif": "Dammam to Taif Private Car — ~1,200 km, Door to Door",
+    "dammam-to-tabuk": "Dammam to Tabuk by Road — Private Car, ~1,630 km",
+    "dammam-to-hafar-al-batin": "Dammam to Hafar Al Batin Taxi — Private Car, ~485 km",
     "buraydah-to-riyadh": "Buraydah to Riyadh Private Car — 350 km, Same-Day Return",
     "dammam-to-alahsa": "Dammam to Al Ahsa Private Car — 155 km, From DMM & Khobar",
     "abha-to-riyadh": "Abha to Riyadh Private Car — 950 km, GMC or Sedan",
@@ -2952,6 +3200,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "riyadh-to-sakaka": "Riyadh to Sakaka and Al Jouf by private car: about 870 km, a full day on the road. Door to door to Sakaka or Dumat Al Jandal. Fixed fare on WhatsApp.",
     "riyadh-to-alkharj": "Riyadh to Al Kharj by private car: about 100 km, around 1 hr 15–1 hr 30. One way or a same-day return, sedan or GMC. Fixed fare on WhatsApp.",
     "riyadh-to-muscat": "Riyadh to Muscat, Oman by private car: about 1,300 km via the Empty Quarter crossing. Border fees included, door to door, fixed fare on WhatsApp.",
+    "dammam-to-jubail": "Dammam to Jubail taxi: private car from Dammam, Khobar or Dhahran to Jubail City or Industrial City. About 95 km, 1 hour. Fixed fare on WhatsApp.",
+    "jubail-to-dammam": "Jubail to Dammam taxi: private car from your Jubail home, camp or site gate to Dammam, Khobar or Dhahran. About 95 km, 1 hour. Fare on WhatsApp.",
+    "dammam-to-madinah": "Dammam to Madinah by private car: about 1,230 km, 11–12 hours of driving. Door to door from Dammam or Khobar to your Madinah hotel. Fixed fare on WhatsApp.",
+    "dammam-to-abha": "Dammam to Abha by private car: about 1,350 km to Abha, Khamis Mushait or Al Soudah, with stops planned with you. One fixed fare on WhatsApp.",
+    "dammam-to-taif": "Dammam to Taif by private car: about 1,200 km, 11–12 hours of driving, door to door to Taif, Al Hada or Al Shafa. Fixed fare on WhatsApp.",
+    "dammam-to-tabuk": "Dammam to Tabuk by private car: about 1,630 km, usually two days with an overnight stop. Door to door for families and luggage. Fare on WhatsApp.",
+    "dammam-to-hafar-al-batin": "Dammam to Hafar Al Batin taxi: private car, about 485 km, 5–5.5 hours, one way or return, door to door. Fixed fare on WhatsApp.",
     "buraydah-to-riyadh": "Buraydah to Riyadh private car from Buraydah, Unaizah or Qassim airport: about 350 km, 3 hours 10 minutes. One way or same-day return, fixed fare on WhatsApp.",
     "dammam-to-alahsa": "Dammam to Al Ahsa private car from Dammam, Al Khobar or DMM airport to Hofuf and Mubarraz: about 155 km, 1 hour 45 minutes. Fixed fare on WhatsApp.",
     "abha-to-riyadh": "Abha to Riyadh private car from Abha, Khamis Mushait or Al Soudah: about 950 km, 8 hours of driving plus stops. Door to door, fixed fare on WhatsApp.",
@@ -3418,7 +3673,7 @@ export default async function RouteDetailsPage({ params }: PageProps) {
 
                 <h1 className="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight tracking-tight text-white">
                   {route.fromCity} <span className="text-[#FACC15]">to</span> {route.toCity}
-                  {slug === "riyadh-to-dammam" || slug === "dammam-to-riyadh" || slug === "jubail-to-riyadh" || slug === "alkhobar-to-riyadh" || slug === "dammam-to-makkah" || slug === "kuwait-to-dammam" || slug === "kuwait-to-riyadh" ? " Taxi" : MAKKAH_ROUTE_META[slug] ? " Private Transfer" : ""}
+                  {slug === "riyadh-to-dammam" || slug === "dammam-to-riyadh" || slug === "jubail-to-riyadh" || slug === "alkhobar-to-riyadh" || slug === "dammam-to-makkah" || slug === "kuwait-to-dammam" || slug === "kuwait-to-riyadh" || slug === "dammam-to-jubail" || slug === "jubail-to-dammam" || slug === "dammam-to-hafar-al-batin" ? " Taxi" : MAKKAH_ROUTE_META[slug] ? " Private Transfer" : ""}
                 </h1>
 
                 <p className="text-sm sm:text-base text-white/85 leading-relaxed font-normal max-w-lg">
