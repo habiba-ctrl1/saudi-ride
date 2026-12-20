@@ -15,6 +15,7 @@ const GROUPS: { title: string; tint: string; items: Item[] }[] = [
     title: "Daily work",
     tint: "text-emerald-400",
     items: [
+      { name: "Upcoming Leads", href: "/admin/upcoming", icon: CalendarClock },
       { name: "Ride Desk (start here)", href: "/admin/desk", icon: ClipboardList },
       { name: "Follow-ups", href: "/admin/follow-ups", icon: CalendarClock },
       { name: "All bookings", href: "/admin/quotations", icon: FileText },
@@ -29,6 +30,7 @@ const GROUPS: { title: string; tint: string; items: Item[] }[] = [
     items: [
       { name: "Lead Inbox", href: "/admin/leads", icon: Inbox },
       { name: "WhatsApp Leads", href: "/admin/wa-leads", icon: MessageCircle },
+      { name: "Marketing list", href: "/admin/marketing", icon: Users },
     ],
   },
   {
