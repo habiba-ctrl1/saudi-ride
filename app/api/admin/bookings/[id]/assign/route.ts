@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { sendDriverAssignment } from "@/lib/notifications";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
+import { recordStatusChange } from "@/lib/bookings/history";
 
 // PATCH /api/admin/bookings/[id]/assign — assign a driver to a booking
 export async function PATCH(
@@ -29,7 +30,7 @@ export async function PATCH(
       return NextResponse.json({ error: "Booking not found" }, { status: 404 });
     }
 
-    if (["COMPLETED", "CANCELLED", "REFUNDED"].includes(booking.status)) {
+    if (["COMPLETED", "CANCELLED", "REFUNDED", "NO_SHOW"].includes(booking.status)) {
       return NextResponse.json(
         { error: `Cannot assign driver to a ${booking.status.toLowerCase()} booking` },
         { status: 400 }
@@ -59,6 +60,16 @@ export async function PATCH(
       },
       include: { vehicle: true },
     });
+
+    if (booking.status !== "DRIVER_ASSIGNED") {
+      await recordStatusChange({
+        bookingId: id,
+        from: booking.status,
+        to: "DRIVER_ASSIGNED",
+        note: `Assigned to ${updated.driverName}`,
+        changedBy: auth.email,
+      });
+    }
 
     // Send driver assignment notifications
     if (booking.customerEmail || booking.customerPhone) {

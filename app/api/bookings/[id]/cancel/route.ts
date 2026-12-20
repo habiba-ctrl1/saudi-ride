@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { recordStatusChange } from "@/lib/bookings/history";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 
@@ -71,6 +72,14 @@ export async function PATCH(
         cancelledAt: true,
         cancellationReason: true,
       },
+    });
+
+    await recordStatusChange({
+      bookingId: id,
+      from: booking.status,
+      to: "CANCELLED",
+      note: reason ? `Cancelled by ${isAdmin ? "admin" : "customer"}: ${reason}` : `Cancelled by ${isAdmin ? "admin" : "customer"}`,
+      changedBy: isAdmin ? "admin" : "customer",
     });
 
     return NextResponse.json({ success: true, booking: updated });

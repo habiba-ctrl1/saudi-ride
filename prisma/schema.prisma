@@ -38,6 +38,7 @@ enum BookingStatus {
   COMPLETED
   CANCELLED
   REFUNDED
+  NO_SHOW
 }
 
 enum PaymentStatus {
@@ -210,8 +211,22 @@ model Booking {
   lastUrgentAlertAt    DateTime?
   payment              Payment?
   review               Review?
+  statusHistory        BookingStatusHistory[]
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt
+}
+
+model BookingStatusHistory {
+  id         String   @id @default(cuid())
+  bookingId  String
+  booking    Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  fromStatus String?
+  toStatus   String
+  note       String?
+  changedBy  String?
+  createdAt  DateTime @default(now())
+
+  @@index([bookingId, createdAt])
 }
 
 model Payment {

@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { BookingsClient } from "./BookingsClient";
+import { STAGE_TABS, normalizeStage, stageWhere, orderByFor, type StageKey } from "@/lib/bookings/stages";
 
 export const metadata: Metadata = {
   title: "Bookings | Admin Dashboard",
@@ -10,21 +11,13 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 const LIMIT = 25;
+const CALENDAR_CAP = 600;
+const VALID_STATUS = ["PENDING", "CONFIRMED", "DRIVER_ASSIGNED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "REFUNDED", "NO_SHOW"];
 
-// Each stage tab maps to a real, distinct where-clause — "Quote Sent" is
-// PENDING bookings that already have a quotation generated (quotationRef
-// set), not a separate BookingStatus value (the schema doesn't have one).
-function stageWhere(stage: string | undefined): Prisma.BookingWhereInput {
-  switch (stage) {
-    case "pending": return { status: "PENDING", quotationRef: null };
-    case "quote_sent": return { status: "PENDING", quotationRef: { not: null } };
-    case "confirmed": return { status: { in: ["CONFIRMED", "DRIVER_ASSIGNED"] } };
-    case "in_progress": return { status: "IN_PROGRESS" };
-    case "completed": return { status: "COMPLETED" };
-    case "cancelled": return { status: { in: ["CANCELLED", "REFUNDED"] } };
-    default: return {};
-  }
-}
+// Dates typed in the filter are Saudi calendar days.
+function ksaDayStart(d: string) { return new Date(`${d}T00:00:00+03:00`); }
+function ksaDayEnd(d: string) { return new Date(`${d}T23:59:59.999+03:00`); }
+const isDay = (s?: string) => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
 export default async function AdminBookingsPage({
   searchParams,
@@ -32,27 +25,54 @@ export default async function AdminBookingsPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const sp = await searchParams;
-  const page = sp.page ? Math.max(1, Number(sp.page) || 1) : 1;
-  const stage = sp.stage || "all";
-  const search = sp.search || undefined;
-
-  const whereClause: Prisma.BookingWhereInput = { ...stageWhere(stage) };
-  if (search) {
-    whereClause.OR = [
-      { customerName: { contains: search } },
-      { customerPhone: { contains: search } },
-      { customerEmail: { contains: search } },
-      { bookingRef: { contains: search } },
-    ];
-  }
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
   const now = new Date();
+  const page = sp.page ? Math.max(1, Number(sp.page) || 1) : 1;
+  const stage = normalizeStage(sp.stage);
+  const search = sp.search?.trim() || undefined;
+  const view = sp.view === "calendar" ? "calendar" : "list";
+  const from = isDay(sp.from) ? sp.from : undefined;
+  const to = isDay(sp.to) ? sp.to : undefined;
+  const vehicleId = sp.vehicle || undefined;
+  const statusFilter = sp.status && VALID_STATUS.includes(sp.status) ? sp.status : undefined;
+  const sort = sp.sort || "created";
+  const dir = sp.dir === "asc" ? "asc" : "desc";
+
+  // Calendar month (YYYY-MM), default = current month in KSA.
+  const nowKsa = new Date(now.getTime() + 3 * 3600_000);
+  const monthStr = sp.month && /^\d{4}-\d{2}$/.test(sp.month)
+    ? sp.month
+    : `${nowKsa.getUTCFullYear()}-${String(nowKsa.getUTCMonth() + 1).padStart(2, "0")}`;
+  const [my, mm] = monthStr.split("-").map(Number);
+  const monthStart = new Date(`${monthStr}-01T00:00:00+03:00`);
+  const nextMonthStr = mm === 12 ? `${my + 1}-01` : `${my}-${String(mm + 1).padStart(2, "0")}`;
+  const monthEnd = new Date(`${nextMonthStr}-01T00:00:00+03:00`);
+
+  const and: Prisma.BookingWhereInput[] = [stageWhere(stage, now)];
+  if (search) {
+    and.push({
+      OR: [
+        { customerName: { contains: search, mode: "insensitive" } },
+        { customerPhone: { contains: search } },
+        { customerEmail: { contains: search, mode: "insensitive" } },
+        { bookingRef: { contains: search, mode: "insensitive" } },
+      ],
+    });
+  }
+  if (vehicleId) and.push({ vehicleId });
+  if (statusFilter) and.push({ status: statusFilter as Prisma.BookingWhereInput["status"] });
+  if (view === "calendar") {
+    and.push({ pickupDateTime: { gte: monthStart, lt: monthEnd } });
+  } else if (from || to) {
+    and.push({
+      pickupDateTime: {
+        ...(from ? { gte: ksaDayStart(from) } : {}),
+        ...(to ? { lte: ksaDayEnd(to) } : {}),
+      },
+    });
+  }
+  const whereClause: Prisma.BookingWhereInput = { AND: and };
+
   const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-  // Same definition the /api/cron/urgent-bookings re-alert job uses: still
-  // Pending, no price set, pickup within 24h or already overdue.
   const urgentWhere: Prisma.BookingWhereInput = {
     status: "PENDING",
     totalPrice: 0,
@@ -60,41 +80,40 @@ export default async function AdminBookingsPage({
     pickupDateTime: { lt: in24h },
   };
 
+  const stageKeys = STAGE_TABS.map((t) => t.key);
+
   const [
     total,
     bookings,
     vehicles,
-    totalAllTime,
-    todayRevenueAgg,
-    activeJobsToday,
-    countPending,
-    countQuoteSent,
-    countConfirmed,
-    countInProgress,
-    countCompleted,
-    countCancelled,
+    drivers,
     urgentBookings,
+    ...stageCountList
   ] = await Promise.all([
     prisma.booking.count({ where: whereClause }),
     prisma.booking.findMany({
       where: whereClause,
-      include: { vehicle: true },
-      orderBy: [{ status: "asc" }, { createdAt: "desc" }],
-      skip: (page - 1) * LIMIT,
-      take: LIMIT,
+      include: { vehicle: { select: { id: true, name: true, type: true } } },
+      orderBy: view === "calendar" ? [{ pickupDateTime: "asc" }] : orderByFor(sort, dir),
+      skip: view === "calendar" ? 0 : (page - 1) * LIMIT,
+      take: view === "calendar" ? CALENDAR_CAP : LIMIT,
     }),
-    prisma.vehicle.findMany({ where: { available: true }, select: { id: true, name: true, type: true }, orderBy: { name: "asc" } }),
-    prisma.booking.count(),
-    prisma.booking.aggregate({ where: { paymentStatus: "PAID", createdAt: { gte: today } }, _sum: { totalPrice: true } }),
-    prisma.booking.count({ where: { status: { in: ["DRIVER_ASSIGNED", "IN_PROGRESS"] }, pickupDateTime: { gte: today, lt: tomorrow } } }),
-    prisma.booking.count({ where: stageWhere("pending") }),
-    prisma.booking.count({ where: stageWhere("quote_sent") }),
-    prisma.booking.count({ where: stageWhere("confirmed") }),
-    prisma.booking.count({ where: stageWhere("in_progress") }),
-    prisma.booking.count({ where: stageWhere("completed") }),
-    prisma.booking.count({ where: stageWhere("cancelled") }),
-    prisma.booking.findMany({ where: urgentWhere, select: { id: true, bookingRef: true, customerName: true, customerPhone: true, pickupDateTime: true }, orderBy: { pickupDateTime: "asc" } }),
+    prisma.vehicle.findMany({ select: { id: true, name: true, type: true, available: true }, orderBy: { name: "asc" } }),
+    prisma.driver.findMany({
+      where: { status: { not: "SUSPENDED" } },
+      select: { id: true, user: { select: { name: true, phone: true } } },
+    }),
+    prisma.booking.findMany({
+      where: urgentWhere,
+      select: { id: true, bookingRef: true, customerName: true, customerPhone: true, pickupDateTime: true },
+      orderBy: { pickupDateTime: "asc" },
+    }),
+    // Real database counts for every tab / stat card (independent of the current filters).
+    ...stageKeys.map((k: StageKey) => prisma.booking.count({ where: stageWhere(k, now) })),
   ]);
+
+  const stageCounts: Record<string, number> = {};
+  stageKeys.forEach((k, i) => { stageCounts[k] = stageCountList[i] as number; });
 
   return (
     <BookingsClient
@@ -102,19 +121,29 @@ export default async function AdminBookingsPage({
         id: b.id,
         bookingRef: b.bookingRef,
         status: b.status,
+        serviceType: b.serviceType,
         pickupLocation: b.pickupLocation,
         dropoffLocation: b.dropoffLocation,
         pickupDateTime: b.pickupDateTime.toISOString(),
+        returnDateTime: b.returnDateTime?.toISOString() ?? null,
+        isRoundTrip: b.isRoundTrip,
         passengers: b.passengers,
         totalPrice: b.totalPrice,
         currency: b.currency,
+        paymentStatus: b.paymentStatus,
+        paymentMethod: b.paymentMethod,
         customerName: b.customerName,
         customerPhone: b.customerPhone,
         customerEmail: b.customerEmail,
         notes: b.notes,
+        flightNumber: b.flightNumber,
+        driverId: b.driverId,
         driverName: b.driverName,
         driverPhone: b.driverPhone,
+        vehicleId: b.vehicleId,
         vehicleName: b.vehicle.name,
+        vehicleType: b.vehicle.type,
+        cancellationReason: b.cancellationReason,
         createdAt: b.createdAt.toISOString(),
         isTest: b.isTest,
         quotationId: b.quotationId,
@@ -124,12 +153,11 @@ export default async function AdminBookingsPage({
       total={total}
       page={page}
       limit={LIMIT}
-      vehicles={vehicles}
-      stats={{
-        totalAllTime,
-        todayRevenue: todayRevenueAgg._sum.totalPrice ?? 0,
-        activeJobsToday,
-      }}
+      view={view}
+      month={monthStr}
+      calendarCapped={view === "calendar" && total > CALENDAR_CAP}
+      vehicles={vehicles.map((v) => ({ id: v.id, name: v.name, type: v.type, available: v.available }))}
+      drivers={drivers.map((d) => ({ id: d.id, name: d.user.name ?? "Unnamed driver", phone: d.user.phone ?? "" }))}
       urgentBookings={urgentBookings.map((b) => ({
         id: b.id,
         bookingRef: b.bookingRef,
@@ -137,15 +165,8 @@ export default async function AdminBookingsPage({
         customerPhone: b.customerPhone,
         pickupDateTime: b.pickupDateTime.toISOString(),
       }))}
-      stageCounts={{
-        all: totalAllTime,
-        pending: countPending,
-        quote_sent: countQuoteSent,
-        confirmed: countConfirmed,
-        in_progress: countInProgress,
-        completed: countCompleted,
-        cancelled: countCancelled,
-      }}
+      stageCounts={stageCounts}
+      nowIso={now.toISOString()}
     />
   );
 }

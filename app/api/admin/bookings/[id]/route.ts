@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { BookingStatus, PaymentStatus, Prisma } from "@prisma/client";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { isEmailedBookingStatus, sendBookingStatusEmail } from "@/lib/email/booking-status";
+import { recordStatusChange } from "@/lib/bookings/history";
 
 const BOOKING_STATUSES: BookingStatus[] = [
   "PENDING",
@@ -12,9 +13,36 @@ const BOOKING_STATUSES: BookingStatus[] = [
   "COMPLETED",
   "CANCELLED",
   "REFUNDED",
+  "NO_SHOW",
 ];
 
 const PAYMENT_STATUSES: PaymentStatus[] = ["UNPAID", "PAID", "REFUNDED", "PARTIALLY_REFUNDED"];
+
+// GET /api/admin/bookings/[id] — full detail + status timeline for the drawer.
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const auth = await requireAdmin();
+    if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
+    const { id } = await params;
+    const booking = await prisma.booking.findUnique({
+      where: { id },
+      include: {
+        vehicle: { select: { id: true, name: true, type: true, capacity: true, luggage: true, make: true, model: true, plateNumber: true } },
+        driver: { select: { id: true, user: { select: { name: true, phone: true } } } },
+        payment: { select: { amount: true, status: true, paymentMethod: true, paidAt: true } },
+        statusHistory: { orderBy: { createdAt: "desc" } },
+      },
+    });
+    if (!booking) return NextResponse.json({ error: "Booking not found" }, { status: 404 });
+    return NextResponse.json({ success: true, booking });
+  } catch (error) {
+    console.error("Admin booking detail error:", error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  }
+}
 
 export async function PATCH(
   request: Request,
@@ -42,7 +70,13 @@ export async function PATCH(
       passengers,
       flightNumber,
       isTest,
-      notifyCustomer
+      notifyCustomer,
+      statusNote,
+      cancellationReason,
+      customerName,
+      customerPhone,
+      customerEmail,
+      vehicleId,
     } = body;
 
     if (status !== undefined && !BOOKING_STATUSES.includes(status)) {
@@ -72,6 +106,20 @@ export async function PATCH(
       if (status === "COMPLETED" && !booking.completedAt) {
         updateData.completedAt = new Date();
       }
+      if (status === "CANCELLED" && status !== booking.status) {
+        updateData.cancelledAt = new Date();
+        if (typeof cancellationReason === "string" && cancellationReason.trim()) {
+          updateData.cancellationReason = cancellationReason.trim();
+        }
+      }
+    }
+    if (typeof customerName === "string" && customerName.trim()) updateData.customerName = customerName.trim();
+    if (typeof customerPhone === "string" && customerPhone.trim()) updateData.customerPhone = customerPhone.trim();
+    if (customerEmail !== undefined) updateData.customerEmail = customerEmail ? String(customerEmail).trim() : null;
+    if (typeof vehicleId === "string" && vehicleId && vehicleId !== booking.vehicleId) {
+      const v = await prisma.vehicle.findUnique({ where: { id: vehicleId }, select: { id: true } });
+      if (!v) return NextResponse.json({ error: "Vehicle not found" }, { status: 400 });
+      updateData.vehicle = { connect: { id: vehicleId } };
     }
     if (driverName !== undefined) updateData.driverName = driverName;
     if (driverPhone !== undefined) updateData.driverPhone = driverPhone;
@@ -92,6 +140,16 @@ export async function PATCH(
       data: updateData,
       include: { vehicle: true }
     });
+
+    if (status !== undefined && status !== booking.status) {
+      await recordStatusChange({
+        bookingId: id,
+        from: booking.status,
+        to: status,
+        note: statusNote ?? cancellationReason ?? null,
+        changedBy: auth.email,
+      });
+    }
 
     // Email the customer when the status actually changed to a customer-facing
     // one. Opt-out via notifyCustomer:false. The DB write already succeeded, so a
