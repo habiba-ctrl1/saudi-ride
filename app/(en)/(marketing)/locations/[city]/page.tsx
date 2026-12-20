@@ -490,7 +490,7 @@ interface PageProps {
 // a local route) instead of the old "Book a fixed-price taxi in {city}..."
 // template that was byte-identical across all 11 pages except the city name.
 const CITY_META_DESCRIPTION: Record<string, string> = {
-  makkah: "Book a private taxi or transfer in Makkah — Jeddah Airport, Madinah, Taif, hotel and Ziyarat trips, plus a chauffeur by the hour. Fare agreed first, 24/7.",
+  makkah: "Makkah taxi service by pre-booked private car: Jeddah Airport, hotel pickups near the Haram, Madinah, Taif and Ziyarat. Fare agreed first, 24/7.",
   madinah: "Private taxi & transfers in Madinah — MED airport (~20 km), hotels near Masjid an-Nabawi, Ziyarat by car, a private driver by the hour, and trips to Makkah or AlUla. Fare agreed first.",
   riyadh: "Private transfers & chauffeurs in Riyadh — RUH airport (~35 km), hotel transfers, hourly drivers, KAFD business travel, intercity & GCC cars. Fare agreed first.",
   jeddah: "Private taxi & transfers in Jeddah — JED airport transfers with flight tracking, Makkah (~80 km) and Madinah (~420 km) trips, hotel transfers, 24/7.",
@@ -515,7 +515,9 @@ const CITY_META_DESCRIPTION: Record<string, string> = {
 const CITY_META_TITLE: Record<string, string> = {
   riyadh: "Riyadh Taxi & Chauffeur Service | Airport, KAFD & Intercity",
   neom: "NEOM Taxi & Executive Transfer | Tabuk & NEOM Bay Airports",
-  makkah: "Makkah Private Taxi & Transfers | Airport, Madinah & Ziyarat",
+  // 2026-12-20: "taxi makkah" 1,000 and "makkah taxi service" 720 searches a month
+  // (Google Ads, Saudi Arabia); hub ranked 40-47 for both.
+  makkah: "Makkah Taxi Service | Private Taxi, JED Airport & Ziyarat",
   madinah: "Madinah Taxi & Private Transfers | Ziyarat, MED Airport & Hotels",
   // 2026-12-17: "Chauffeur" dropped so /locations/jeddah/private-driver owns chauffeur searches
   // (GSC 90d: "chauffeur service jeddah" queries ~350 impressions, served by this hub at pos ~82).

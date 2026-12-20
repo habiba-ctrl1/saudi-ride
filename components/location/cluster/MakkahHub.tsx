@@ -117,7 +117,7 @@ export function MakkahHub({ name, nameAr }: { name: string; nameAr: string }) {
               <MapPin className="h-3.5 w-3.5" aria-hidden="true" /> Makkah · {nameAr}
             </p>
             <h1 className="mt-5 font-heading text-[2.25rem] font-bold leading-[1.08] text-[#FFFFFF] sm:text-5xl md:text-[3.5rem]">
-              Private Taxi &amp; Transfer Service in <span className="text-[#FACC15]">Makkah</span>
+              <span className="text-[#FACC15]">Makkah</span> Taxi Service: Private Cars &amp; Transfers
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-white/85 md:text-lg">
               Pre-booked private cars for Umrah travellers, families, couples, groups and companies — Jeddah Airport, Madinah, Taif, your Makkah hotel, Ziyarat, or a chauffeur by the hour. One fare, agreed before you book.

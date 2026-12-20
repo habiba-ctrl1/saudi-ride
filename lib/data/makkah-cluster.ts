@@ -234,6 +234,9 @@ export const MAKKAH_VISITOR_GUIDE = [
   { q: "What if we have elderly parents or small children?", a: "Say so when you book. An SUV or van gives more room and easier boarding, and Ziyarat days can be planned with longer waiting stops." },
   { q: "Do I need to stop at a Miqat?", a: "That depends on where you are travelling from and on your own religious circumstances, which we cannot advise on. If your route passes a Miqat and you want a stop, tell us when you book and we will plan it." },
   { q: "How do I pay?", a: "Cash to the driver or bank transfer. An electronic receipt is available on request." },
+  // Added 2026-12-20. Makkah Taxi facts: Argaam, 14 Jan 2025 (General Transport
+  // Center, Royal Commission for Makkah City and Holy Sites; metered, 24/7).
+  { q: "Street taxi, app or a pre-booked private car in Makkah?", a: "For a short hop in the city, a metered Makkah Taxi or a ride app is quick and fine. A pre-booked private car suits airport arrivals, families with luggage, Ziyarat days with waiting, and trips to Madinah or Taif, because the car and the fare are fixed before you travel." },
 ];
 
 export const MAKKAH_BOOKING_STEPS = [
@@ -255,6 +258,8 @@ export const MAKKAH_HUB_FAQS: { question: string; answer: string; category: stri
   { category: "Groups", question: "Can you arrange a large bus for a group?", answer: "Coasters and larger coaches are arranged on request through our partner network. Send the group size, dates and routes and we confirm what is available." },
   { category: "Corporate", question: "Can I request corporate transportation in Makkah?", answer: `Yes. Email your company details and trip list for a written quote. ${CORPORATE_INVOICE_LINE}` },
   { category: "Booking", question: "Can I cancel or change a booking?", answer: "Yes. Cancellation is free up to 24 hours before pickup, and time or address changes can be made on WhatsApp." },
+  { category: "Booking", question: "Are you the Makkah Taxi company?", answer: "No. Makkah Taxi is the metered taxi service licensed by the Royal Commission for Makkah City and Holy Sites. Taxi Saudi Arabia is a separate, pre-booked private car service arranged through a partner network, with the fare agreed before you travel." },
+  { category: "Family", question: "Can I book a family taxi in Makkah?", answer: "Yes. A GMC Yukon XL or Hyundai Staria seats up to seven with luggage, and a Hiace van suits bigger families, through our partner network. Tell us how many adults, children and bags, and whether anyone needs extra help getting in." },
   { category: "Booking", question: "Do the drivers speak English?", answer: "Yes. Drivers in our partner network speak English and Arabic, and trips run 24 hours a day." },
 ];
 
