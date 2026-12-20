@@ -15,7 +15,7 @@ import { Head, Facts, Faqs, Quote, wa, BTN_PRIMARY, BTN_GHOST } from "@/componen
 import {
   AR_MAKKAH_HUB, AR_MAKKAH_FACTS, AR_MAKKAH_TRIPS, AR_MAKKAH_FLOW, AR_MAKKAH_CORRIDORS, AR_MAKKAH_HOTELS,
   AR_MAKKAH_ZIYARAT_STOPS, AR_MAKKAH_VEHICLES, AR_MAKKAH_TIMING, AR_MAKKAH_STEPS, AR_MAKKAH_FAQS, AR_MAKKAH_GUIDES,
-  AR_ZIYARAT, AR_FREE_WAIT, CORP_AR,
+  AR_ZIYARAT, AR_FREE_WAIT, CORP_AR, AR_ZIYARAT_MORE_STOPS, AR_ZIYARAT_LOOP,
 } from "@/lib/data/makkah-cluster-ar";
 
 const SITE = "https://taxisaudiarabia.com";
@@ -305,8 +305,17 @@ export function MakkahZiyaratAr() {
         <section aria-labelledby="sites-heading">
           <Head id="sites-heading" eyebrow="المواقع" title="أشهر مزارات مكة المكرمة التي تصلها السيارة" intro="أنت تختار المواقع. المواقع تقريبية بالنسبة للمسجد الحرام." />
           <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {AR_MAKKAH_ZIYARAT_STOPS.map((s) => (
+            {[...AR_MAKKAH_ZIYARAT_STOPS, ...AR_ZIYARAT_MORE_STOPS].map((s) => (
               <li key={s.name} className="rounded-2xl border border-[#E5E7EB] bg-white p-5"><p className="font-heading text-base font-bold">{s.name}</p><p className="mt-2 text-sm leading-relaxed text-[#4B5563]">{s.note}</p></li>
+            ))}
+          </ol>
+        </section>
+
+        <section aria-labelledby="loop-heading">
+          <Head id="loop-heading" eyebrow="ترتيب الجولة" title="ترتيب مقترح لجولة مزارات مكة" intro="ترتيب نقترحه كثيراً لجولة نصف يوم يختصر القيادة. نغيّره حسب مجموعتك ومواعيد الصلاة والزحام، ويمكنك حذف أي محطة." />
+          <ol className="space-y-3">
+            {AR_ZIYARAT_LOOP.map((l, i) => (
+              <li key={l.stop} className="flex gap-4 rounded-2xl border border-[#E5E7EB] bg-white p-5"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#16A34A] text-sm font-bold text-white">{i + 1}</span><div><p className="font-heading text-base font-bold">{l.stop}</p><p className="mt-1 text-sm text-[#4B5563]">{l.note}</p></div></li>
             ))}
           </ol>
         </section>
