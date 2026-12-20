@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
-import { addMainDriver, applyImport, driverBalance, parseReceived, parseSheet, planImport, saveReceived, type ApplyItem, type ReceivedRow, type SheetRow } from "@/lib/ops/sheet-import";
+import { addMainDriver, applyImport, driverBalance, saveYesProfit, parseReceived, parseSheet, planImport, saveReceived, type ApplyItem, type ReceivedRow, type SheetRow } from "@/lib/ops/sheet-import";
 
 export const dynamic = "force-dynamic";
 
 type Body =
   | { action: "preview"; text?: string; tabs?: { name: string; text: string }[]; partnerId?: string | null }
-  | { action: "apply"; partnerId: string; items: ApplyItem[] }
+  | { action: "apply"; partnerId: string; items: ApplyItem[]; receivedFromYes?: boolean }
   | { action: "add_driver"; name: string; phone?: string | null }
   | { action: "save_received"; partnerId: string; rows: ReceivedRow[]; rate?: number | null }
   | { action: "balance"; partnerId: string };
@@ -48,7 +48,9 @@ export async function POST(request: Request) {
       const items = b.items
         .filter((i): i is ApplyItem => !!i && (i.action === "update" || i.action === "create") && !!(i.row as SheetRow | undefined)?.phoneKey)
         .map((i) => ({ ...i, collectedBy: i.collectedBy === "owner" ? "owner" as const : i.collectedBy === "driver" ? "driver" as const : undefined }));
-      return NextResponse.json({ results: await applyImport(b.partnerId, items, auth.email), balance: await driverBalance(b.partnerId) });
+      const results = await applyImport(b.partnerId, items, auth.email);
+      const yes = b.receivedFromYes ? await saveYesProfit(b.partnerId, items, results) : [];
+      return NextResponse.json({ results, yes, balance: await driverBalance(b.partnerId) });
     }
     if (b.action === "save_received") {
       if (!b.partnerId) return NextResponse.json({ error: "Choose the driver first" }, { status: 400 });

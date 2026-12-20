@@ -40,6 +40,7 @@ export function ImportClient({ drivers, vendor }: { drivers: Driver[]; vendor: {
   const [recvOn, setRecvOn] = useState<Record<string, boolean>>({});
   const [rate, setRate] = useState<number | null>(null);
   const [balance, setBalance] = useState<Balance>(null);
+  const [yesOn, setYesOn] = useState(true);
   const [recvResults, setRecvResults] = useState<{ key: string; ok: boolean; message: string }[] | null>(null);
   const driver = drivers.find((d) => d.id === driverId);
 
@@ -72,7 +73,7 @@ export function ImportClient({ drivers, vendor }: { drivers: Driver[]; vendor: {
       setChoice(Object.fromEntries(p.map((x) => [x.row.line, { on: x.kind === "update" || x.kind === "create", target: x.target?.id ?? "new", by: x.row.collectedBy ?? "driver" }])));
       const rec = (j.received ?? []) as ReceivedRow[];
       setReceived(rec);
-      setRecvOn(Object.fromEntries(rec.map((r) => [r.key, !r.skip])));
+      setRecvOn(Object.fromEntries(rec.map((r) => [r.key, false])));
       setRate(j.rate ?? null);
       setBalance(j.balance ?? null);
       setRecvResults(null);
@@ -104,7 +105,7 @@ export function ImportClient({ drivers, vendor }: { drivers: Driver[]; vendor: {
         const t = c?.target ?? "new";
         return t === "new" ? { row: p.row, action: "create", collectedBy: c?.by } : { row: p.row, action: "update", quotationId: t, collectedBy: c?.by };
       });
-      const j = await call({ action: "apply", partnerId: driverId, items });
+      const j = await call({ action: "apply", partnerId: driverId, items, receivedFromYes: yesOn });
       setResults(j.results as ApplyResult[]);
       if (j.balance) setBalance(j.balance);
       router.refresh();
@@ -256,6 +257,10 @@ export function ImportClient({ drivers, vendor }: { drivers: Driver[]; vendor: {
               {busy === "save" ? "Saving…" : `Save ticked rows (${ticked.length})`}
             </button>
             <span className="text-sm text-slate-600">Profit on ticked rows: <b>{sar(sums.ticked)}</b></span>
+            <label className="flex items-center gap-2 text-sm text-slate-700">
+              <input type="checkbox" className="h-4 w-4" checked={yesOn} onChange={(e) => setYesOn(e.target.checked)} />
+              Rows marked <b>Yes</b> = profit already received ({sar(sums.yes)})
+            </label>
             {!driverId && <span className="text-xs text-rose-600">Choose the driver first.</span>}
           </div>
         </section>
@@ -276,7 +281,7 @@ export function ImportClient({ drivers, vendor }: { drivers: Driver[]; vendor: {
           {received.length > 0 && (
             <>
               <h2 className="text-base font-bold text-slate-900">Profit {driver?.name ?? "the driver"} already paid you (from the sheet)</h2>
-              <p className="text-xs text-slate-500">{rate ? `PKR converted at ${rate} per SAR, as written in your sheet. ` : ""}Rows the sheet marks as “not counted” stay unticked.</p>
+              <p className="text-xs text-slate-500">{rate ? `PKR converted at ${rate} per SAR, as written in your sheet. ` : ""}Not ticked by default: the Yes column above is used for profit received. Tick these only if you want the transfers instead.</p>
               <div className="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200">
                 {received.map((r) => (
                   <label key={r.key} className="flex items-center gap-3 p-2.5 text-sm">
