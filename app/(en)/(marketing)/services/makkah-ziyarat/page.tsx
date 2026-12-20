@@ -19,8 +19,12 @@ import { CORPORATE_INVOICE_LINE } from "@/lib/data/cluster";
 // title, H1, meta description, first paragraph and one H2. Transport only —
 // no religious guidance; no per-site distances typed by hand (only Mina's
 // ~8 km, which matches the Mina area page).
-const TITLE = "Makkah Ziyarat Taxi | Private Car to Jabal Al-Noor, Mina & Arafat";
-const DESCRIPTION = "Private Makkah Ziyarat taxi: a car and driver between Jabal Al-Noor, Jabal Thawr, Mina, Muzdalifah and Arafat, waiting at each stop. Fare agreed before booking.";
+// 2026-12-20 (Jeddah and Makkah plan): "makkah ziyarat" has 2,900 searches a month
+// (Google Ads, Saudi Arabia) and the page did not show for it; it ranked ~56 for
+// "makkah ziyarat taxi". Title now names the places list too; sites list widened
+// with sourced entries (Saudipedia, read 2026-12-20) and a suggested loop added.
+const TITLE = "Makkah Ziyarat Taxi | Ziyarat Places by Private Car & Driver";
+const DESCRIPTION = "Makkah ziyarat places by private car: Jabal Al-Noor, Hira District, Jabal Thawr, Mina, Arafat and Masjid Al-Taneem. The driver waits at each stop.";
 const OG_IMAGE = "https://taxisaudiarabia.com/locations/makkah-og.webp";
 
 export const metadata: Metadata = {
@@ -49,11 +53,30 @@ export const metadata: Metadata = {
 // and saudipedia.com/en/list-of-eight-islamic-historical-sites-in-makkah-al-mukarramah (checked 2026-11-21).
 const SITES = [
   { name: "Jabal Al-Noor (Cave of Hira)", where: "About 4 km north-east of the Haram", desc: "A 642 m mountain with the Cave of Hira near its summit, where the first verses of the Quran were revealed. The Hira Cultural District sits at its foot. The car waits below; the climb is on foot and takes time, so plan an early start." },
-  { name: "Jabal Thawr (Cave of Thawr)", where: "South of Makkah", desc: "The mountain whose cave sheltered the Prophet ﷺ and Abu Bakr during the Hijrah to Madinah. Most visitors view it from below; the car waits at the base while you decide whether to climb." },
+  { name: "Hira Cultural District", where: "At the foot of Jabal Al-Noor", desc: "Opened in 2023 beside the paved path up to the Cave of Hira, with a visitor centre, the Revelation Exhibition, a Holy Quran museum, a garden and cafés. A good stop for elders who will not make the climb. Check its opening hours and any ticket before you go." },
+  { name: "Jabal Thawr (Cave of Thawr)", where: "South of the Grand Mosque", desc: "A 755 m mountain whose cave sheltered the Prophet ﷺ and Abu Bakr during the Hijrah to Madinah. Most visitors view it from below; the car waits at the base while you decide whether to climb." },
   { name: "Mina", where: "About 8 km east of the Haram", desc: "The tent valley used during the days of Hajj. Outside the Hajj season it can be visited by car." },
   { name: "Muzdalifah", where: "Between Mina and Arafat", desc: "The open area between Mina and Arafat." },
   { name: "Arafat & Jabal Al-Rahmah", where: "East of Makkah", desc: "The plain of Arafat and the Mount of Mercy (Jabal Al-Rahmah)." },
   { name: "Jannat Al-Mu'alla", where: "North of the Haram", desc: "The historic cemetery of Makkah. Visiting rules are set by the authorities — your driver drops you at the nearest permitted point." },
+  // Added 2026-12-20. Sources: saudipedia.com/en/masjid-al-taneem,
+  // .../list-of-eight-islamic-historical-sites-in-makkah-al-mukarramah,
+  // .../exhibition-of-the-two-holy-mosques-architecture (read 2026-12-20).
+  { name: "Masjid Al-Taneem (Masjid Aisha)", where: "About 7.5 km north, on the Makkah–Madinah road", desc: "The mosque on the edge of the Haram boundary where many people in Makkah enter Ihram. The car waits while you change and pray." },
+  { name: "Al-Bay'ah Mosque", where: "Near Jamrat Al-Aqabah in Mina", desc: "The historic mosque marking the Pledge of Aqabah, where the Ansar pledged allegiance to the Prophet ﷺ. Easy to add to the Mina part of the loop." },
+  { name: "Two Holy Mosques Architecture Exhibition", where: "In Makkah", desc: "A museum opened in 2000 with old Kaaba doors, a gold-covered rain gutter from the Kaaba, Zamzam well items and early photographs of Makkah and Madinah. Check opening hours before you go." },
+];
+
+// A suggested order that keeps the driving short. Geography only; the order
+// is changed to suit the group, prayer times and traffic.
+const LOOP = [
+  { stop: "Your Makkah hotel", note: "Early pickup, before the heat and the busiest traffic." },
+  { stop: "Jabal Thawr", note: "South of the Haram. View from below or climb." },
+  { stop: "Arafat and Jabal Al-Rahmah", note: "East of Makkah, the furthest point of the loop." },
+  { stop: "Muzdalifah", note: "On the way back towards Mina." },
+  { stop: "Mina and Al-Bay'ah Mosque", note: "About 8 km east of the Haram." },
+  { stop: "Jabal Al-Noor and Hira Cultural District", note: "North-east of the Haram. Climb, or visit the museum at the foot." },
+  { stop: "Back to your hotel", note: "Or on to Masjid Al-Taneem if you want to enter Ihram." },
 ];
 
 const FEATURES = [
@@ -77,7 +100,10 @@ const FAQS = [
   { question: "Does the driver explain the sites or give religious guidance?", answer: "No. The service is transport: the car, the driver, the waiting time. We do not provide religious guidance or a guide; bring your own guidebook or guide if you want one." },
   { question: "Can you pick us up from our Makkah hotel?", answer: "Yes — from hotels in Aziziyah, Ajyad, around the Haram and other Makkah districts. Near the Haram the car may need to meet you at the nearest permitted point; the driver tells you where." },
   { question: "Which vehicle should I choose for a family or group?", answer: "A sedan fits one to three people. A GMC or full-size SUV or a Hyundai Staria suits families. A Hiace van or coaster suits larger groups; larger coaches are arranged on request. We confirm the vehicle against your group size when we quote." },
-  { question: "Can I add a stop at Masjid Aisha (Tan'eem)?", answer: "Yes, as a transport stop on request. We cannot advise on religious matters — tell us where you want to stop and the car waits." },
+  { question: "What are the main ziyarat places in Makkah?", answer: "The places most people visit by car are Jabal Al-Noor with the Cave of Hira and the Hira Cultural District, Jabal Thawr, Mina with Al-Bay'ah Mosque, Muzdalifah, Arafat with Jabal Al-Rahmah, Jannat Al-Mu'alla and Masjid Al-Taneem. You choose which ones go in your loop." },
+  { question: "Can I add a stop at Masjid Aisha (Al-Taneem)?", answer: "Yes. Masjid Al-Taneem is about 7.5 km north of the Grand Mosque on the Makkah–Madinah road, and many people in Makkah enter Ihram there. The car waits while you change and pray, then takes you back. We cannot advise on religious matters." },
+  { question: "Can we visit the Hira Cultural District if we do not climb Jabal Al-Noor?", answer: "Yes. The district sits at the foot of the mountain, with a visitor centre, exhibitions and a Holy Quran museum, so elders and children can stay at the bottom while others climb. Check its opening hours before your day." },
+  { question: "What is the best time of day for Ziyarat?", answer: "An early start is easier: it is cooler, the roads are quieter and there is time to climb if you want to. Tell us your prayer plans and we set the pickup time around them." },
   { question: "Is this a private tour or a shared bus?", answer: "Private. The car is only for your group — it is not a shared bus tour — and the fare is agreed before booking." },
   { question: "Can I cancel or change the booking?", answer: "Yes. Cancellation is free up to 24 hours before pickup, and changes of time or hotel can be made on WhatsApp." },
 ];
@@ -103,6 +129,15 @@ export default function MakkahZiyaratPage() {
           }),
           faqSchema(FAQS),
           speakableSchema({ path: "/services/makkah-ziyarat" }),
+          {
+            "@context": "https://schema.org",
+            "@type": "TouristTrip",
+            name: "Makkah Ziyarat by private car",
+            description: "A private car and driver between the Makkah ziyarat places you choose, waiting at each stop.",
+            touristType: ["Umrah visitors", "Families", "Groups"],
+            itinerary: { "@type": "ItemList", itemListElement: SITES.map((site, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "TouristAttraction", name: site.name, description: site.desc } })) },
+            provider: { "@type": "Organization", name: "Taxi Saudi Arabia", url: "https://taxisaudiarabia.com" },
+          },
         ]}
       />
       <Breadcrumbs
@@ -163,7 +198,7 @@ export default function MakkahZiyaratPage() {
       {/* ─── SITES ────────────────────────────────────────────────── */}
       <section className="section-container max-w-6xl py-20 border-b border-[#C9A84C]/10">
         <div className="text-center mb-12">
-          <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4">Makkah Ziyarat Sites You Can Visit by Car</h2>
+          <h2 className="font-heading text-3xl md:text-4xl font-bold mb-4">Makkah Ziyarat Places List: What You Can Visit by Car</h2>
           <p className="text-[#6B7280]">You choose the sites. Locations are approximate and relative to Masjid Al-Haram. For route order, timing and history, see the <Link href="/blog/makkah-ziyarat-taxi-holy-sites-tour" className="font-semibold text-[#15803D] hover:underline">guide to the Makkah Ziyarat places</Link>.</p>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -175,6 +210,20 @@ export default function MakkahZiyaratPage() {
             </div>
           ))}
         </div>
+      </section>
+
+      {/* ─── LOOP ─────────────────────────────────────────────────── */}
+      <section className="section-container max-w-4xl py-20 border-b border-[#C9A84C]/10">
+        <h2 className="font-heading text-3xl font-bold mb-3 text-center">A Makkah Ziyarat Route That Keeps the Driving Short</h2>
+        <p className="text-center text-[#6B7280] mb-10">One order we often suggest for a half-day loop. We change it to suit your group, prayer times and traffic, and you can drop any stop.</p>
+        <ol className="space-y-3">
+          {LOOP.map((l, i) => (
+            <li key={l.stop} className="flex gap-4 rounded-2xl border border-[#16A34A]/12 bg-white p-5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#16A34A] text-sm font-bold text-white">{i + 1}</span>
+              <div><p className="font-bold text-[#1C1C1C]">{l.stop}</p><p className="mt-1 text-sm text-[#6B7280]">{l.note}</p></div>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* ─── OPTIONS ──────────────────────────────────────────────── */}
