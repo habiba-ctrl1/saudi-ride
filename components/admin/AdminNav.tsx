@@ -37,13 +37,13 @@ const GROUPS: { title: string; tint: string; items: Item[] }[] = [
     items: [
       { name: "Clients", href: "/admin/clients", icon: Users },
       { name: "Drivers", href: "/admin/drivers", icon: UserCheck },
+      { name: "Driver sheet → CRM", href: "/admin/import", icon: Upload },
     ],
   },
   {
     title: "Money & records",
     tint: "text-amber-400",
     items: [
-      { name: "Driver sheet → CRM", href: "/admin/import", icon: Upload },
       { name: "Receipts", href: "/admin/receipts", icon: Receipt },
       { name: "Ride Register", href: "/admin/ride-register", icon: FileText },
       { name: "Reports", href: "/admin/reports", icon: BarChart3 },

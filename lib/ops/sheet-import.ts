@@ -231,6 +231,29 @@ export async function saveReceived(partnerId: string, rows: ReceivedRow[], rate:
   return out;
 }
 
+/** "Profit Received? Yes" in the sheet → that ride's profit is recorded as received from the driver, once per ride. */
+export async function saveYesProfit(partnerId: string, items: ApplyItem[], results: ApplyResult[]): Promise<{ ref: string; amount: number; saved: boolean }[]> {
+  const p = (await prisma.$queryRawUnsafe<{ name: string }[]>(`SELECT name FROM partners WHERE id=$1::uuid`, partnerId))[0];
+  const out: { ref: string; amount: number; saved: boolean }[] = [];
+  for (const it of items) {
+    if (it.row.profitReceived !== true || it.row.amount == null || it.row.driverPrice == null) continue;
+    const res = results.find((x) => x.line === it.row.line);
+    if (!res?.ok || !res.ref) continue;
+    const amount = it.row.amount - it.row.driverPrice;
+    if (amount <= 0) continue;
+    const marker = `[profit ${res.ref}]`;
+    const had = await prisma.$queryRawUnsafe<{ n: number }[]>(
+      `SELECT count(*)::int n FROM partner_settlements WHERE partner_id=$1::uuid AND position($2 in COALESCE(note,'')) > 0`, partnerId, marker);
+    if (!had[0]?.n) {
+      await prisma.$executeRawUnsafe(
+        `INSERT INTO partner_settlements (partner_id, direction, amount, settled_on, note) VALUES ($1::uuid,'received_from_partner',$2::numeric,COALESCE($3::date,current_date),$4)`,
+        partnerId, amount, it.row.dateTo, `${marker} Profit received from ${p?.name ?? "driver"} (sheet says Yes)`);
+    }
+    out.push({ ref: res.ref, amount, saved: !had[0]?.n });
+  }
+  return out;
+}
+
 /** What the CRM says the driver still owes (positive) or is owed (negative), same formula as the Drivers page. */
 export async function driverBalance(partnerId: string): Promise<{ margin: number; received: number; paidOut: number; outstanding: number } | null> {
   const r = await prisma.$queryRawUnsafe<{ margin: number; received: number; paid_out: number }[]>(
