@@ -14,8 +14,8 @@ import WhatsAppQuoteForm from "@/components/booking/WhatsAppQuoteForm";
 const waLink = (msg: string) =>
   `https://wa.me/${contactConfig.whatsappNumber}?text=${encodeURIComponent(msg)}`;
 
-const TITLE = "Umrah Taxi Service | Jeddah to Makkah & Madinah Transfers";
-const DESCRIPTION = "Umrah taxi service in Saudi Arabia — airport to Makkah, Makkah to Madinah, Ziyarat tours & prayer stops. English- & Arabic-speaking drivers. Clear pricing on WhatsApp, 24/7.";
+const TITLE = "Umrah Taxi Service | Jeddah Airport, Makkah & Madinah Private Car";
+const DESCRIPTION = "Umrah taxi service by private car: Jeddah Airport to Makkah, Makkah to Madinah, Ziyarat and the ride back to the airport. Family SUVs and vans, fixed fare on WhatsApp, 24/7.";
 const OG_IMAGE = "https://taxisaudiarabia.com/services/umrah-transport-hero.webp";
 
 export const metadata: Metadata = {
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 const PACKAGES = [
   {
     title: "Airport to Makkah (One-Way)",
-    desc: "Direct VIP transfer from Jeddah Airport to your Makkah hotel.",
+    desc: "Direct private transfer from Jeddah Airport to your Makkah hotel.",
     price: "On WhatsApp",
     features: ["Meet & Greet at Arrivals", "Flight tracking for delays", "15–30 minutes free waiting", "Drop-off at the nearest permitted point"]
   },
@@ -61,7 +61,7 @@ const PACKAGES = [
 const FAQS = [
   {
     q: "Where do you drop us off in Makkah?",
-    a: "We drop you off directly at your hotel's lobby. If your hotel is located on the immediate Haram boundary where vehicles are restricted during prayer times, we will safely drop you at the closest permitted security checkpoint."
+    a: "At your hotel where vehicles can reach it. Roads close to the Haram are restricted, especially around prayer times, so for hotels on the Haram boundary the driver drops you at the nearest point vehicles are permitted to reach."
   },
   {
     q: "What languages do your drivers speak?",
@@ -78,6 +78,26 @@ const FAQS = [
   {
     q: "How far is Jeddah Airport from Makkah for Umrah?",
     a: "King Abdulaziz International Airport (JED) is about 80 km from Makkah — roughly a 1-hour direct transfer, with prayer and rest stops on request."
+  },
+  {
+    q: "Can I book an Umrah taxi online?",
+    a: "Yes. Send your flight or pickup time, hotels, passengers and bags through the form on this page or on WhatsApp. We reply with the vehicle and one fixed fare for the whole car, and nothing is booked until you agree it."
+  },
+  {
+    q: "Can one booking cover every leg of my Umrah?",
+    a: "Yes. Jeddah Airport to Makkah, Makkah Ziyarat, Makkah to Madinah, Madinah Ziyarat and the ride back to Jeddah or Madinah Airport can be quoted together in one plan, so you have one point of contact for the whole trip."
+  },
+  {
+    q: "Street taxi, ride app or a pre-booked Umrah taxi?",
+    a: "For a short hop inside Makkah or Madinah, a metered taxi or a ride app is quick and fine. A pre-booked private car suits airport arrivals, families with full Umrah luggage, Ziyarat days with waiting, and the intercity leg between Makkah and Madinah, because the car and the fare are fixed before you travel."
+  },
+  {
+    q: "Which car fits a family of five to seven with luggage?",
+    a: "A GMC Yukon or Suburban, or a Hyundai Staria, subject to availability. A sedan suits one to three people with normal luggage. Tell us how many large bags you have and we confirm the vehicle when we quote."
+  },
+  {
+    q: "We land at Madinah Airport first. Can you start there?",
+    a: "Yes. Many pilgrims start in Madinah and finish in Makkah. Madinah Airport to your hotel, Madinah to Makkah, and Madinah Airport straight to Makkah are all available, and the plan runs in reverse."
   }
 ];
 
@@ -124,11 +144,11 @@ export default function UmrahTransportPage() {
             <Landmark className="h-3 w-3" /> Spiritual Journeys
           </span>
           <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6">
-            Premium Transport for <br />
-            <span className="text-[#16A34A]">Your Sacred Journey</span>
+            Umrah Taxi Service: <br />
+            <span className="text-[#16A34A]">Private Cars for Every Leg of Umrah</span>
           </h1>
           <p className="max-w-2xl mx-auto text-sm md:text-base text-[#6B7280] leading-relaxed mb-8">
-            Serving the Guests of Allah with dignity and comfort. From Jeddah Airport arrivals to complete Ziyarat tours in Madinah.
+            Serving the Guests of Allah with dignity and comfort. One pre-booked car with a driver from Jeddah Airport to your Makkah hotel, on to Madinah, through Ziyarat and back to your flight.
           </p>
           <div className="max-w-2xl mx-auto mb-10 text-left">
             <TLDRSummary
@@ -226,7 +246,7 @@ export default function UmrahTransportPage() {
             { n: 2, title: "Plan any stops", desc: "Tell us if you want a prayer, meal or rest stop on the way. See the guide for Miqat information.", href: "/guides/miqat-jeddah-makkah", cta: "Miqat & Ihram guide" },
             { n: 3, title: "Transfer to Makkah (~80 km, ~1 hr)", desc: "Direct, private ride from the airport to your Makkah hotel, as close to the Haram as vehicles are permitted.", href: "/routes/jeddah-airport-to-makkah", cta: "JED → Makkah route" },
             { n: 4, title: "Makkah Ziyarat", desc: "Visit Jabal Al-Nour, Mina, Arafat and other sites by private car, with flexible waiting time at each stop.", href: "/services/makkah-ziyarat", cta: "Makkah Ziyarat tour" },
-            { n: 5, title: "Travel to Madinah (~420 km)", desc: "Comfortable long-distance transfer via the Haramain highway, with prayer and rest stops on request.", href: "/routes/jeddah-to-madinah", cta: "Jeddah → Madinah route" },
+            { n: 5, title: "Travel to Madinah (~420 km)", desc: "Comfortable long-distance transfer by road, with prayer and rest stops on request.", href: "/routes/jeddah-to-madinah", cta: "Jeddah → Madinah route" },
             { n: 6, title: "Madinah Ziyarat & return", desc: "Visit Masjid an-Nabawi, Quba, and Uhud, then a smooth transfer back to the airport for your flight home.", href: "/services/madinah-ziyarat", cta: "Madinah Ziyarat tour" },
           ].map((step) => (
             <li key={step.n} className="flex items-start gap-4 p-6 rounded-2xl bg-white border border-[#C9A84C]/10">
