@@ -180,6 +180,34 @@ const LEAD_FORM_CONFIG: Record<string, { heading: string; blurb: string; pickup:
     pickup: "Dammam",
     dropoff: "Madinah",
   },
+  "jeddah-to-albaha": {
+    heading: "Get your Jeddah to Al Baha quote",
+    blurb:
+      "Send your pickup in Jeddah, your address or hotel in Al Baha, the date, and how many people and bags. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Jeddah",
+    dropoff: "Al Baha",
+  },
+  "jeddah-to-rabigh": {
+    heading: "Get your Jeddah to Rabigh quote",
+    blurb:
+      "Send your pickup in Jeddah, where you are going (Rabigh, Thuwal or King Abdullah Economic City), the date, and whether you need a return the same day. We confirm one fixed fare for the whole car on WhatsApp before you book.",
+    pickup: "Jeddah",
+    dropoff: "Rabigh",
+  },
+  "jeddah-to-hail": {
+    heading: "Get your Jeddah to Hail quote",
+    blurb:
+      "Send your pickup in Jeddah, your address in Hail, the date, how many people and bags, and whether you want an overnight stop on the way. We confirm the plan and one fixed fare on WhatsApp before you book.",
+    pickup: "Jeddah",
+    dropoff: "Hail",
+  },
+  "jeddah-to-najran": {
+    heading: "Get your Jeddah to Najran quote",
+    blurb:
+      "Send your pickup in Jeddah, your address in Najran, the date, how many people and bags, and whether you want to split the drive over two days. We confirm the plan and one fixed fare on WhatsApp before you book.",
+    pickup: "Jeddah",
+    dropoff: "Najran",
+  },
   "dammam-to-abha": {
     heading: "Get your Dammam to Abha quote",
     blurb:
@@ -1772,6 +1800,70 @@ const ROUTE_CONTENT: Record<string, { tldr: string; tldrFacts: { label: string; 
       { question: "Which car suits a family of seven?", answer: "A GMC Yukon XL seats up to seven with luggage, and a Hyundai Staria suits larger families, through our partner network. Tell us the number of people and bags and we confirm the car for your date." },
     ],
   },
+  "jeddah-to-albaha": {
+    tldr: "A private car from Jeddah to Al Baha is about 390 km by road, around 4 to 5 hours of driving up into the Sarawat mountains, plus any rest and prayer stops you want. The driver collects you anywhere in Jeddah and takes you door to door to Al Baha city, Baljurashi or Al Mandaq. The car is for your party only, and the fare is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~390 km" },
+      { label: "Driving time", value: "~4–5 hours + stops" },
+      { label: "Drop-off", value: "Al Baha · Baljurashi · Al Mandaq" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Al Baha from Jeddah by road?", answer: "About 390 km. Route planners give roughly 4 to 5 hours of driving, and the last part climbs into the mountains, so allow extra time for stops." },
+      { question: "Can we go and come back the same day?", answer: "It is possible, but it makes a long day of 8 to 10 hours in the car. Most families stay at least one night. Tell us your plan and we quote one way, a return, or a car for several days." },
+      { question: "When is the busiest time to travel to Al Baha?", answer: "Al Baha is a summer escape from the heat, so June to August and the school holidays are the busiest. Book a few weeks ahead for the widest choice of vehicles." },
+      { question: "Can you drop us in Baljurashi or Al Mandaq?", answer: "Yes. Give us the exact address or hotel in the Al Baha region when you ask for a quote." },
+      { question: "Which car suits a family with luggage?", answer: "A GMC Yukon XL seats up to seven with luggage, and a Hyundai Staria suits larger families, through our partner network, subject to availability on your date." },
+    ],
+  },
+  "jeddah-to-rabigh": {
+    tldr: "A private car from Jeddah to Rabigh is about 160 km north along the coast, around 1 hour 45 minutes of driving. The driver collects you anywhere in Jeddah and takes you door to door to Rabigh, or to Thuwal or King Abdullah Economic City on the way. It suits work trips with a same-day return as well as family visits. The fare for the whole car is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~160 km" },
+      { label: "Driving time", value: "~1 hr 45 min" },
+      { label: "Also covers", value: "Thuwal · KAEC" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Rabigh from Jeddah?", answer: "About 160 km north of Jeddah by road, around 1 hour 45 minutes of driving, depending on where in Jeddah you start and the traffic leaving the city." },
+      { question: "Can I book a same-day return for work?", answer: "Yes. Tell us the time you need to be in Rabigh and when you finish. We quote the return trip, or a car and driver that waits for you." },
+      { question: "Can you stop at Thuwal or King Abdullah Economic City?", answer: "Yes. Both are on the way north from Jeddah. Tell us every stop when you ask for a quote and we include it in the fare." },
+      { question: "Can you pick us up from Jeddah Airport?", answer: "Yes. Send your flight number and we time the pickup from your arrival." },
+      { question: "Which car should I choose?", answer: "A sedan suits one to three people. A GMC Yukon XL seats up to seven with luggage, and a Hyundai Staria suits larger families, through our partner network, subject to availability on your date." },
+    ],
+  },
+  "jeddah-to-hail": {
+    tldr: "A private car from Jeddah to Hail is about 835 km by road, around 8 hours of driving north, plus meal, fuel and prayer stops. The driver collects you anywhere in Jeddah and takes you door to door to your address in Hail. With children or elderly relatives, many people split the trip over two days. The fare for the whole car is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~835 km" },
+      { label: "Driving time", value: "~8 hours + stops" },
+      { label: "Pickup", value: "Anywhere in Jeddah" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Hail from Jeddah by road?", answer: "About 835 km. Route planners give roughly 8 hours of driving. With stops, plan for most of a day." },
+      { question: "Can we break the trip overnight?", answer: "Yes. Tell us where you would like to stop, for example in Madinah, when you ask for a quote and we plan the two days and the fare with you." },
+      { question: "Is flying quicker?", answer: "Yes, there are flights between Jeddah and Hail. A private car makes sense when you travel as a family with a lot of luggage, want to stop on the way, or need the car at both ends." },
+      { question: "Can you pick us up from Jeddah Airport?", answer: "Yes. Send your flight number and we time the pickup from your arrival." },
+      { question: "Which car suits a family of seven?", answer: "A GMC Yukon XL seats up to seven with luggage, and a Hyundai Staria suits larger families, through our partner network, subject to availability on your date." },
+    ],
+  },
+  "jeddah-to-najran": {
+    tldr: "A private car from Jeddah to Najran is a long drive south: route planners give roughly 850 to 900 km, around 9 to 10 hours of driving depending on the road, plus stops. The driver collects you anywhere in Jeddah and takes you door to door to your address in Najran. Many families split it over two days, for example with a night in Abha. The fare for the whole car is fixed on WhatsApp before you book.",
+    tldrFacts: [
+      { label: "Distance", value: "~850–900 km" },
+      { label: "Driving time", value: "~9–10 hours + stops" },
+      { label: "Pickup", value: "Anywhere in Jeddah" },
+      { label: "Fare", value: "On WhatsApp" },
+    ],
+    faqs: [
+      { question: "How far is Najran from Jeddah by road?", answer: "Roughly 850 to 900 km, depending on the road the route planner picks, which is about 9 to 10 hours of driving before stops." },
+      { question: "Should we do it in one day or two?", answer: "With children or elderly relatives, two days is easier. Tell us where you want to stop, for example Abha, and we plan the timing and the fare with you." },
+      { question: "Is flying quicker?", answer: "Yes, there are flights between Jeddah and Najran. A private car suits families with a lot of luggage, people who want to stop on the way, or anyone who needs the car on arrival." },
+      { question: "Can you pick us up from Jeddah Airport?", answer: "Yes. Send your flight number and we time the pickup from your arrival." },
+      { question: "Which car suits a family with luggage?", answer: "A GMC Yukon XL seats up to seven with luggage, and a Hyundai Staria suits larger families, through our partner network, subject to availability on your date." },
+    ],
+  },
   "dammam-to-abha": {
     tldr: "A private car from Dammam to Abha is about 1,350 km by road. Route planners give anywhere from about 13 to 16 hours of driving, so this is a full day or two on the road, south-west to the Asir mountains. The driver collects you from Dammam, Al Khobar or Dhahran and takes you to Abha, Khamis Mushait or Al Soudah, with rest and prayer stops planned with you. The fare for the whole car is fixed on WhatsApp before you book.",
     tldrFacts: [
@@ -2744,6 +2836,38 @@ const EP_RIYADH_LINKS: Record<string, { heading: string; links: { href: string; 
       { href: "/locations/dammam", label: "Taxi and private cars in Dammam" },
     ],
   },
+  "jeddah-to-albaha": {
+    heading: "Planning the Jeddah to Al Baha trip",
+    links: [
+      { href: "/routes/jeddah-to-taif", label: "Jeddah to Taif private car" },
+      { href: "/routes/jeddah-to-abha", label: "Jeddah to Abha, further south" },
+      { href: "/locations/jeddah", label: "Taxi and private cars in Jeddah" },
+    ],
+  },
+  "jeddah-to-rabigh": {
+    heading: "Planning the Jeddah to Rabigh trip",
+    links: [
+      { href: "/routes/jeddah-to-kaec", label: "Jeddah to King Abdullah Economic City" },
+      { href: "/routes/jeddah-to-yanbu", label: "Jeddah to Yanbu, further north" },
+      { href: "/locations/jeddah", label: "Taxi and private cars in Jeddah" },
+    ],
+  },
+  "jeddah-to-hail": {
+    heading: "Planning the Jeddah to Hail trip",
+    links: [
+      { href: "/routes/jeddah-to-madinah", label: "Jeddah to Madinah, if you stop on the way" },
+      { href: "/routes/riyadh-to-hail", label: "Riyadh to Hail private car" },
+      { href: "/locations/jeddah", label: "Taxi and private cars in Jeddah" },
+    ],
+  },
+  "jeddah-to-najran": {
+    heading: "Planning the Jeddah to Najran trip",
+    links: [
+      { href: "/routes/jeddah-to-abha", label: "Jeddah to Abha, if you stop on the way" },
+      { href: "/routes/najran-to-abha", label: "Najran to Abha private car" },
+      { href: "/locations/jeddah", label: "Taxi and private cars in Jeddah" },
+    ],
+  },
   "dammam-to-abha": {
     heading: "Planning the Dammam to Abha trip",
     links: [
@@ -3098,6 +3222,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "riyadh-to-muscat": "Riyadh to Muscat by Road — Private Car to Oman, ~1,300 km",
     "dammam-to-jubail": "Dammam to Jubail Taxi — Private Car, ~95 km, About 1 Hour",
     "jubail-to-dammam": "Jubail to Dammam Taxi — Private Car to Dammam & Khobar",
+    // 2026-12-21 new Jeddah routes.
+    "jeddah-to-albaha": "Jeddah to Al Baha by Car — Private Driver, ~390 km, 4–5 Hours",
+    "jeddah-to-rabigh": "Jeddah to Rabigh Taxi — Private Car, ~160 km, Same-Day Return",
+    "jeddah-to-hail": "Jeddah to Hail by Car — Private Driver, ~835 km, Door to Door",
+    "jeddah-to-najran": "Jeddah to Najran by Car — Private Driver, ~850–900 km",
     "dammam-to-madinah": "Dammam to Madinah by Road — Private Car, ~1,230 km",
     "dammam-to-abha": "Dammam to Abha by Road — Private Car with Driver, ~1,350 km",
     "dammam-to-taif": "Dammam to Taif Private Car — ~1,200 km, Door to Door",
@@ -3207,6 +3336,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "dammam-to-jubail": "Dammam to Jubail taxi: private car from Dammam, Khobar or Dhahran to Jubail City or Industrial City. About 95 km, 1 hour. Fixed fare on WhatsApp.",
     "jubail-to-dammam": "Jubail to Dammam taxi: private car from your Jubail home, camp or site gate to Dammam, Khobar or Dhahran. About 95 km, 1 hour. Fare on WhatsApp.",
     "dammam-to-madinah": "Dammam to Madinah by private car: about 1,230 km, 11–12 hours of driving. Door to door from Dammam or Khobar to your Madinah hotel. Fixed fare on WhatsApp.",
+    "jeddah-to-albaha": "Jeddah to Al Baha by private car: about 390 km, 4 to 5 hours up to Al Baha, Baljurashi or Al Mandaq, with stops on request. One fixed fare on WhatsApp.",
+    "jeddah-to-rabigh": "Jeddah to Rabigh by private car: about 160 km, under 2 hours, with stops at Thuwal or KAEC and same-day returns. One fixed fare on WhatsApp.",
+    "jeddah-to-hail": "Jeddah to Hail by private car: about 835 km, around 8 hours of driving, in one day or two. Family SUVs and vans. One fixed fare on WhatsApp.",
+    "jeddah-to-najran": "Jeddah to Najran by private car: roughly 850–900 km, 9 to 10 hours of driving, or two days with a night in Abha. One fixed fare on WhatsApp.",
     "dammam-to-abha": "Dammam to Abha by private car: about 1,350 km to Abha, Khamis Mushait or Al Soudah, with stops planned with you. One fixed fare on WhatsApp.",
     "dammam-to-taif": "Dammam to Taif by private car: about 1,200 km, 11–12 hours of driving, door to door to Taif, Al Hada or Al Shafa. Fixed fare on WhatsApp.",
     "dammam-to-tabuk": "Dammam to Tabuk by private car: about 1,630 km, usually two days with an overnight stop. Door to door for families and luggage. Fare on WhatsApp.",
