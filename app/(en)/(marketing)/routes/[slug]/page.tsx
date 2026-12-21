@@ -1302,21 +1302,25 @@ const ROUTE_CONTENT: Record<string, { tldr: string; tldrFacts: { label: string; 
       { question: "Is the airport transfer available late at night?", answer: "Yes, we are available 24/7. Pre-book your departure transfer so a driver is ready at your hotel at the agreed time, even for early-morning flights." },
     ],
   },
+  // Rewritten 2026-12-20: "makkah to madinah taxi" (390 searches a month) showed
+  // this page at ~80 and the distance page at ~57. Road name and "tolls" removed
+  // (not verified); hotel-to-hotel and train comparison added.
   "makkah-to-madinah": {
-    tldr: "A taxi from Makkah to Madinah is about 430 km and takes roughly 4 to 5 hours via the Haramain highway. The fare is fixed, confirmed on WhatsApp with prayer and rest stops included and comfortable vehicles for families and luggage.",
+    tldr: "A taxi from Makkah to Madinah is a private car from your Makkah hotel to your Madinah hotel, about 430 km and roughly 4 to 5 hours by road. The driver loads your luggage, stops for prayer and rest when you ask, and drops you at the nearest permitted point to your hotel near the Prophet's Mosque. The fare for the whole car is fixed on WhatsApp before you book.",
     tldrFacts: [
       { label: "Distance", value: "~430 km" },
       { label: "Time", value: "~4–5 hours" },
+      { label: "Pickup", value: "Your Makkah hotel" },
       { label: "Fare", value: "On WhatsApp" },
-      { label: "Hours", value: "24/7" },
     ],
     faqs: [
-      { question: "How much is a taxi from Makkah to Madinah?", answer: "The fare is fixed, confirmed on WhatsApp for a sedan. SUVs and vans are available for families and extra luggage — the exact price is confirmed before booking with tolls included and no surge." },
-      { question: "How long does a taxi from Makkah to Madinah take?", answer: "The journey is approximately 430 km and takes roughly 4 to 5 hours via the Haramain highway, depending on traffic conditions and any rest stops." },
-      { question: "Can I book a private transfer from Makkah to Madinah?", answer: "Yes. Every booking is a private transfer — your vehicle is exclusively for you and your group, with a dedicated driver for the entire journey between the two Holy Cities." },
-      { question: "Is the fare fixed or metered?", answer: "Fixed. The price is confirmed upfront before booking with zero surge pricing. Tolls, fuel, and all costs are included — no hidden fees." },
-      { question: "Can families travel with luggage?", answer: "Yes. We provide spacious SUVs (e.g. GMC Yukon XL) and vans (e.g. Hyundai Staria) with ample luggage space, ideal for families and groups travelling between Makkah and Madinah." },
-      { question: "Can we stop for prayer or rest during the journey?", answer: "Yes. Rest and prayer stops are included on this long-distance transfer at no extra charge — just let your driver know your preferences along the way." },
+      { question: "How much is a taxi from Makkah to Madinah?", answer: "The fare depends on the vehicle and the date. Send your Makkah hotel, your Madinah hotel, the number of people and bags on WhatsApp and we confirm one fixed fare for the whole car before you book. A sedan suits up to three people; a GMC Yukon XL or Hyundai Staria suits families." },
+      { question: "How long does a taxi from Makkah to Madinah take?", answer: "About 430 km, roughly 4 to 5 hours of driving, plus any prayer, meal or rest stops you want. Allow more time in Ramadan and peak Umrah weeks." },
+      { question: "Can you take us from our Makkah hotel to our Madinah hotel?", answer: "Yes, that is how most people book it. The driver collects you at your Makkah hotel (or the nearest permitted point near the Haram) and drops you at your Madinah hotel or the nearest permitted point near the Prophet's Mosque." },
+      { question: "Private car or the Haramain train?", answer: "The train is quick for one or two people with light bags, but it runs station to station, so you still need a car at each end. A private car goes hotel to hotel with all your luggage in one vehicle, which usually suits families, elders and groups better." },
+      { question: "Which car suits a family of seven with luggage?", answer: "A GMC Yukon XL seats up to seven with luggage, and a Hyundai Staria suits larger families, through our partner network. Tell us the number of people and large bags and we confirm the car for your date." },
+      { question: "Can we stop for prayer or rest on the way?", answer: "Yes. Tell the driver when you want to stop for prayer, food or rest; these stops are part of the trip." },
+      { question: "Can we book the return or Ziyarat in Madinah too?", answer: "Yes. Ask for Madinah to Makkah, Madinah Ziyarat or a Madinah airport drop in the same message and we quote them together." },
     ],
   },
   "makkah-to-jeddah": {
@@ -3081,7 +3085,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     "bahrain-to-dammam-airport": "Bahrain to Dammam Airport Taxi & Private Transfer | DMM",
     "riyadh-to-taif": "Riyadh to Taif Private Car | 785 km Door-to-Door Transfer",
     "jeddah-airport-to-makkah": "Taxi Jeddah Airport to Makkah — Fare, Distance & Booking",
-    "makkah-to-madinah": "Taxi Makkah to Madinah — Fare on WhatsApp",
+    "makkah-to-madinah": "Makkah to Madinah Taxi — Hotel to Hotel, ~430 km, 4–5 Hours",
     "riyadh-to-dammam": "Riyadh to Dammam Taxi | Private Car & Chauffeur",
     // 2026-12-14: new page; GSC shows "jubail to riyadh taxi fare / price" with no page to answer it.
     "riyadh-to-abha": "Riyadh to Abha Private Car — 950 km, GMC or Sedan",
@@ -3601,7 +3605,7 @@ export default async function RouteDetailsPage({ params }: PageProps) {
                 </h1>
 
                 <p className="text-sm sm:text-base text-white/85 leading-relaxed font-normal">
-                  Private intercity transfer between the two Holy Cities. Comfortable vehicles for families and luggage, with prayer and rest stops along the Haramain highway.
+                  Private intercity transfer between the two Holy Cities. Comfortable vehicles for families and luggage, with prayer and rest stops on the way.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -3962,7 +3966,7 @@ export default async function RouteDetailsPage({ params }: PageProps) {
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {[
                   { step: "1", title: "Makkah Pickup", desc: "Driver collects you from your requested Makkah pickup point.", icon: MapPin },
-                  { step: "2", title: "Haramain Highway", desc: "Comfortable drive on the Haramain highway towards Madinah.", icon: Navigation },
+                  { step: "2", title: "On the Road", desc: "About 4 to 5 hours north to Madinah, with stops when you ask.", icon: Navigation },
                   { step: "3", title: "Prayer & Rest Stop", desc: "Optional stops for prayer, food, or refreshments along the way.", icon: Coffee },
                   { step: "4", title: "Madinah Drop-Off", desc: "Direct drop-off at your requested Madinah destination.", icon: MapPin },
                 ].map((s, idx) => {
@@ -4023,7 +4027,7 @@ export default async function RouteDetailsPage({ params }: PageProps) {
               </h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {[
-                  { title: "Clear-Price Private Transfer", desc: "Confirmed upfront fare — no surge, tolls included." },
+                  { title: "Clear-Price Private Transfer", desc: "Confirmed upfront fare — no meter, no surge." },
                   { title: "24/7 Booking & Contact", desc: "Book and travel any time, day or night." },
                   { title: "Spacious Luggage Capacity", desc: "SUVs and vans available for families with luggage." },
                   { title: "Prayer & Rest Stops", desc: "Complimentary stops along the highway on request." },
@@ -4078,7 +4082,7 @@ export default async function RouteDetailsPage({ params }: PageProps) {
                   Makkah to Madinah Taxi for Umrah Travelers
                 </h2>
                 <p className="text-xs sm:text-sm text-[#6B7280] leading-relaxed">
-                  Completing your Umrah in Makkah and continuing to Madinah? This private intercity transfer covers the approximately 430 km journey in around 4 hours via the Haramain highway. Suitable for individuals, couples, and families — with spacious vehicles for luggage and prayer or rest stops along the way. The fare is fixed, confirmed on WhatsApp and confirmed before booking.
+                  Completing your Umrah in Makkah and continuing to Madinah? This private intercity transfer covers the approximately 430 km journey in around 4 to 5 hours by road. Suitable for individuals, couples, and families — with spacious vehicles for luggage and prayer or rest stops along the way. The fare is fixed, confirmed on WhatsApp and confirmed before booking.
                 </p>
                 <div className="flex flex-wrap items-center gap-4 pt-2 text-xs font-bold">
                   <Link href="/locations/makkah" className="text-[#16A34A] hover:underline inline-flex items-center gap-1">
