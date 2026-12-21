@@ -19,7 +19,10 @@ const DESCRIPTION = "Umrah taxi service by private car: Jeddah Airport to Makkah
 const OG_IMAGE = "https://taxisaudiarabia.com/services/umrah-transport-hero.webp";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "https://taxisaudiarabia.com/services/umrah-transport" },
+  alternates: {
+    canonical: "https://taxisaudiarabia.com/services/umrah-transport",
+    languages: { en: "https://taxisaudiarabia.com/services/umrah-transport", ar: "https://taxisaudiarabia.com/ar/services/umrah-transport", "x-default": "https://taxisaudiarabia.com/services/umrah-transport" },
+  },
   title: TITLE,
   description: DESCRIPTION,
   openGraph: {
