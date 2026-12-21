@@ -388,8 +388,8 @@ export const MAKKAH_ROUTE_META: Record<string, { title: string; description: str
     description: `Private car from your Makkah hotel to Jeddah Airport (JED) — ${about("makkah-to-jeddah-airport")}. Pickup timed back from your flight; fare agreed before booking. 24/7.`,
   },
   "makkah-to-madinah": {
-    title: "Makkah to Madinah Taxi & Private Transfer | Fixed Fare",
-    description: `Private car from Makkah to Madinah, hotel to hotel — ${about("makkah-to-madinah")}. Prayer and rest stops on request, one fare for the whole car, agreed before booking.`,
+    title: "Makkah to Madinah Taxi — Hotel to Hotel, ~430 km, 4–5 Hours",
+    description: `Makkah to Madinah taxi, hotel to hotel by private car — ${about("makkah-to-madinah")}. GMC or Staria for families, prayer stops on request. Fixed fare on WhatsApp.`,
   },
   "madinah-to-makkah": {
     title: "Madinah to Makkah Taxi & Private Transfer | Fixed Fare",
