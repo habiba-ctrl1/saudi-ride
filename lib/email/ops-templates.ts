@@ -51,7 +51,7 @@ const POLICY = [
 ];
 const PAY_CASH = row("Method", "Cash on pickup, paid directly to the driver, or by bank transfer");
 
-export function opsEmail(template: OpsTemplate, q: QuotationRow, receipt?: ReceiptInfo | null): { subject: string; html: string; attachQuotationPdf: boolean } {
+export function opsEmail(template: OpsTemplate, q: QuotationRow, receipt?: ReceiptInfo | null, opts?: { trustpilotInvite?: boolean }): { subject: string; html: string; attachQuotationPdf: boolean } {
   const name = esc(q.customer_name.trim());
   const cur = q.currency || "SAR";
   const ref = q.quote_reference;
@@ -135,7 +135,8 @@ export function opsEmail(template: OpsTemplate, q: QuotationRow, receipt?: Recei
       running: receipt ? { total: receipt.total, paidToDate: receipt.paidToDate, paymentNo: receipt.paymentNo } : null,
       driverName: q.driver_name ?? q.drivers?.full_name ?? null, driverPhone: q.driver_phone ?? q.drivers?.phone ?? null,
       vehicleLabel: q.vehicle_detail ?? null, vehiclePlate: q.vehicle_plate ?? null,
-      reviewUrl: TRUSTPILOT_REVIEW_URL,
+      // Part payment = the trip is not settled yet, so no review request on that receipt.
+      reviewUrl: receipt && !receipt.fullyPaid ? null : TRUSTPILOT_REVIEW_URL, trustpilotInvite: opts?.trustpilotInvite,
     });
     return { ...r, attachQuotationPdf: false };
   }
@@ -145,7 +146,7 @@ export function opsEmail(template: OpsTemplate, q: QuotationRow, receipt?: Recei
     para(`Dear <strong>${name}</strong>,`) +
     para(`Thank you for travelling with Taxi Saudi Arabia. We hope your journey from ${esc(q.pickup_location)} to ${esc(q.drop_location)} was comfortable.`) +
     para("If you need a transfer again, or would like a receipt for this trip, just reply to this email.") +
-    para("If you were happy with the trip, we would be grateful for an honest review — it takes a minute.") +
+    para("We would be grateful for an honest review of your trip. It takes a minute.") +
     `<p style="margin:18px 0 4px;">${cta("Leave a review on Trustpilot", TRUSTPILOT_REVIEW_URL)}</p>` +
     `<p style="margin:12px 0 4px;">${cta("Message us on WhatsApp", waLink(`Hello, about my trip ${ref}:`))}</p>`;
   return {

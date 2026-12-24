@@ -52,7 +52,9 @@ This only updates the status here. Nothing is sent to any customer.`)) return;
     call("bulk", "/api/admin/receipts/mark-sent", { ids: [...sel], channels }, `${n} ride${n === 1 ? "" : "s"} recorded as already sent on ${via}.`).then(() => setSel(new Set()));
   };
   const reviewMsg = (r: ReceiptRow) =>
-    `Hello ${r.customer_name.trim().split(/\s+/)[0]}, thank you for travelling with Taxi Saudi Arabia. If you were happy with your trip, we would be grateful for an honest review: ${reviewUrl}`;
+    `Hello ${r.customer_name.trim().split(/\s+/)[0]}, thank you for travelling with Taxi Saudi Arabia. ${r.email_status === "sent" && r.review_invited_at
+      ? `Trustpilot will email you an invitation to review your trip. We would be grateful for your honest review. Please use the link in that email so it is marked as verified (check spam too).`
+      : `We would be grateful for your honest review of the trip: ${reviewUrl}`}`;
   const markReview = (ids: string[]) => call("review", "/api/admin/receipts/mark-review", { ids }, `${ids.length} ride${ids.length === 1 ? "" : "s"} recorded as review requested.`).then(() => setSel(new Set()));
   const issue = (r: ReceiptRow) => call(`i-${r.quotation_id}`, `/api/admin/quotations/${r.quotation_id}/receipt-doc`, {}, `Receipt saved for ${r.quote_reference}. Nothing was sent to the customer.`);
   const email = (r: ReceiptRow) => {

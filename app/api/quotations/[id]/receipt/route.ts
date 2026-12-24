@@ -4,7 +4,7 @@ import { getQuotationWithDriver, setQuotationReceiptSent, setQuotationReviewInvi
 import { renderInvoicePdf } from "@/lib/pdf/invoice";
 import { sendEmail, recordNotificationFailure } from "@/lib/notifications";
 import { receiptEmail } from "@/lib/email/templates";
-import { TRUSTPILOT_REVIEW_URL } from "@/lib/reviews";
+import { TRUSTPILOT_REVIEW_URL, trustpilotInviteEmail } from "@/lib/reviews";
 import { buildReceiptInfo, latestPaymentId, recordPayment, listPayments } from "@/lib/ops/payments";
 
 export const runtime = "nodejs";
@@ -56,6 +56,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     try {
       const pdfBuffer = await renderInvoicePdf(row, "receipt", info);
       const driver = row.drivers;
+      // One Trustpilot invitation per trip: only when the fare is settled and no invitation went out before.
+      const inviteTo = (info.fullyPaid && !row.review_invited_at && trustpilotInviteEmail()) || undefined;
       const { subject, html } = receiptEmail({
         quoteReference: row.quote_reference, customerName: row.customer_name, pickup: row.pickup_location, dropoff: row.drop_location,
         tripDate: row.trip_date, tripTime: row.trip_time, amountPaid: info.amount, currency: row.currency, paymentMethod: info.method,
@@ -63,10 +65,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         running: { total: info.total, paidToDate: info.paidToDate, paymentNo: info.paymentNo },
         driverName: driver?.full_name ?? null, driverPhone: driver?.phone ?? null,
         vehicleLabel: driver ? [driver.vehicle_model, driver.vehicle_type.toUpperCase()].filter(Boolean).join(" — ") : null,
-        vehiclePlate: driver?.vehicle_plate_number ?? null, reviewUrl: TRUSTPILOT_REVIEW_URL,
+        vehiclePlate: driver?.vehicle_plate_number ?? null, reviewUrl: info.fullyPaid ? TRUSTPILOT_REVIEW_URL : null, trustpilotInvite: !!inviteTo,
       });
       const messageId = await sendEmail(row.customer_email, subject, html, {
-        bcc: process.env.TRUSTPILOT_INVITE_EMAIL,
+        bcc: inviteTo,
+        invite: { name: row.customer_name, ref: row.quote_reference },
         attachments: [{ filename: `receipt-${row.quote_reference}.pdf`, content: pdfBuffer }],
       });
       emailSent = !!messageId;

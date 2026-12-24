@@ -257,7 +257,20 @@ export type ReceiptEmailData = {
   /** When set, adds a "Leave us a review" button — sent in the same email so
    *  the review ask is automatic and doesn't need a separate follow-up. */
   reviewUrl?: string | null;
+  /** True when this email is BCC'd to Trustpilot, i.e. the customer will get Trustpilot's own (verified) invitation. */
+  trustpilotInvite?: boolean;
 };
+
+/** Review request in a receipt. Neutral wording only: Trustpilot forbids asking just the happy customers. */
+export function reviewBlock(ref: string, reviewUrl: string, invited: boolean) {
+  const box = (inner: string) => `<div style="margin:22px 0 4px;padding:16px;border:1px solid ${LINE};border-radius:10px;background:${SOFT};text-align:center;color:#374151;font-size:13px;line-height:1.7;">${inner}</div>`;
+  if (!invited) return box(`<div style="margin-bottom:10px;">We would be grateful for an honest review of your trip.</div>${cta("Leave a review on Trustpilot", reviewUrl)}`);
+  return box(`<strong>Share your honest review</strong><br/>
+    Trustpilot will email you a separate invitation for this trip. Please use the link in that email, so your review is marked as verified.<br/>
+    If Trustpilot asks you to confirm your trip, you can send them this receipt (${esc(ref)}).<br/>
+    <span dir="rtl">ستصلكم دعوة تقييم من Trustpilot عبر البريد الإلكتروني. يرجى استخدام الرابط الموجود فيها.</span><br/>
+    <span style="font-size:12px;color:${MUTED};">No invitation after 10 days? <a href="${reviewUrl}" style="color:${GREEN};">Write your review here</a>.</span>`);
+}
 
 /** To the CUSTOMER once a completed ride's receipt PDF is generated. */
 export function receiptEmail(d: ReceiptEmailData) {
@@ -283,8 +296,7 @@ export function receiptEmail(d: ReceiptEmailData) {
     ) +
     para("We hope to welcome you again soon. Questions about this trip? Reach us on WhatsApp.") +
     `<p style="margin:14px 0 4px;">${cta("Message us on WhatsApp", contactConfig.whatsappLink, "yellow")}</p>` +
-    (d.reviewUrl ? `<div style="margin:22px 0 4px;padding:16px;border:1px solid ${LINE};border-radius:10px;background:${SOFT};text-align:center;">
-      <div style="color:#374151;font-size:13px;margin-bottom:10px;">Enjoyed the ride? A quick review helps us a lot:</div>${cta("Leave us a review", d.reviewUrl)}</div>` : "");
+    (d.reviewUrl ? reviewBlock(d.quoteReference, d.reviewUrl, !!d.trustpilotInvite) : "");
   return {
     subject: `Your Receipt ${d.quoteReference} — Taxi Saudi Arabia`,
     html: wrapper(d.partial ? "Part payment received" : "Thank you for riding with us", body, "You are receiving this email because you completed a trip booked at taxisaudiarabia.com.", {

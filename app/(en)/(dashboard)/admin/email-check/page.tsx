@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { emailTransportInfo } from "@/lib/notifications";
+import { trustpilotInviteEmail } from "@/lib/reviews";
 import { EmailTestButton } from "./EmailTestButton";
 
 export const metadata: Metadata = { title: "Email check | Admin Dashboard" };
@@ -41,6 +42,7 @@ export default async function EmailCheckPage() {
             {info.mode === "none" ? "Not set up" : info.mode === "smtp" ? `Mail server ${info.host}` : "Gmail"}
           </div>
           <div className="text-xs text-slate-500">Sends as {info.from}</div>
+          <div className={`mt-1 text-xs font-semibold ${trustpilotInviteEmail() ? "text-emerald-700" : "text-rose-600"}`}>Trustpilot invitations: {trustpilotInviteEmail() ? "ON" : "OFF (TRUSTPILOT_INVITE_EMAIL is missing on this server)"}</div>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="text-xs font-medium text-slate-500">Sent to customers, last 30 days</div>

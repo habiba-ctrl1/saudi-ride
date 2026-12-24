@@ -4,6 +4,7 @@ import nodemailer from "nodemailer";
 import twilio from "twilio";
 import { prisma } from "@/lib/prisma";
 import { alertSubject } from "@/lib/email/subjects";
+import { withTrustpilotData } from "@/lib/reviews";
 
 // Initialize Resend
 interface NotificationBooking {
@@ -139,6 +140,8 @@ export async function sendEmail(
     /** Only used to label the row if this send fails — lets notification_failures
      *  show which flow/booking a failed send belongs to, alongside the real error. */
     failureContext?: { channel: string; bookingRef?: string | null };
+    /** Customer name / booking number for the Trustpilot invitation (only used when Trustpilot is BCC'd). */
+    invite?: { name?: string | null; ref?: string | null };
   }
 ) {
   try {
@@ -157,7 +160,7 @@ export async function sendEmail(
         ...(bcc.length ? { bcc } : {}),
         ...(withInlineLogo(html, options?.attachments).length ? { attachments: withInlineLogo(html, options?.attachments) } : {}),
         subject,
-        html
+        html: withTrustpilotData(html, { to, subject, bcc, ...options?.invite }),
       });
       console.log(`📧 [Gmail] Email successfully sent to ${to}${cc.length ? ` (cc: ${cc.join(", ")})` : ""}${bcc.length ? ` (bcc: ${bcc.join(", ")})` : ""}. ID: ${info.messageId}`);
       return info.messageId;
@@ -202,7 +205,7 @@ export async function sendEmailStrict(
   to: string,
   subject: string,
   html: string,
-  options?: { bcc?: string | string[]; attachments?: EmailAttachment[] },
+  options?: { bcc?: string | string[]; attachments?: EmailAttachment[]; invite?: { name?: string | null; ref?: string | null } },
 ): Promise<StrictEmailResult> {
   if (!gmailTransporter) return { ok: false, error: "Email is not configured (GMAIL_USER / GMAIL_APP_PASSWORD missing)" };
   try {
@@ -213,7 +216,7 @@ export async function sendEmailStrict(
       ...(bcc.length ? { bcc } : {}),
       ...(withInlineLogo(html, options?.attachments).length ? { attachments: withInlineLogo(html, options?.attachments) } : {}),
       subject,
-      html,
+      html: withTrustpilotData(html, { to, subject, bcc, ...options?.invite }),
     });
     return { ok: true, messageId: info.messageId };
   } catch (err) {
@@ -527,6 +530,7 @@ export async function sendReviewRequest(booking: NotificationBooking) {
 
   const emailId = await sendEmail(booking.customerEmail, subject, html, {
     bcc: trustpilotInviteEmail || undefined,
+    invite: { name: booking.customerName, ref: booking.bookingRef },
   });
   return { email: emailId };
 }

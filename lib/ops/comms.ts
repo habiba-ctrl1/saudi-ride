@@ -9,6 +9,7 @@ import { issueReceipt, latestPaymentId, type ReceiptInfo } from "@/lib/ops/payme
 import { captureVersionSafe } from "@/lib/ops/versions";
 import { logLeadActivity } from "@/lib/ops/leads";
 import { copySubject } from "@/lib/email/subjects";
+import { trustpilotInviteEmail } from "@/lib/reviews";
 
 /** Internal record copy of every client email. */
 export const INTERNAL_BCC = process.env.QUOTE_BCC_EMAIL || "info@taxisaudiarabia.com";
@@ -41,7 +42,7 @@ async function log(quotationId: string, e: { versionId?: string | null; channel:
 }
 
 /** Stage side-effects of a successful quotation/follow-up send (never downgrade an accepted/rejected quote). */
-async function markSent(quotationId: string, template: OpsTemplate, via: "email" | "whatsapp") {
+async function markSent(quotationId: string, template: OpsTemplate, via: "email" | "whatsapp", invited = false) {
   if (template === "quotation") {
     await prisma.$executeRawUnsafe(
       `UPDATE quotations SET sent_at=COALESCE(sent_at, now()), sent_via=$2,
@@ -53,13 +54,21 @@ async function markSent(quotationId: string, template: OpsTemplate, via: "email"
         WHERE quotation_id=$1::uuid AND status IN ('new','unreviewed','contacted','awaiting_info','quotation_in_prep','follow_up') RETURNING id::text`, quotationId);
     for (const l of moved) await logLeadActivity(l.id, "status_changed", `Quotation sent by ${via} → status Quotation sent`, "system");
   } else if (template === "receipt") {
-    await prisma.$executeRawUnsafe(`UPDATE quotations SET receipt_sent_at=now(), review_invited_at=COALESCE(review_invited_at, CASE WHEN $2='email' THEN now() END) WHERE id=$1::uuid`, quotationId, via);
+    await prisma.$executeRawUnsafe(`UPDATE quotations SET receipt_sent_at=now(), review_invited_at=COALESCE(review_invited_at, CASE WHEN $2::boolean THEN now() END) WHERE id=$1::uuid`, quotationId, invited);
   } else if (template === "followup") {
     await prisma.$executeRawUnsafe(
       `UPDATE quotations SET followup_at=now(), followup_flagged=false,
          quote_stage = CASE WHEN quote_stage IN ('sent','expired') THEN 'follow_up' ELSE quote_stage END
        WHERE id=$1::uuid`, quotationId);
   }
+}
+
+/** Was Trustpilot already BCC'd on a receipt to this address for this trip? (A corrected address still gets its invitation.) */
+async function alreadyInvited(quotationId: string, email: string, tp: string): Promise<boolean> {
+  const r = await prisma.$queryRawUnsafe<{ n: number }[]>(
+    `SELECT count(*)::int n FROM communication_log WHERE quotation_id=$1::uuid AND channel='email' AND template='receipt' AND status='sent'
+        AND lower(recipient)=lower($2) AND strpos(lower(COALESCE(bcc,'')), lower($3)) > 0`, quotationId, email, tp);
+  return (r[0]?.n ?? 0) > 0;
 }
 
 export type SendResult = { ok: true; recipient: string; bcc: string } | { ok: false; error: string };
@@ -87,7 +96,10 @@ export async function sendOpsEmail(quotationId: string, template: OpsTemplate): 
   }
   // The quotation the customer is about to receive is frozen as a version first, so this send can be traced to it.
   const versionId = template === "quotation" || template === "followup" ? (await captureVersionSafe(quotationId, "sent", "operator"))?.id ?? null : null;
-  const { subject, html, attachQuotationPdf } = opsEmail(template, row, receiptInfo);
+  // Trustpilot allows one invitation per trip: only the receipt that settles the fare, and not again to the same address.
+  const tp = trustpilotInviteEmail();
+  const inviteNow = template === "receipt" && !!tp && !!receiptInfo?.fullyPaid && !(await alreadyInvited(quotationId, row.customer_email, tp));
+  const { subject, html, attachQuotationPdf } = opsEmail(template, row, receiptInfo, { trustpilotInvite: inviteNow });
   let attachments: { filename: string; content: Buffer }[] | undefined;
   try {
     if (attachQuotationPdf) attachments = [{ filename: `quotation-${row.quote_reference}.pdf`, content: await renderInvoicePdf(row, "quotation") }];
@@ -102,14 +114,14 @@ export async function sendOpsEmail(quotationId: string, template: OpsTemplate): 
 
   // The customer's email is clean: only the Trustpilot invite address (receipts, when configured) is BCC'd.
   // The owner's record copy is a SEPARATE email with a "[TSA copy]" subject, so Gmail can label it automatically.
-  const bccList = template === "receipt" && process.env.TRUSTPILOT_INVITE_EMAIL ? [process.env.TRUSTPILOT_INVITE_EMAIL] : [];
-  const res = await sendEmailStrict(row.customer_email, subject, html, { bcc: bccList, attachments });
+  const bccList = inviteNow && tp ? [tp] : [];
+  const res = await sendEmailStrict(row.customer_email, subject, html, { bcc: bccList, attachments, invite: { name: row.customer_name, ref: row.quote_reference } });
   if (!res.ok) {
     await log(quotationId, { versionId, channel: "email", template, recipient: row.customer_email, subject, status: "failed", error: res.error });
     return { ok: false, error: res.error };
   }
   await log(quotationId, { versionId, channel: "email", template, recipient: row.customer_email, bcc: bccList.join(", ") || null, subject, status: "sent" });
-  await markSent(quotationId, template, "email");
+  await markSent(quotationId, template, "email", inviteNow);
   await sendRecordCopy(quotationId, template, row.customer_name, row.quote_reference, row.customer_email, subject, html, attachments);
   return { ok: true, recipient: row.customer_email, bcc: INTERNAL_BCC };
 }
