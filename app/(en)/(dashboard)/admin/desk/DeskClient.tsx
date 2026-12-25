@@ -1,0 +1,404 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ClipboardPaste, FileText, Send, CheckCircle2, Flag, Loader2, Mail, Globe, ExternalLink, AlertTriangle, Sparkles,
+} from "lucide-react";
+import { toast } from "sonner";
+import type { DeskBoard, DeskCard, LeadDraft } from "@/lib/ops/desk";
+import { vehicleKey } from "@/lib/ops/upcoming-message";
+import { WaBiz, WaBizIcon } from "@/components/admin/crm/WaBiz";
+import { CityThumb } from "@/components/admin/crm/visuals";
+import { stamp, useCrm, type CrmDoc } from "@/components/admin/crm/CrmActions";
+import type { QuoteTemplate } from "@/lib/ops/quote-template";
+import type { LookupResult } from "@/lib/pricing/lookup";
+import { QuoteTemplateEditor } from "@/components/admin/QuoteTemplateEditor";
+
+type LastTemplate = { ref: string; template: Partial<QuoteTemplate> } | null;
+
+// ── styles (same light/emerald system as the rest of the admin) ──────────────────────────────
+const btn = "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:opacity-40";
+const primary = `${btn} bg-emerald-600 text-white shadow-sm hover:bg-emerald-700`;
+const soft = `${btn} border border-slate-200 bg-white text-slate-700 hover:bg-slate-50`;
+const danger = `${btn} border border-rose-200 bg-white text-rose-600 hover:bg-rose-50`;
+const field = "mt-1 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100";
+const lbl = "text-xs font-medium text-slate-500";
+
+const money = (n: number | null, cur = "SAR") => (n == null ? "No price" : `${cur} ${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`);
+const day = (d: string | null) => {
+  if (!d) return "No date";
+  const t = new Date(`${d.slice(0, 10)}T12:00:00`);
+  return t.toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short" });
+};
+
+function Channel({ source }: { source: string }) {
+  if (source === "email") return <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700"><Mail className="h-3 w-3" /> Email</span>;
+  if (source === "whatsapp") return <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700"><WaBizIcon className="h-3 w-3" /> WhatsApp</span>;
+  return <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600"><Globe className="h-3 w-3" /> Website</span>;
+}
+
+const STEPS = [
+  { icon: ClipboardPaste, t: "Paste chat" },
+  { icon: FileText, t: "Check PDF" },
+  { icon: Send, t: "Send" },
+  { icon: CheckCircle2, t: "Booking confirmed" },
+  { icon: Flag, t: "Receipt + review" },
+];
+
+// ── New enquiry → quotation ──────────────────────────────────────────────────────────────────
+type Draft = {
+  customer_name: string; customer_phone: string; customer_email: string; pickup: string; dropoff: string; trip_date: string; trip_time: string;
+  trip_type: string; passengers: string; luggage: string; vehicle: string; price: string; est_cost: string; currency: string; payment: "cash" | "bank"; notes: string;
+};
+const EMPTY: Draft = {
+  customer_name: "", customer_phone: "", customer_email: "", pickup: "", dropoff: "", trip_date: "", trip_time: "", trip_type: "one_way",
+  passengers: "", luggage: "", vehicle: "", price: "", est_cost: "", currency: "SAR", payment: "cash", notes: "",
+};
+
+const TRIP_TYPES = ["one_way", "round_trip", "airport_transfer", "hourly", "multi_day", "event"];
+
+function draftFromLead(l: LeadDraft, bank: boolean): Draft {
+  let sent: { options?: { label: string; price: number }[]; currency?: string } = {};
+  try { sent = l.sent_detail ? JSON.parse(l.sent_detail) : {}; } catch { /* old format */ }
+  const one = sent.options?.length === 1 ? sent.options[0] : null;
+  const s = (v: unknown) => (v == null ? "" : String(v));
+  return {
+    ...EMPTY, customer_name: s(l.customer_name), customer_phone: s(l.customer_phone), customer_email: s(l.customer_email), pickup: s(l.pickup), dropoff: s(l.dropoff),
+    trip_date: s(l.trip_date), trip_time: s(l.trip_time), trip_type: TRIP_TYPES.includes(l.trip_type ?? "") ? l.trip_type! : /round|return/i.test(l.trip_type ?? "") ? "round_trip" : "one_way",
+    passengers: s(l.passengers), luggage: s(l.luggage), vehicle: vehicleKey(one?.label ?? l.vehicle) ?? "", price: one ? String(one.price) : "", currency: sent.currency ?? "SAR",
+    payment: bank ? "bank" : "cash", notes: [s(l.notes), (sent.options?.length ?? 0) > 1 ? `Prices sent: ${sent.options!.map((o) => `${o.label} ${o.price}`).join(", ")}` : ""].filter(Boolean).join("\n"),
+  };
+}
+
+function NewEnquiry({ onCreated, lastTemplate, lead }: { onCreated: (q: CrmDoc) => void; lastTemplate: LastTemplate; lead: LeadDraft | null }) {
+  const lastIsBank = (lastTemplate?.template.paymentMethod ?? "").toLowerCase().includes("bank");
+  const startTpl = (): Partial<QuoteTemplate> => ({ included: [...(lastTemplate?.template.included ?? [])], excluded: [...(lastTemplate?.template.excluded ?? [])], customTerms: [...(lastTemplate?.template.customTerms ?? [])] });
+  const [tpl, setTpl] = useState<Partial<QuoteTemplate>>(startTpl);
+  const [tplKey, setTplKey] = useState(0);
+  const [tplSource, setTplSource] = useState<string | null>(lastTemplate ? `same as last quote ${lastTemplate.ref}` : null);
+  const [pb, setPb] = useState<LookupResult | null>(null);
+  const [pbBusy, setPbBusy] = useState(false);
+  const [channel, setChannel] = useState<"whatsapp" | "email" | "website">(!lead || lead.source === "whatsapp_paste" || lead.source === "manual" ? "whatsapp" : lead.source === "email" ? "email" : "website");
+  const [chat, setChat] = useState("");
+  const [d, setD] = useState<Draft | null>(() => (lead ? draftFromLead(lead, lastIsBank) : null));
+  const [hints, setHints] = useState<string[]>(lead?.quotation_ref ? [`This lead already has quotation ${lead.quotation_ref}. Open it in All bookings if you only want to change it.`] : []);
+  const [busy, setBusy] = useState<"read" | "create" | null>(null);
+  const [err, setErr] = useState("");
+  const set = (k: keyof Draft, v: string) => setD((x) => (x ? { ...x, [k]: v } : x));
+
+  async function read() {
+    setBusy("read"); setErr(""); setHints([]);
+    try {
+      const r = await fetch("/api/admin/leads/parse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: chat }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || "Could not read the text");
+      const b = j.bookings?.[0] ?? {};
+      const s = (v: unknown) => (v == null ? "" : String(v));
+      setD({
+        ...EMPTY,
+        customer_name: s(b.customer_name), customer_phone: s(b.customer_phone), customer_email: s(b.customer_email),
+        pickup: s(b.pickup), dropoff: s(b.dropoff), trip_date: s(b.trip_date), trip_time: s(b.trip_time), trip_type: s(b.trip_type) || "one_way",
+        passengers: s(b.passengers), luggage: s(b.luggage), vehicle: s(b.vehicle),
+        payment: lastIsBank ? "bank" : "cash",
+        notes: [b.budget_text && `Budget said: ${b.budget_text}`, b.prior_quote_text && `Price mentioned: ${b.prior_quote_text}`, b.preferences].filter(Boolean).join("\n"),
+      });
+      if (b.pickup && b.dropoff) void checkPrice({ pickup: s(b.pickup), dropoff: s(b.dropoff), vehicle: s(b.vehicle), trip_type: s(b.trip_type) || "one_way" }, true);
+      const h: string[] = [...(b.warnings ?? [])];
+      if (b.missing?.length) h.push(`Not found in the text: ${(b.missing as string[]).join(", ")}`);
+      if (j.bookings?.length > 1) h.push(`The text seems to have ${j.bookings.length} trips; this form shows the first one only.`);
+      if (j.duplicates?.length) h.push(`This phone/email already exists: ${j.duplicates.map((x: { label: string }) => x.label).join(", ")}`);
+      setHints(h);
+    } catch (e) { setErr(e instanceof Error ? e.message : "Failed"); } finally { setBusy(null); }
+  }
+
+  /** Pricing Book lookup. With `fill`, empty price / cost boxes are filled with the book's numbers (owner still checks). */
+  async function checkPrice(x: { pickup: string; dropoff: string; vehicle: string; trip_type: string }, fill: boolean) {
+    if (x.pickup.trim().length < 3 || x.dropoff.trim().length < 3) return;
+    setPbBusy(true);
+    try {
+      const qs = new URLSearchParams({ pickup: x.pickup, drop: x.dropoff, vehicle: x.vehicle || "sedan", tripType: x.trip_type || "one_way" });
+      const r = await fetch(`/api/admin/pricing/lookup?${qs}`);
+      const j = await r.json().catch(() => ({}));
+      const res: LookupResult | null = r.ok ? j.result : null;
+      setPb(res);
+      const rule = res?.rule;
+      if (fill && rule) {
+        const cost = rule.est_cost != null ? rule.est_cost + (rule.border_fee ?? 0) : null;
+        setD((cur) => cur ? {
+          ...cur,
+          price: cur.price || (rule.final_approved_price != null ? String(rule.final_approved_price) : ""),
+          est_cost: cur.est_cost || (cost != null ? String(cost) : ""),
+        } : cur);
+      }
+    } finally { setPbBusy(false); }
+  }
+
+  async function create() {
+    if (!d) return;
+    setBusy("create"); setErr("");
+    try {
+      const r = await fetch("/api/admin/desk/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...d, channel, chat, template: tpl, lead_id: lead?.id ?? null }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || "Could not create the quotation");
+      onCreated({ id: j.id, ref: j.ref, name: d.customer_name, phone: d.customer_phone || null, email: d.customer_email.trim() || null, price: Number(d.price), currency: d.currency, route: `${d.pickup} → ${d.dropoff}`, justCreated: true });
+      setChat(""); setD(null); setHints([]); setPb(null);
+    } catch (e) { setErr(e instanceof Error ? e.message : "Failed"); } finally { setBusy(null); }
+  }
+
+  const F = ({ k, label, type = "text", wide, req }: { k: keyof Draft; label: string; type?: string; wide?: boolean; req?: boolean }) => (
+    <label className={wide ? "sm:col-span-2" : ""}>
+      <span className={lbl}>{label}{req && <span className="text-rose-500"> *</span>}</span>
+      <input type={type} className={`${field} ${req && d && !String(d[k]).trim() ? "border-amber-300 bg-amber-50/40" : ""}`} value={d ? String(d[k]) : ""} onChange={(e) => set(k, e.target.value)} />
+    </label>
+  );
+
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-base font-bold text-slate-900"><Sparkles className="h-4 w-4 text-emerald-600" /> {lead ? `Quotation for ${lead.customer_name || lead.ref}` : "New enquiry"}</h2>
+        {!lead && <div className="inline-flex rounded-xl bg-slate-100 p-1 text-sm font-semibold">
+          {(["whatsapp", "email"] as const).map((c) => (
+            <button key={c} onClick={() => setChannel(c)} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 ${channel === c ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}>
+              {c === "whatsapp" ? <WaBizIcon className="h-4 w-4" /> : <Mail className="h-4 w-4" />} {c === "whatsapp" ? "Came on WhatsApp" : "Came by email"}
+            </button>
+          ))}
+        </div>}
+      </div>
+
+      {!d && (
+        <>
+          <textarea dir="auto" aria-label="Customer chat" value={chat} onChange={(e) => setChat(e.target.value)} rows={6}
+            placeholder={channel === "whatsapp" ? "Paste the WhatsApp chat here, English or Arabic" : "Paste the email here, English or Arabic"}
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:bg-white" />
+          <div className="mt-3 flex items-center gap-3">
+            <button className={primary} disabled={!chat.trim() || busy !== null} onClick={read}>{busy === "read" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ClipboardPaste className="h-4 w-4" />} Read details</button>
+            <button className="text-sm font-semibold text-slate-500 hover:text-slate-800" onClick={() => setD({ ...EMPTY, payment: lastIsBank ? "bank" : "cash" })}>or type them in</button>
+          </div>
+        </>
+      )}
+
+      {d && (
+        <div className="space-y-4">
+          {hints.length > 0 && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+              {hints.map((h) => <p key={h} className="flex gap-1.5"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />{h}</p>)}
+            </div>
+          )}
+          <p className="text-xs text-slate-500">Check every field. Yellow is still empty. You will see the PDF before anything is sent.</p>
+          <div className="grid gap-3 sm:grid-cols-4">
+            {F({ k: "customer_name", label: "Customer name", req: true })}
+            {F({ k: "customer_phone", label: "Phone / WhatsApp", req: true })}
+            {F({ k: "customer_email", label: "Email (for sending the PDF)", type: "email", wide: true })}
+            {F({ k: "pickup", label: "Pickup", wide: true, req: true })}
+            {F({ k: "dropoff", label: "Drop-off", wide: true, req: true })}
+            {F({ k: "trip_date", label: "Date", type: "date", req: true })}
+            {F({ k: "trip_time", label: "Pickup time", type: "time" })}
+            <label><span className={lbl}>Trip type</span>
+              <select className={field} value={d.trip_type} onChange={(e) => set("trip_type", e.target.value)}>
+                {[["one_way", "One way"], ["round_trip", "Round trip"], ["airport_transfer", "Airport transfer"], ["hourly", "Hourly"], ["multi_day", "Multi-day"], ["event", "Event"]].map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+              </select>
+            </label>
+            <label><span className={lbl}>Vehicle</span>
+              <select className={field} value={d.vehicle} onChange={(e) => set("vehicle", e.target.value)}>
+                {[["", "—"], ["sedan", "Sedan"], ["suv", "SUV"], ["van", "Van"], ["bus", "Bus / coaster"], ["limousine", "Limousine"]].map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+              </select>
+            </label>
+            {F({ k: "passengers", label: "Passengers", type: "number" })}
+            {F({ k: "luggage", label: "Luggage", wide: true })}
+          </div>
+
+          <div className="grid gap-3 rounded-xl bg-emerald-50/60 p-4 sm:grid-cols-4">
+            <div className="sm:col-span-4 flex flex-wrap items-center gap-2 text-xs">
+              <button type="button" className={`${soft} min-h-8 px-3 text-xs`} disabled={pbBusy} onClick={() => checkPrice(d, true)}>
+                {pbBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} Check Pricing Book
+              </button>
+              {pb && (pb.rule ? (
+                <span className="text-slate-700">
+                  Pricing Book: recommended <b>{money(pb.rule.final_approved_price)}</b>
+                  {pb.rule.price_min != null ? <> · minimum {money(pb.rule.price_min)}</> : null}
+                  {pb.rule.est_cost != null ? <> · driver cost about {money(pb.rule.est_cost + (pb.rule.border_fee ?? 0))}</> : null}
+                </span>
+              ) : <span className="text-amber-700">{pb.message}</span>)}
+            </div>
+            {F({ k: "price", label: "Price for customer", type: "number", req: true })}
+            {F({ k: "est_cost", label: "Driver cost (expected)", type: "number" })}
+            <label><span className={lbl}>Currency</span>
+              <select className={field} value={d.currency} onChange={(e) => set("currency", e.target.value)}>{["SAR", "QAR", "AED", "KWD", "BHD", "USD"].map((c) => <option key={c}>{c}</option>)}</select>
+            </label>
+            <label className="sm:col-span-4"><span className={lbl}>Payment (prints on the PDF)</span>
+              <div className="mt-1 flex gap-2">
+                {(["cash", "bank"] as const).map((p) => (
+                  <button key={p} type="button" onClick={() => setD({ ...d, payment: p })} className={`${btn} flex-1 border ${d.payment === p ? "border-emerald-500 bg-white text-emerald-700" : "border-slate-200 bg-white text-slate-500"}`}>
+                    {p === "cash" ? "Cash to driver" : "Bank transfer"}
+                  </button>
+                ))}
+              </div>
+            </label>
+          </div>
+
+          {d.price && d.est_cost && (
+            <p className={`text-sm font-semibold ${Number(d.price) - Number(d.est_cost) < 0 ? "text-rose-600" : "text-emerald-700"}`}>
+              Expected profit: {d.currency} {(Number(d.price) - Number(d.est_cost)).toLocaleString("en-US")}
+              {pb?.rule?.price_min != null && Number(d.price) < pb.rule.price_min ? <span className="ml-2 text-rose-600">· below the Pricing Book minimum</span> : null}
+            </p>
+          )}
+
+          <QuoteTemplateEditor
+            key={tplKey}
+            initial={tpl}
+            onChange={(t) => { setTpl(t); setTplSource("edited"); }}
+            source={tplSource}
+            hidePayment
+            onCopyLast={lastTemplate ? () => { setTpl(startTpl()); setTplKey((k) => k + 1); setTplSource(`same as last quote ${lastTemplate.ref}`); } : undefined}
+            onClear={() => { setTpl({}); setTplKey((k) => k + 1); setTplSource("standard"); }}
+          />
+
+          <label className="block"><span className={lbl}>Internal notes (not on the PDF)</span>
+            <textarea className={`${field} h-20 py-2`} value={d.notes} onChange={(e) => set("notes", e.target.value)} />
+          </label>
+
+          {err && <p className="rounded-lg bg-rose-50 p-2 text-sm text-rose-700">{err}</p>}
+          <div className="flex flex-wrap items-center gap-3">
+            <button className={primary} disabled={busy !== null} onClick={create}>{busy === "create" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} Make PDF</button>
+            <button className={soft} onClick={() => { setD(null); setHints([]); }}>Back</button>
+          </div>
+        </div>
+      )}
+      {!d && err && <p className="mt-3 rounded-lg bg-rose-50 p-2 text-sm text-rose-700">{err}</p>}
+    </section>
+  );
+}
+
+// ── Board ────────────────────────────────────────────────────────────────────────────────────
+function Card({ c, children }: { c: DeskCard; children?: React.ReactNode }) {
+  return (
+    <div className="crm-rise group rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-shadow hover:shadow-md">
+      <div className="flex items-start justify-between gap-2.5">
+        <CityThumb dropoff={c.dropoff} pickup={c.pickup} className="h-11 w-11" />
+        <div className="min-w-0 flex-1">
+          <Link href={`/admin/quotations/${c.id}`} className="block truncate font-semibold text-slate-900 hover:text-emerald-700">{c.name}</Link>
+          <p className="text-[11px] text-slate-400">{c.ref}</p>
+        </div>
+        <Channel source={c.source} />
+      </div>
+      <p className="mt-2 text-xs text-slate-600">{c.pickup} <span className="text-slate-400">→</span> {c.dropoff}</p>
+      <div className="mt-2 flex items-center justify-between text-xs">
+        <span className="font-medium text-slate-700">{day(c.trip_date)}{c.trip_time ? ` · ${c.trip_time}` : ""}</span>
+        <span className="font-bold text-slate-900">{money(c.price, c.currency)}</span>
+      </div>
+      {c.price != null && c.status !== "completed" && (
+        <p className={`mt-2 flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-semibold ${c.sent_at ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"}`}>
+          {c.sent_at ? <><CheckCircle2 className="h-3.5 w-3.5" /> PDF sent {c.sent_via === "whatsapp" ? "on WhatsApp" : c.sent_via === "email" ? "by email" : ""} · {stamp(c.sent_at)}</> : <><AlertTriangle className="h-3.5 w-3.5" /> PDF not sent yet</>}
+        </p>
+      )}
+      {children && <div className="mt-3 flex flex-wrap gap-2">{children}</div>}
+    </div>
+  );
+}
+
+function Column({ title, hint, tone, items, render }: { title: string; hint: string; tone: string; items: DeskCard[]; render: (c: DeskCard) => React.ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col rounded-2xl bg-slate-100/70 p-3">
+      <div className="mb-3 px-1">
+        <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900"><span className={`h-2 w-2 rounded-full ${tone}`} />{title}<span className="ml-auto rounded-full bg-white px-2 text-xs text-slate-500">{items.length}</span></h3>
+        <p className="text-[11px] text-slate-500">{hint}</p>
+      </div>
+      <div className="space-y-2">
+        {items.length === 0 ? <p className="rounded-xl border border-dashed border-slate-300 p-4 text-center text-xs text-slate-400">Nothing here</p> : items.map(render)}
+      </div>
+    </div>
+  );
+}
+
+const cardDoc = (c: DeskCard): CrmDoc => ({
+  id: c.id, ref: c.ref, name: c.name, phone: c.phone, email: c.email, price: c.price, currency: c.currency, route: `${c.pickup} → ${c.dropoff}`,
+  sent_at: c.sent_at, sent_via: c.sent_via, completed: c.status === "completed", receipt_sent_at: c.receipt_sent_at, invited: !!c.review_invited_at, confirmed: c.status === "confirmed" || c.status === "assigned",
+});
+
+export default function DeskClient({ board, lastTemplate, lead }: { board: DeskBoard; lastTemplate: LastTemplate; lead: LeadDraft | null }) {
+  const router = useRouter();
+  const { openPdf, openReceipt, celebrate, refresh } = useCrm();
+  const [busy, setBusy] = useState<string | null>(null);
+  const pdfBtn = (c: DeskCard, strong = false) => c.price != null && (
+    <button className={`${strong ? primary : soft} min-h-10 px-3 text-xs`} onClick={() => openPdf(cardDoc(c))}><FileText className="h-3.5 w-3.5" /> {c.sent_at ? "View PDF" : "Send PDF"}</button>
+  );
+  const chat = (c: DeskCard) => c.phone && <WaBiz phone={c.phone} className={`${soft} min-h-10 px-3 text-xs [&>svg]:text-[#1da851]`}><span className="sr-only">Chat in WhatsApp Business</span></WaBiz>;
+
+  async function act(c: DeskCard, action: "confirm" | "cancel" | "lost") {
+    const ask = action === "confirm" ? `${c.name} confirmed the booking?` : action === "lost" ? `Mark ${c.name} as lost (did not book)?` : `Cancel ${c.name}'s ride? No email is sent.`;
+    if (!window.confirm(ask)) return;
+    setBusy(c.id + action);
+    try {
+      const r = await fetch(`/api/admin/desk/${c.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Failed");
+      if (action === "confirm") celebrate();
+      void refresh();
+      toast.success(action === "confirm" ? `${c.name}: booking confirmed.` : action === "lost" ? `${c.name}: marked lost.` : `${c.name}: cancelled.`);
+      router.refresh();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Failed"); } finally { setBusy(null); }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900">Ride Desk</h1>
+        <p className="text-sm text-slate-500">Paste a chat, check the PDF, send it. The CRM reminds you of the rest.</p>
+        <ol className="mt-4 grid grid-cols-5 gap-2">
+          {STEPS.map((s, i) => (
+            <li key={s.t} className="flex flex-col items-center gap-1 rounded-xl bg-white p-2 text-center shadow-sm ring-1 ring-slate-200 sm:flex-row sm:text-left">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white">{i + 1}</span>
+              <span className="text-[11px] font-semibold text-slate-700 sm:text-xs">{s.t}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <NewEnquiry lastTemplate={lastTemplate} lead={lead} onCreated={(q) => { openPdf(q); if (lead) router.replace("/admin/desk"); router.refresh(); void refresh(); }} />
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Column title="Waiting for customer" hint="Quotation made. Has the customer said yes?" tone="bg-amber-400" items={board.quoted} render={(c) => (
+          <Card key={c.id} c={c}>
+            {pdfBtn(c, !c.sent_at)}{chat(c)}
+            <button className={`${c.sent_at ? primary : soft} min-h-10 flex-1 px-3 text-xs`} disabled={busy !== null || c.price == null} onClick={() => act(c, "confirm")}>{busy === c.id + "confirm" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />} Booking confirmed</button>
+            <button className={`${soft} min-h-9 px-3 text-xs`} disabled={busy !== null} onClick={() => act(c, "lost")}>Lost</button>
+          </Card>
+        )} />
+
+        <Column title="Ride day" hint="Today's or past rides that are still open." tone="bg-rose-500" items={board.toComplete} render={(c) => (
+          <Card key={c.id} c={c}>
+            <button className={`${primary} min-h-10 w-full px-3 text-xs`} onClick={() => openReceipt(cardDoc(c))}><Flag className="h-3.5 w-3.5" /> Ride completed, send receipt</button>
+            {chat(c)}{pdfBtn(c)}
+            <button className={`${danger} min-h-10 px-3 text-xs`} disabled={busy !== null} onClick={() => act(c, "cancel")}>Cancelled</button>
+          </Card>
+        )} />
+
+        <Column title="Upcoming rides" hint="Confirmed and waiting for the day." tone="bg-emerald-500" items={board.upcoming} render={(c) => (
+          <Card key={c.id} c={c}>
+            {pdfBtn(c, !c.sent_at)}{chat(c)}
+            <button className={`${danger} min-h-10 px-3 text-xs`} disabled={busy !== null} onClick={() => act(c, "cancel")}>Cancelled</button>
+          </Card>
+        )} />
+      </div>
+
+      {board.oldCount > 0 && <p className="text-sm text-slate-600">{board.oldCount} older quotations are waiting for a yes or no in <Link href="/admin/old-rides" className="font-semibold text-emerald-700 underline">Old rides and leads</Link>. They are not shown here.</p>}
+
+      <section>
+        <h3 className="mb-2 text-sm font-bold text-slate-900">Completed in the last 2 weeks</h3>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {board.done.map((c) => (
+            <div key={c.id} className="flex flex-col rounded-xl border border-slate-200 bg-white p-3 text-xs shadow-sm">
+              <div className="flex items-center justify-between gap-2"><Link href={`/admin/quotations/${c.id}`} className="truncate font-semibold text-slate-900 hover:text-emerald-700">{c.name}</Link><Channel source={c.source} /></div>
+              <p className="mt-1 text-slate-500">{day(c.trip_date)} · {money(c.price, c.currency)}</p>
+              <p className={`mt-1 font-semibold ${c.receipt_sent_at ? "text-emerald-700" : "text-amber-800"}`}>{c.receipt_sent_at ? `Receipt sent ${stamp(c.receipt_sent_at)}` : "Receipt not sent"}</p>
+              <button className={`${soft} mt-2 min-h-10 px-3 text-xs`} onClick={() => openReceipt(cardDoc(c))}>{c.receipt_sent_at ? "Ask for a review" : "Send receipt"}</button>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-slate-400">Click a name to open the full booking. <Link href="/admin/quotations" className="inline-flex items-center gap-1 underline">All bookings <ExternalLink className="h-3 w-3" /></Link> Older rides, driver costs and profit: <Link href="/admin/old-rides?tab=done" className="underline">Old rides</Link></p>
+      </section>
+    </div>
+  );
+}

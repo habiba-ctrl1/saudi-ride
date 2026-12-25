@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "functions": {
+    "/opengraph-image": {},
+    "/api/admin/corporate-invoice": {},
+    "/api/admin/desk/[id]": {},
+    "/api/admin/documents/[id]": {},
+    "/api/admin/email-check": {},
+    "/api/admin/gmail": {},
+    "/api/admin/invoices/[id]": {},
+    "/api/admin/quotation-versions/[id]": {},
+    "/api/admin/quotations/[id]/send": {},
+    "/api/cron/pickup-checks": {},
+    "/api/quotations/[id]/invoice": {},
+    "/api/reviews": {},
+    "/api/quotations/[id]/receipt": {}
+  }
+}

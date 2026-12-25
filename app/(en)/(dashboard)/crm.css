@@ -1,0 +1,156 @@
+/* ─── Admin CRM look ────────────────────────────────────────────────────────
+   Scoped to .crm (the admin shell) so the public site is untouched.
+   Adds the CRM font, colour accents, motion and fixes for global site overrides. */
+
+/* Body text uses Geist (loaded at 400/500/600). Manrope is only loaded at 600–800, so using it for body text made
+   every line look bold and crowded; it is kept for titles and big numbers only. */
+.crm {
+  font-family: var(--font-body), system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #1e293b;
+  font-feature-settings: "tnum" 1;
+  -webkit-font-smoothing: antialiased;
+  --crm-emerald: #059669;
+  --crm-teal: #0d9488;
+  --crm-sky: #0284c7;
+  --crm-violet: #7c3aed;
+  --crm-amber: #d97706;
+  --crm-rose: #e11d48;
+}
+
+.crm h1, .crm h2, .crm h3, .crm .crm-num, .crm .text-2xl, .crm .text-3xl, .crm .text-4xl {
+  font-family: var(--font-heading), var(--font-body), system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+/* Softer grey for helper text so the main facts stand out. */
+.crm .text-slate-400 { color: #94a3b8; }
+.crm .text-xs { line-height: 1.5; }
+/* The site root is colour-scheme dark, which paints empty checkboxes black on our white cards. */
+.crm input[type="checkbox"] { color-scheme: light; }
+
+/* globals.css forces every .text-white to the dark foreground colour for the public site.
+   Inside the CRM, white text on coloured buttons and banners must stay white. :not(#crm-x) lifts specificity. */
+.crm .text-white:not(#crm-x) {
+  color: #fff !important;
+}
+.crm .hover\:text-white:hover:not(#crm-x) { color: #fff !important; }
+
+/* ── Main canvas ── */
+.crm-main {
+  background:
+    radial-gradient(1200px 500px at 100% -10%, rgba(16, 185, 129, 0.08), transparent 60%),
+    radial-gradient(900px 400px at -10% 110%, rgba(56, 189, 248, 0.08), transparent 60%),
+    #f6f8fb;
+}
+
+/* Page content rises in, one block after another. */
+@keyframes crm-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+.crm-main > * > * { animation: crm-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.crm-main > * > *:nth-child(2) { animation-delay: 0.05s; }
+.crm-main > * > *:nth-child(3) { animation-delay: 0.1s; }
+.crm-main > * > *:nth-child(4) { animation-delay: 0.15s; }
+.crm-main > * > *:nth-child(5) { animation-delay: 0.2s; }
+.crm-main > * > *:nth-child(6) { animation-delay: 0.25s; }
+.crm-main > * > *:nth-child(n + 7) { animation-delay: 0.3s; }
+
+/* Use on any element; --i sets the stagger step. */
+.crm-rise { animation: crm-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+
+/* Page titles: dark-to-green ink. */
+.crm-main h1.text-2xl:not(.crm-keep) {
+  background: linear-gradient(90deg, #0f172a 0%, #0f172a 40%, #047857 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  letter-spacing: -0.01em;
+}
+
+/* Cards respond to the pointer. */
+.crm-main .rounded-2xl.border.bg-white,
+.crm-main .rounded-xl.border.bg-white {
+  transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+.crm-main .rounded-2xl.border.bg-white:hover {
+  box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.18);
+}
+
+/* Primary buttons: green-to-teal with a soft lift. */
+.crm .bg-emerald-600:not(#crm-x) {
+  background-image: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+  box-shadow: 0 6px 16px -8px rgba(5, 150, 105, 0.7);
+  transition: filter 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+.crm .bg-emerald-600:not(#crm-x):hover { filter: brightness(1.07); box-shadow: 0 10px 22px -10px rgba(5, 150, 105, 0.8); }
+.crm button:active:not(:disabled), .crm a.bg-emerald-600:active { transform: scale(0.98); }
+
+/* Tables: tinted header row. */
+.crm-main table thead tr { background: linear-gradient(90deg, #f0fdf4, #f0f9ff); }
+
+/* Inputs: coloured focus. */
+.crm-main input:focus, .crm-main select:focus, .crm-main textarea:focus {
+  border-color: #10b981 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+  outline: none;
+}
+
+/* ── Live bits ── */
+@keyframes crm-ping { 75%, 100% { transform: scale(2.2); opacity: 0; } }
+.crm-live-dot { position: relative; display: inline-flex; height: 0.55rem; width: 0.55rem; border-radius: 9999px; background: currentColor; }
+.crm-live-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; animation: crm-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+@keyframes crm-sheen { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+.crm-hero {
+  background-image: linear-gradient(115deg, #064e3b 0%, #047857 30%, #0d9488 55%, #0369a1 80%, #064e3b 100%);
+  background-size: 200% 100%;
+  animation: crm-sheen 18s linear infinite;
+}
+
+@keyframes crm-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(12px, -10px); } }
+.crm-blob { animation: crm-float 9s ease-in-out infinite; }
+
+/* Stat card accents */
+.crm-stat { position: relative; overflow: hidden; }
+.crm-stat::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--crm-accent, #10b981); }
+.crm-stat:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -14px var(--crm-glow, rgba(16, 185, 129, 0.45)); }
+.crm-stat { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+
+@keyframes crm-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.crm-bar { transform-origin: left; animation: crm-bar 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Sidebar scrollbar */
+.crm-side ::-webkit-scrollbar { width: 6px; }
+.crm-side ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .crm *, .crm *::before, .crm *::after { animation: none !important; transition: none !important; }
+}
+
+/* Reminder popup */
+@keyframes crm-pop { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: none; } }
+.crm-pop { animation: crm-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes crm-fade { from { opacity: 0; } to { opacity: 1; } }
+.crm-fade { animation: crm-fade 0.25s ease both; }
+@keyframes crm-ring { 0%, 60%, 100% { transform: rotate(0); } 10%, 30%, 50% { transform: rotate(14deg); } 20%, 40% { transform: rotate(-14deg); } }
+.crm-ring { animation: crm-ring 2.4s ease-in-out infinite; transform-origin: 50% 10%; }
+
+/* ── Travel scene, photos and small celebrations ── */
+@keyframes crm-drive { 0% { transform: translateX(-120px); } 100% { transform: translateX(calc(100vw + 120px)); } }
+.crm-drive { animation: crm-drive 16s linear infinite; }
+@keyframes crm-spin { to { transform: rotate(360deg); } }
+.crm-wheel { animation: crm-spin 0.7s linear infinite; }
+@keyframes crm-skyline { to { transform: translateX(-50%); } }
+.crm-skyline { animation: crm-skyline 70s linear infinite; }
+.crm-road { background: repeating-linear-gradient(90deg, rgba(250, 204, 21, 0.85) 0 26px, transparent 26px 52px); }
+@keyframes crm-confetti { from { opacity: 1; transform: translate(0, 0) rotate(0); } to { opacity: 0; transform: translate(var(--x), calc(var(--y) + 260px)) rotate(var(--r)); } }
+.crm-confetti { animation: crm-confetti 1.7s cubic-bezier(0.15, 0.7, 0.4, 1) both; }
+.crm-thumb img { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+*:hover > .crm-thumb img, .group:hover .crm-thumb img { transform: scale(1.12); }
+@keyframes crm-send { 0% { transform: translate(-28px, 20px) rotate(-8deg) scale(0.8); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+.crm-send { animation: crm-send 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes crm-hot { 0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.35); } 50% { box-shadow: 0 0 0 7px rgba(244, 63, 94, 0); } }
+.crm-hot { animation: crm-hot 2.2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .crm-drive { transform: translateX(40vw); } .crm-confetti { display: none; } }
