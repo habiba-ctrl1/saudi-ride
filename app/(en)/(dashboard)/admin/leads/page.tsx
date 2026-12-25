@@ -1,6 +1,7 @@
 import { Metadata } from "next";
+import { WaBizIcon } from "@/components/admin/crm/WaBiz";
 import Link from "next/link";
-import { ClipboardPaste, Plus, MessageCircle, AlertTriangle } from "lucide-react";
+import { ClipboardPaste, Plus, AlertTriangle } from "lucide-react";
 import { LEAD_SOURCES, LEAD_SOURCE_LABEL, LEAD_STATUSES, LEAD_STATUS_LABEL, listLeads, quotationPrefillQuery, syncWebsiteLeads, type LeadStatus } from "@/lib/ops/leads";
 
 export const metadata: Metadata = { title: "Lead Inbox | Admin Dashboard" };
@@ -74,7 +75,7 @@ export default async function LeadInboxPage({ searchParams }: { searchParams: Pr
                   {l.quote_reference && <div className="mt-1"><Link className="text-emerald-700 hover:underline" href={`/admin/quotations/${l.quotation_id}`}>{l.quote_reference}</Link> <span className="text-slate-500">({l.quote_status})</span></div>}</td>
                 <td className="whitespace-nowrap p-3 text-right">
                   {!l.quotation_id && <Link className="font-bold text-emerald-700 hover:underline" href={`/admin/quotations/new?${quotationPrefillQuery(l)}`}>Create quotation</Link>}
-                  {l.customer_phone && <a className="ml-3 inline-block align-middle text-slate-600 hover:text-green-500" href={`https://wa.me/${l.customer_phone.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer" aria-label="Open WhatsApp"><MessageCircle className="h-4 w-4" /></a>}
+                  {l.customer_phone && <a className="ml-3 inline-block align-middle text-slate-600 hover:text-green-500" href={`https://wa.me/${l.customer_phone.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer" aria-label="Open WhatsApp"><WaBizIcon className="h-4 w-4" /></a>}
                 </td>
               </tr>
             ))}

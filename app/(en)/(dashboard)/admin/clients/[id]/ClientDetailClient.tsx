@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { WaBizIcon } from "@/components/admin/crm/WaBiz";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Loader2, MessageCircle, Mail, Phone } from "lucide-react";
+import { ArrowLeft, Loader2, Mail, Phone } from "lucide-react";
 import type { ClientDetail } from "@/lib/ops/clients";
 import { STAGE_CLASS, STAGE_LABEL } from "@/lib/ops/quote-stage";
 import type { QuoteStage } from "@/lib/supabase/quotations";
@@ -42,7 +43,7 @@ export function ClientDetailClient({ detail, pkrRate }: { detail: ClientDetail; 
         <Link href="/admin/clients" className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700 hover:underline mb-2"><ArrowLeft className="h-3.5 w-3.5" /> Clients</Link>
         <h1 className="text-xl font-bold text-slate-900">{client.name}</h1>
         <div className="mt-1 flex flex-wrap gap-3 text-xs text-slate-600">
-          {client.phone && <a className="inline-flex items-center gap-1 text-emerald-700" href={`https://wa.me/${client.phone.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer"><MessageCircle className="h-3.5 w-3.5" /> {client.phone}</a>}
+          {client.phone && <a className="inline-flex items-center gap-1 text-emerald-700" href={`https://wa.me/${client.phone.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer"><WaBizIcon className="h-3.5 w-3.5" /> {client.phone}</a>}
           {client.phone && <a className="inline-flex items-center gap-1" href={`tel:${client.phone}`}><Phone className="h-3.5 w-3.5" /> call</a>}
           {client.email && <a className="inline-flex items-center gap-1" href={`mailto:${client.email}`}><Mail className="h-3.5 w-3.5" /> {client.email}</a>}
           <span>Client since {client.created_at.slice(0, 10)}</span>

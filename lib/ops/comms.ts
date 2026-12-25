@@ -71,7 +71,7 @@ async function alreadyInvited(quotationId: string, email: string, tp: string): P
   return (r[0]?.n ?? 0) > 0;
 }
 
-export type SendResult = { ok: true; recipient: string; bcc: string } | { ok: false; error: string };
+export type SendResult = { ok: true; recipient: string; bcc: string; invited: boolean } | { ok: false; error: string };
 
 export async function sendOpsEmail(quotationId: string, template: OpsTemplate): Promise<SendResult> {
   const { row, error } = await getQuotationWithDriver(quotationId);
@@ -123,7 +123,7 @@ export async function sendOpsEmail(quotationId: string, template: OpsTemplate): 
   await log(quotationId, { versionId, channel: "email", template, recipient: row.customer_email, bcc: bccList.join(", ") || null, subject, status: "sent" });
   await markSent(quotationId, template, "email", inviteNow);
   await sendRecordCopy(quotationId, template, row.customer_name, row.quote_reference, row.customer_email, subject, html, attachments);
-  return { ok: true, recipient: row.customer_email, bcc: INTERNAL_BCC };
+  return { ok: true, recipient: row.customer_email, bcc: INTERNAL_BCC, invited: inviteNow };
 }
 
 const COPY_LABEL: Record<OpsTemplate, string> = {

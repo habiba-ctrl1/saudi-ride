@@ -6,74 +6,69 @@ export const metadata: Metadata = { title: "How to use | Admin Dashboard" };
 // Plain Roman Urdu guide for the daily flow. Keep it short: one card per job, the button names exactly as on screen.
 const STEPS: { title: string; where: string; href: string; lines: string[] }[] = [
   {
-    title: "1. Nayi enquiry: chat paste karo",
-    where: "Ride Desk → New enquiry", href: "/admin/desk",
+    title: "1. Din ki shuruaat: Today", where: "Menu → Today", href: "/admin",
     lines: [
-      "Client ki WhatsApp chat copy karo aur box mein paste karo, phir \"Read details\" dabao.",
-      "Naam, phone, pickup, drop, date aur gaari khud bhar jate hain. Jo khali ho ya ghalat ho, wahin theek kar do.",
-      "Price aur driver cost Pricing Book se khud aa jate hain. \"Check Pricing Book\" dobara daba sakti ho. Neeche expected profit dikhta hai.",
-      "Template (payment, included, not included, terms) pichli quotation wala hi khud lag jata hai. Badalna ho to \"Quotation template\" khol kar badlo.",
-      "\"Create quotation\" dabao. PDF ka preview aa jayega.",
+      "\"Do these now\" list mein har kaam ek line mein hota hai, aur us ke saath wohi button jo us kaam ko khatam karta hai. Upar se neeche chalti jao.",
+      "Laal kinare wale kaam urgent hain. Kaam ho jaye to line khud hat jati hai.",
+      "\"Gmail connected\" button dabane se nayi customer emails usi waqt check hoti hain. Warna CRM khula ho to har 5 minute mein khud check hoti hain.",
     ],
   },
   {
-    title: "2. Quotation email karo",
-    where: "Preview ya Waiting list", href: "/admin/desk",
+    title: "2. Price bhejna", where: "Leads → Hot", href: "/admin/upcoming?tab=hot",
     lines: [
-      "Agar client ka email hai to button par likha hota hai \"Send on email to …\". Dabao aur email chali jati hai, ek copy office inbox mein bhi aati hai.",
-      "Agar email nahi hai to peela box aata hai. Wahin email likho, \"Save email\" dabao, phir send karo.",
-      "Waiting list mein \"Not sent yet\" wali quotation par \"Email quotation\" ka button hota hai.",
-      "Email fail ho jaye to booking ke andar laal mein wajah likhi hoti hai. \"Email check\" page par test bhi kar sakti ho.",
+      "Hot: 3 din ke andar safar. Warm: 4 se 14 din. Cold: us ke baad, ya date hi nahi batayi. Aag wale button se khud bhi hot laga sakti ho.",
+      "Upar 7 din ki line hai (aaj, kal, parson). Kisi din par dabao to sirf us din ke log dikhte hain: kis ko price chahiye, kis ko follow up, aur kaunsi ride booked hai.",
+      "Har card par agla kaam likha hota hai. Price pehle de chuki ho to \"Price already given\" dabao. Baad mein karna ho to \"Remind tomorrow\".",
+      "\"Send price\" dabao, price likho, phir \"Send on WhatsApp Business\". Message tayyar khulta hai, send aap dabati ho.",
+      "Baat ho gayi magar price nahi diya? \"Contacted\" dabao. Agle din tak yaad nahi dilaya jayega.",
     ],
   },
   {
-    title: "3. Client ne confirm kar diya",
-    where: "Ride Desk → Waiting for customer", href: "/admin/desk",
+    title: "3. Jo leads reh gayin", where: "Leads → Date passed", href: "/admin/upcoming?tab=missed",
     lines: [
-      "Card par \"Booking confirmed\" dabao. Ride \"Upcoming rides\" mein chali jati hai.",
-      "Driver assign karna ho to booking kholo aur driver chuno.",
+      "Jin ki date guzar gayi aur price nahi gaya, woh yahan alag hoti hain.",
+      "\"Go one by one\" dabao: ek ek kar ke maafi ka message WhatsApp Business mein khulta hai (English ya Arabic).",
+      "Chat mein price de chuki thi to \"Price was given\" dabao. Purani leads ek saath select kar ke band bhi kar sakti ho.",
+      "Neeche woh log hain jinhein price gaya magar jawab nahi aaya: ek dafa poocho, phir band karo.",
+      "Ek waqt mein thode message bhejo. Bohat saare ek saath bhejne se WhatsApp number block kar sakta hai.",
     ],
   },
   {
-    title: "4. Ride ho gayi: complete karo",
-    where: "Ride Desk → Ride day", href: "/admin/desk",
+    title: "4. Chat se quotation PDF", where: "Ride Desk", href: "/admin/desk",
     lines: [
-      "\"Ride completed\" dabao. Amount, driver aur driver ko kitne diye woh likho, phir \"Confirm completed\".",
-      "Save karte hi profit khud calculate ho kar dikhta hai.",
+      "WhatsApp chat ya email paste karo (English ya Arabic) aur \"Read details\" dabao. Peela khana khali hai, woh bhar do.",
+      "Lead pehle se CRM mein ho to us par \"Make quotation PDF\" dabao, details khud aa jati hain.",
+      "\"Make PDF\" dabao. PDF usi waqt khul jata hai, parho, phir \"Send PDF\". Email chali jati hai aur card par \"PDF sent\" likha aata hai.",
+      "WhatsApp par bhejna ho to \"Send on WhatsApp Business\", phir \"Yes, sent\".",
     ],
   },
   {
-    title: "5. Purani rides ka hisaab",
-    where: "Ride Desk → Finish past rides", href: "/admin/desk",
+    title: "5. Client ne haan keh di", where: "Ride Desk → Waiting for customer", href: "/admin/desk",
+    lines: ["\"Booking confirmed\" dabao. Ride \"Upcoming rides\" mein chali jati hai.", "Ride se 3 din pehle tak driver na ho to Today par \"Assign driver\" aata hai."],
+  },
+  {
+    title: "6. Ride ho gayi: receipt aur review", where: "Today ya Ride Desk → Ride day", href: "/admin",
     lines: [
-      "Yahan woh rides hain jo ho chuki hain magar driver ya driver cost nahi likha.",
-      "Har line par driver chuno, driver cost likho, \"Save\" dabao. Profit wahin dikh jata hai aur line list se hat jati hai.",
+      "Pickup ke kuch ghante baad CRM khud poochta hai \"Ride finished?\". \"Send receipt\" dabao aur paisa likho.",
+      "Receipt client ko email hoti hai aur Trustpilot ko copy jati hai, phir Trustpilot client ko review ki email bhejta hai.",
+      "Usi window mein \"Review message\" aur \"Copy Trustpilot link\" bhi hain. Review sab se maango, sirf khush clients se nahi, yeh Trustpilot ka rule hai.",
     ],
   },
   {
-    title: "6. Purane client ke liye nayi quote",
-    where: "Booking kholo → \"+ New quote for this client\"", href: "/admin/quotations",
+    title: "7. Purani rides ka hisaab", where: "Ride Desk → Finish past rides", href: "/admin/desk",
+    lines: ["Driver chuno, driver cost likho, \"Save\" dabao. Profit wahin dikh jata hai."],
+  },
+  {
+    title: "8. WhatsApp Business", where: "Har page par", href: "/admin",
     lines: [
-      "Client ka naam, phone, email, route aur poora template pehle se bhar jata hai. Sirf date aur price badlo.",
-      "\"Save & Email to client\" se save bhi hoti hai aur email bhi chali jati hai.",
+      "Phone par har WhatsApp button WhatsApp Business app kholta hai.",
+      "Computer par WhatsApp Web khulta hai. Ek dafa WhatsApp Business phone se link karo: Linked devices → Link a device. Menu ke neeche \"PC app\" bhi chun sakti ho.",
+      "WhatsApp ki chat CRM khud nahi parh sakta. Nayi WhatsApp enquiry Ride Desk mein paste karni hoti hai.",
     ],
   },
   {
-    title: "7. Reminders (ghanti wala button)",
-    where: "Har page par neeche daayen kone mein", href: "/admin/desk",
-    lines: [
-      "Laal ghanti par number dikhta hai ke kitni cheezein aap ka intezar kar rahi hain.",
-      "Din mein pehli baar CRM kholne par popup khud khulta hai: kaunsi rides ho chuki hain magar complete nahi ki, kin rides ka driver nahi, aur kin quotations ka jawab nahi aaya.",
-      "\"Remind me in 1 hour\" dabane se ek ghante ke liye chup ho jata hai. Har subah yehi list aap ke email par bhi aati hai.",
-    ],
-  },
-  {
-    title: "8. Dashboard (live)",
-    where: "Daily work → Dashboard", href: "/admin",
-    lines: [
-      "Upar hari patti mein aaj ki rides, jawab ke intezar wali quotes, urgent kaam aur is mahine ki aamdani hai. Har minute khud update hota hai.",
-      "\"Money, last 6 months\" chart mein har mahine ki aamdani aur profit, aur doosre chart mein kitni quotes booking bani.",
-    ],
+    title: "9. Purane client ke liye nayi quote", where: "Booking kholo → \"+ New quote for this client\"", href: "/admin/quotations",
+    lines: ["Naam, phone, email, route aur template pehle se bhar jata hai. Sirf date aur price badlo."],
   },
 ];
 
@@ -82,7 +77,7 @@ export default function GuidePage() {
     <div className="mx-auto max-w-4xl space-y-5">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">CRM kaise use karein</h1>
-        <p className="text-sm text-slate-500">Rozana ka kaam sirf Ride Desk se hota hai. Baaki pages sirf dekhne ya hisaab ke liye hain.</p>
+        <p className="text-sm text-slate-500">Subah &quot;Today&quot; kholo aur upar se neeche kaam karti jao. Baaki CRM yaad dilata hai.</p>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         {STEPS.map((s) => (

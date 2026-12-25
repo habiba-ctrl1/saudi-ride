@@ -134,3 +134,21 @@
 .crm-fade { animation: crm-fade 0.25s ease both; }
 @keyframes crm-ring { 0%, 60%, 100% { transform: rotate(0); } 10%, 30%, 50% { transform: rotate(14deg); } 20%, 40% { transform: rotate(-14deg); } }
 .crm-ring { animation: crm-ring 2.4s ease-in-out infinite; transform-origin: 50% 10%; }
+
+/* ── Travel scene, photos and small celebrations ── */
+@keyframes crm-drive { 0% { transform: translateX(-120px); } 100% { transform: translateX(calc(100vw + 120px)); } }
+.crm-drive { animation: crm-drive 16s linear infinite; }
+@keyframes crm-spin { to { transform: rotate(360deg); } }
+.crm-wheel { animation: crm-spin 0.7s linear infinite; }
+@keyframes crm-skyline { to { transform: translateX(-50%); } }
+.crm-skyline { animation: crm-skyline 70s linear infinite; }
+.crm-road { background: repeating-linear-gradient(90deg, rgba(250, 204, 21, 0.85) 0 26px, transparent 26px 52px); }
+@keyframes crm-confetti { from { opacity: 1; transform: translate(0, 0) rotate(0); } to { opacity: 0; transform: translate(var(--x), calc(var(--y) + 260px)) rotate(var(--r)); } }
+.crm-confetti { animation: crm-confetti 1.7s cubic-bezier(0.15, 0.7, 0.4, 1) both; }
+.crm-thumb img { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+*:hover > .crm-thumb img, .group:hover .crm-thumb img { transform: scale(1.12); }
+@keyframes crm-send { 0% { transform: translate(-28px, 20px) rotate(-8deg) scale(0.8); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+.crm-send { animation: crm-send 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes crm-hot { 0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.35); } 50% { box-shadow: 0 0 0 7px rgba(244, 63, 94, 0); } }
+.crm-hot { animation: crm-hot 2.2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .crm-drive { transform: translateX(40vw); } .crm-confetti { display: none; } }

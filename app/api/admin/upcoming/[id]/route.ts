@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
-import { markLeadSimple, markPriceSent } from "@/lib/ops/upcoming";
+import { markLeadSimple, markPriceSent, SIMPLE_ACTIONS, type SimpleAction } from "@/lib/ops/upcoming";
 import type { PriceOption } from "@/lib/ops/upcoming-message";
 
 // POST /api/admin/upcoming/:id — actions from the Upcoming Leads board. Nothing here contacts the customer:
@@ -14,7 +14,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!b?.action) return NextResponse.json({ error: "Missing action" }, { status: 400 });
   try {
     if (b.action === "price_sent") await markPriceSent(id, { options: b.options ?? [], currency: b.currency ?? "SAR", lang: b.lang ?? "en" }, auth.email);
-    else if (["lost", "info_asked", "nudged", "reopen"].includes(b.action)) await markLeadSimple(id, b.action as "lost", auth.email);
+    else if ((SIMPLE_ACTIONS as readonly string[]).includes(b.action)) await markLeadSimple(id, b.action as SimpleAction, auth.email);
     else return NextResponse.json({ error: "Unknown action" }, { status: 400 });
     return NextResponse.json({ success: true });
   } catch (e) {

@@ -1,5 +1,6 @@
 // Client-safe WhatsApp message text built from the quotation record (operator sends it manually).
 import type { QuotationRow } from "@/lib/supabase/quotations";
+import { waMeLink } from "@/lib/wa-business";
 import type { OpsTemplate } from "@/lib/email/ops-templates";
 
 const VEH: Record<string, string> = { sedan: "Executive sedan", suv: "Full-size SUV", van: "Van", bus: "Coach", limousine: "Limousine" };
@@ -31,10 +32,10 @@ export function waText(t: OpsTemplate, q: QuotationRow): string {
     case "receipt":
       return `Hello ${first}, thank you for travelling with Taxi Saudi Arabia. Payment received${q.actual_amount_paid != null ? `: ${q.currency || "SAR"} ${q.actual_amount_paid.toLocaleString("en-US")}` : ""} for booking ${q.quote_reference} (${q.pickup_location} to ${q.drop_location}). Your receipt is attached.`;
     default:
-      return `Hello ${first}, thank you for travelling with Taxi Saudi Arabia (${q.quote_reference}). We hope the trip went well. If you were happy, we would be grateful for an honest review: https://www.trustpilot.com/evaluate/taxisaudiarabia.com`;
+      return `Hello ${first}, thank you for travelling with Taxi Saudi Arabia (${q.quote_reference}). We would be grateful for your honest review of the trip: https://www.trustpilot.com/evaluate/taxisaudiarabia.com`;
   }
 }
 
 export function waLink(phone: string, text: string) {
-  return `https://wa.me/${phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(text)}`;
+  return waMeLink(phone, text);
 }

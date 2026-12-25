@@ -4,9 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ClipboardPaste, FileText, Send, CheckCircle2, Flag, Loader2, MessageCircle, Mail, Globe, X, Download, ExternalLink, AlertTriangle, Sparkles,
+  ClipboardPaste, FileText, Send, CheckCircle2, Flag, Loader2, Mail, Globe, ExternalLink, AlertTriangle, Sparkles,
 } from "lucide-react";
-import type { DeskBoard, DeskCard, FinishRow } from "@/lib/ops/desk";
+import { toast } from "sonner";
+import type { DeskBoard, DeskCard, FinishRow, LeadDraft } from "@/lib/ops/desk";
+import { vehicleKey } from "@/lib/ops/upcoming-message";
+import { WaBiz, WaBizIcon } from "@/components/admin/crm/WaBiz";
+import { CityThumb } from "@/components/admin/crm/visuals";
+import { stamp, useCrm, type CrmDoc } from "@/components/admin/crm/CrmActions";
 import type { QuoteTemplate } from "@/lib/ops/quote-template";
 import type { LookupResult } from "@/lib/pricing/lookup";
 import { QuoteTemplateEditor } from "@/components/admin/QuoteTemplateEditor";
@@ -48,16 +53,16 @@ const day = (d: string | null) => {
 
 function Channel({ source }: { source: string }) {
   if (source === "email") return <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700"><Mail className="h-3 w-3" /> Email</span>;
-  if (source === "whatsapp") return <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700"><MessageCircle className="h-3 w-3" /> WhatsApp</span>;
+  if (source === "whatsapp") return <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700"><WaBizIcon className="h-3 w-3" /> WhatsApp</span>;
   return <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600"><Globe className="h-3 w-3" /> Website</span>;
 }
 
 const STEPS = [
   { icon: ClipboardPaste, t: "Paste chat" },
-  { icon: FileText, t: "Quotation PDF" },
+  { icon: FileText, t: "Check PDF" },
   { icon: Send, t: "Send" },
   { icon: CheckCircle2, t: "Booking confirmed" },
-  { icon: Flag, t: "Ride completed" },
+  { icon: Flag, t: "Receipt + review" },
 ];
 
 // ── New enquiry → quotation ──────────────────────────────────────────────────────────────────
@@ -70,7 +75,22 @@ const EMPTY: Draft = {
   passengers: "", luggage: "", vehicle: "", price: "", est_cost: "", currency: "SAR", payment: "cash", notes: "",
 };
 
-function NewEnquiry({ onCreated, lastTemplate }: { onCreated: (q: { id: string; ref: string; email: string }) => void; lastTemplate: LastTemplate }) {
+const TRIP_TYPES = ["one_way", "round_trip", "airport_transfer", "hourly", "multi_day", "event"];
+
+function draftFromLead(l: LeadDraft, bank: boolean): Draft {
+  let sent: { options?: { label: string; price: number }[]; currency?: string } = {};
+  try { sent = l.sent_detail ? JSON.parse(l.sent_detail) : {}; } catch { /* old format */ }
+  const one = sent.options?.length === 1 ? sent.options[0] : null;
+  const s = (v: unknown) => (v == null ? "" : String(v));
+  return {
+    ...EMPTY, customer_name: s(l.customer_name), customer_phone: s(l.customer_phone), customer_email: s(l.customer_email), pickup: s(l.pickup), dropoff: s(l.dropoff),
+    trip_date: s(l.trip_date), trip_time: s(l.trip_time), trip_type: TRIP_TYPES.includes(l.trip_type ?? "") ? l.trip_type! : /round|return/i.test(l.trip_type ?? "") ? "round_trip" : "one_way",
+    passengers: s(l.passengers), luggage: s(l.luggage), vehicle: vehicleKey(one?.label ?? l.vehicle) ?? "", price: one ? String(one.price) : "", currency: sent.currency ?? "SAR",
+    payment: bank ? "bank" : "cash", notes: [s(l.notes), (sent.options?.length ?? 0) > 1 ? `Prices sent: ${sent.options!.map((o) => `${o.label} ${o.price}`).join(", ")}` : ""].filter(Boolean).join("\n"),
+  };
+}
+
+function NewEnquiry({ onCreated, lastTemplate, lead }: { onCreated: (q: CrmDoc) => void; lastTemplate: LastTemplate; lead: LeadDraft | null }) {
   const lastIsBank = (lastTemplate?.template.paymentMethod ?? "").toLowerCase().includes("bank");
   const startTpl = (): Partial<QuoteTemplate> => ({ included: [...(lastTemplate?.template.included ?? [])], excluded: [...(lastTemplate?.template.excluded ?? [])], customTerms: [...(lastTemplate?.template.customTerms ?? [])] });
   const [tpl, setTpl] = useState<Partial<QuoteTemplate>>(startTpl);
@@ -78,10 +98,10 @@ function NewEnquiry({ onCreated, lastTemplate }: { onCreated: (q: { id: string; 
   const [tplSource, setTplSource] = useState<string | null>(lastTemplate ? `same as last quote ${lastTemplate.ref}` : null);
   const [pb, setPb] = useState<LookupResult | null>(null);
   const [pbBusy, setPbBusy] = useState(false);
-  const [channel, setChannel] = useState<"whatsapp" | "email">("whatsapp");
+  const [channel, setChannel] = useState<"whatsapp" | "email" | "website">(!lead || lead.source === "whatsapp_paste" || lead.source === "manual" ? "whatsapp" : lead.source === "email" ? "email" : "website");
   const [chat, setChat] = useState("");
-  const [d, setD] = useState<Draft | null>(null);
-  const [hints, setHints] = useState<string[]>([]);
+  const [d, setD] = useState<Draft | null>(() => (lead ? draftFromLead(lead, lastIsBank) : null));
+  const [hints, setHints] = useState<string[]>(lead?.quotation_ref ? [`This lead already has quotation ${lead.quotation_ref}. Open it in All bookings if you only want to change it.`] : []);
   const [busy, setBusy] = useState<"read" | "create" | null>(null);
   const [err, setErr] = useState("");
   const set = (k: keyof Draft, v: string) => setD((x) => (x ? { ...x, [k]: v } : x));
@@ -105,7 +125,7 @@ function NewEnquiry({ onCreated, lastTemplate }: { onCreated: (q: { id: string; 
       if (b.pickup && b.dropoff) void checkPrice({ pickup: s(b.pickup), dropoff: s(b.dropoff), vehicle: s(b.vehicle), trip_type: s(b.trip_type) || "one_way" }, true);
       const h: string[] = [...(b.warnings ?? [])];
       if (b.missing?.length) h.push(`Not found in the text: ${(b.missing as string[]).join(", ")}`);
-      if (j.bookings?.length > 1) h.push(`The text seems to have ${j.bookings.length} trips — this form shows the first one only.`);
+      if (j.bookings?.length > 1) h.push(`The text seems to have ${j.bookings.length} trips; this form shows the first one only.`);
       if (j.duplicates?.length) h.push(`This phone/email already exists: ${j.duplicates.map((x: { label: string }) => x.label).join(", ")}`);
       setHints(h);
     } catch (e) { setErr(e instanceof Error ? e.message : "Failed"); } finally { setBusy(null); }
@@ -137,10 +157,10 @@ function NewEnquiry({ onCreated, lastTemplate }: { onCreated: (q: { id: string; 
     if (!d) return;
     setBusy("create"); setErr("");
     try {
-      const r = await fetch("/api/admin/desk/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...d, channel, chat, template: tpl }) });
+      const r = await fetch("/api/admin/desk/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...d, channel, chat, template: tpl, lead_id: lead?.id ?? null }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Could not create the quotation");
-      onCreated({ id: j.id, ref: j.ref, email: d.customer_email.trim() });
+      onCreated({ id: j.id, ref: j.ref, name: d.customer_name, phone: d.customer_phone || null, email: d.customer_email.trim() || null, price: Number(d.price), currency: d.currency, route: `${d.pickup} → ${d.dropoff}`, justCreated: true });
       setChat(""); setD(null); setHints([]); setPb(null);
     } catch (e) { setErr(e instanceof Error ? e.message : "Failed"); } finally { setBusy(null); }
   }
@@ -155,20 +175,20 @@ function NewEnquiry({ onCreated, lastTemplate }: { onCreated: (q: { id: string; 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-base font-bold text-slate-900"><Sparkles className="h-4 w-4 text-emerald-600" /> New enquiry</h2>
-        <div className="inline-flex rounded-xl bg-slate-100 p-1 text-sm font-semibold">
+        <h2 className="flex items-center gap-2 text-base font-bold text-slate-900"><Sparkles className="h-4 w-4 text-emerald-600" /> {lead ? `Quotation for ${lead.customer_name || lead.ref}` : "New enquiry"}</h2>
+        {!lead && <div className="inline-flex rounded-xl bg-slate-100 p-1 text-sm font-semibold">
           {(["whatsapp", "email"] as const).map((c) => (
             <button key={c} onClick={() => setChannel(c)} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 ${channel === c ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}>
-              {c === "whatsapp" ? <MessageCircle className="h-4 w-4" /> : <Mail className="h-4 w-4" />} {c === "whatsapp" ? "Came on WhatsApp" : "Came by email"}
+              {c === "whatsapp" ? <WaBizIcon className="h-4 w-4" /> : <Mail className="h-4 w-4" />} {c === "whatsapp" ? "Came on WhatsApp" : "Came by email"}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
 
       {!d && (
         <>
-          <textarea value={chat} onChange={(e) => setChat(e.target.value)} rows={6}
-            placeholder={channel === "whatsapp" ? "Paste the WhatsApp chat here…" : "Paste the email here…"}
+          <textarea dir="auto" aria-label="Customer chat" value={chat} onChange={(e) => setChat(e.target.value)} rows={6}
+            placeholder={channel === "whatsapp" ? "Paste the WhatsApp chat here, English or Arabic" : "Paste the email here, English or Arabic"}
             className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:bg-white" />
           <div className="mt-3 flex items-center gap-3">
             <button className={primary} disabled={!chat.trim() || busy !== null} onClick={read}>{busy === "read" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ClipboardPaste className="h-4 w-4" />} Read details</button>
@@ -184,7 +204,7 @@ function NewEnquiry({ onCreated, lastTemplate }: { onCreated: (q: { id: string; 
               {hints.map((h) => <p key={h} className="flex gap-1.5"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />{h}</p>)}
             </div>
           )}
-          <p className="text-xs text-slate-500">Check every field. Yellow = still empty. Nothing is sent to the customer at this step.</p>
+          <p className="text-xs text-slate-500">Check every field. Yellow is still empty. You will see the PDF before anything is sent.</p>
           <div className="grid gap-3 sm:grid-cols-4">
             {F({ k: "customer_name", label: "Customer name", req: true })}
             {F({ k: "customer_phone", label: "Phone / WhatsApp", req: true })}
@@ -259,7 +279,7 @@ function NewEnquiry({ onCreated, lastTemplate }: { onCreated: (q: { id: string; 
 
           {err && <p className="rounded-lg bg-rose-50 p-2 text-sm text-rose-700">{err}</p>}
           <div className="flex flex-wrap items-center gap-3">
-            <button className={primary} disabled={busy !== null} onClick={create}>{busy === "create" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} Create quotation</button>
+            <button className={primary} disabled={busy !== null} onClick={create}>{busy === "create" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} Make PDF</button>
             <button className={soft} onClick={() => { setD(null); setHints([]); }}>Back</button>
           </div>
         </div>
@@ -269,83 +289,13 @@ function NewEnquiry({ onCreated, lastTemplate }: { onCreated: (q: { id: string; 
   );
 }
 
-// ── Quotation preview → send ─────────────────────────────────────────────────────────────────
-function Preview({ q: q0, onClose }: { q: { id: string; ref: string; email: string }; onClose: () => void }) {
-  const router = useRouter();
-  const [q, setQ] = useState(q0);
-  const [newEmail, setNewEmail] = useState("");
-  async function saveEmail() {
-    setBusy("email"); setErr("");
-    try {
-      await postJson(`/api/admin/quotations/${q.id}/contact`, "PATCH", { customer_email: newEmail.trim() });
-      setQ({ ...q, email: newEmail.trim() });
-    } catch (e) { setErr(e instanceof Error ? e.message : "Could not save the email"); } finally { setBusy(null); }
-  }
-  const [busy, setBusy] = useState<"email" | "wa" | null>(null);
-  const [done, setDone] = useState<string>("");
-  const [err, setErr] = useState("");
-  const pdf = `/api/quotations/${q.id}/invoice?inline=1`;
-
-  async function send(kind: "email" | "wa") {
-    if (kind === "email" && !window.confirm(`Send quotation ${q.ref} as PDF to ${q.email}?`)) return;
-    setBusy(kind); setErr("");
-    try {
-      const url = kind === "email" ? `/api/admin/quotations/${q.id}/send` : `/api/admin/quotations/${q.id}/whatsapp-sent`;
-      const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template: "quotation" }) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || "Failed");
-      setDone(kind === "email" ? `Sent to ${q.email}. A copy went to info@.` : "Marked as sent on WhatsApp.");
-      router.refresh();
-    } catch (e) { setErr(e instanceof Error ? e.message : "Failed"); } finally { setBusy(null); }
-  }
-
-  return (
-    <section className="rounded-2xl border-2 border-emerald-200 bg-white p-5 shadow-sm">
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-base font-bold text-slate-900">Quotation {q.ref} is ready</h2>
-          <p className="text-xs text-slate-500">Read it below. Nothing has been sent yet.</p>
-        </div>
-        <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close"><X className="h-5 w-5" /></button>
-      </div>
-      <iframe src={pdf} title={`Quotation ${q.ref}`} className="h-[70vh] w-full rounded-xl border border-slate-200 bg-slate-100" />
-      {err && <p className="mt-3 rounded-lg bg-rose-50 p-2 text-sm text-rose-700">{err}</p>}
-      {done ? (
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-emerald-700"><CheckCircle2 className="h-4 w-4" /> {done}</p>
-          <button className={soft} onClick={onClose}>Done</button>
-        </div>
-      ) : (
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          {q.email ? (
-            <button className={primary} disabled={busy !== null} onClick={() => send("email")}>
-              {busy === "email" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />} Send on email to {q.email}
-            </button>
-          ) : (
-            <div className="flex w-full flex-wrap items-end gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
-              <label className="min-w-[14rem] flex-1"><span className="text-xs font-semibold text-amber-800">No email on this quotation. Add the customer&apos;s email to send the PDF:</span>
-                <input type="email" className={field} value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="client@email.com" />
-              </label>
-              <button className={primary} disabled={busy !== null || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail.trim())} onClick={saveEmail}>
-                {busy === "email" ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Save email
-              </button>
-            </div>
-          )}
-          <a className={soft} href={`/api/quotations/${q.id}/invoice`}><Download className="h-4 w-4" /> Download PDF</a>
-          <button className={soft} disabled={busy !== null} onClick={() => send("wa")}>{busy === "wa" ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-4 w-4" />} I sent it on WhatsApp</button>
-          <Link className="text-sm font-semibold text-slate-500 hover:text-slate-800" href={`/admin/quotations/${q.id}`}>Edit details</Link>
-        </div>
-      )}
-    </section>
-  );
-}
-
 // ── Board ────────────────────────────────────────────────────────────────────────────────────
 function Card({ c, children }: { c: DeskCard; children?: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
+    <div className="crm-rise group rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-shadow hover:shadow-md">
+      <div className="flex items-start justify-between gap-2.5">
+        <CityThumb dropoff={c.dropoff} pickup={c.pickup} className="h-11 w-11" />
+        <div className="min-w-0 flex-1">
           <Link href={`/admin/quotations/${c.id}`} className="block truncate font-semibold text-slate-900 hover:text-emerald-700">{c.name}</Link>
           <p className="text-[11px] text-slate-400">{c.ref}</p>
         </div>
@@ -356,6 +306,11 @@ function Card({ c, children }: { c: DeskCard; children?: React.ReactNode }) {
         <span className="font-medium text-slate-700">{day(c.trip_date)}{c.trip_time ? ` · ${c.trip_time}` : ""}</span>
         <span className="font-bold text-slate-900">{money(c.price, c.currency)}</span>
       </div>
+      {c.price != null && c.status !== "completed" && (
+        <p className={`mt-2 flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-semibold ${c.sent_at ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"}`}>
+          {c.sent_at ? <><CheckCircle2 className="h-3.5 w-3.5" /> PDF sent {c.sent_via === "whatsapp" ? "on WhatsApp" : c.sent_via === "email" ? "by email" : ""} · {stamp(c.sent_at)}</> : <><AlertTriangle className="h-3.5 w-3.5" /> PDF not sent yet</>}
+        </p>
+      )}
       {children && <div className="mt-3 flex flex-wrap gap-2">{children}</div>}
     </div>
   );
@@ -370,59 +325,6 @@ function Column({ title, hint, tone, items, render }: { title: string; hint: str
       </div>
       <div className="space-y-2">
         {items.length === 0 ? <p className="rounded-xl border border-dashed border-slate-300 p-4 text-center text-xs text-slate-400">Nothing here</p> : items.map(render)}
-      </div>
-    </div>
-  );
-}
-
-function CompleteForm({ c, drivers, onDone, onCancel }: { c: DeskCard; drivers: Driver[]; onDone: (msg: string) => void; onCancel: () => void }) {
-  const [driver, setDriver] = useState("");
-  const [cost, setCost] = useState("");
-  const [amount, setAmount] = useState(c.price != null ? String(c.price) : "");
-  const [method, setMethod] = useState("Cash");
-  const [send, setSend] = useState(Boolean(c.email));
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
-  async function go() {
-    setBusy(true); setErr("");
-    try {
-      const r = await fetch(`/api/admin/desk/${c.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "complete", amount: Number(amount), method, sendReceipt: send }) });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error || "Failed");
-      let books = "";
-      if (driver || cost !== "") {
-        try {
-          await postJson(`/api/admin/quotations/${c.id}/finance`, "PATCH", { ...(driver ? { partner_id: driver } : {}), ...(cost !== "" ? { driver_cost: Number(cost) } : {}) });
-          books = cost !== "" ? ` Profit: ${c.currency} ${(Number(amount) - Number(cost)).toLocaleString("en-US")}.` : " Driver saved.";
-        } catch (e) { books = ` Driver/cost not saved: ${e instanceof Error ? e.message : "error"}.`; }
-      }
-      onDone((j.receipt === "sent" ? `${c.name}: completed. Receipt + review link emailed to ${j.recipient}.`
-        : j.receipt === "failed" ? `${c.name}: completed, but the receipt email failed (${j.error}). Open the booking to retry.`
-        : j.receipt === "no_email" ? `${c.name}: completed. No email on file, so no receipt was sent.`
-        : `${c.name}: completed. No receipt sent.`) + books);
-    } catch (e) { setErr(e instanceof Error ? e.message : "Failed"); } finally { setBusy(false); }
-  }
-  return (
-    <div className="mt-3 w-full space-y-2 rounded-xl bg-emerald-50 p-3">
-      <div className="grid grid-cols-2 gap-2">
-        <label><span className={lbl}>Customer paid ({c.currency})</span><input className={field} type="number" value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
-        <label><span className={lbl}>How</span>
-          <select className={field} value={method} onChange={(e) => setMethod(e.target.value)}>{["Cash", "Bank transfer", "Card", "Other"].map((m) => <option key={m}>{m}</option>)}</select>
-        </label>
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <label><span className={lbl}>Driver (optional)</span><DriverSelect drivers={drivers} value={driver} onChange={setDriver} /></label>
-        <label><span className={lbl}>Driver cost (optional)</span><input className={field} type="number" min={0} value={cost} onChange={(e) => setCost(e.target.value)} /></label>
-      </div>
-      {cost !== "" && amount && <p className={`text-xs font-semibold ${Number(amount) - Number(cost) < 0 ? "text-rose-600" : "text-emerald-700"}`}>Profit on this ride: {c.currency} {(Number(amount) - Number(cost)).toLocaleString("en-US")}</p>}
-      <label className="flex items-center gap-2 text-xs text-slate-700">
-        <input type="checkbox" checked={send} disabled={!c.email} onChange={(e) => setSend(e.target.checked)} />
-        {c.email ? <>Email the receipt + Trustpilot review link to <b>{c.email}</b></> : "No email on file — receipt can't be emailed"}
-      </label>
-      {err && <p className="text-xs text-rose-700">{err}</p>}
-      <div className="flex gap-2">
-        <button className={primary} disabled={busy || !amount} onClick={go}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Flag className="h-4 w-4" />} Confirm completed</button>
-        <button className={soft} onClick={onCancel}>Back</button>
       </div>
     </div>
   );
@@ -456,22 +358,19 @@ function FinishRowForm({ r, drivers, onSaved }: { r: FinishRow; drivers: Driver[
   );
 }
 
-export default function DeskClient({ board, drivers, lastTemplate }: { board: DeskBoard; drivers: Driver[]; lastTemplate: LastTemplate }) {
-  const router = useRouter();
-  const [created, setCreated] = useState<{ id: string; ref: string; email: string } | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [completing, setCompleting] = useState<string | null>(null);
-  const [flash, setFlash] = useState("");
+const cardDoc = (c: DeskCard): CrmDoc => ({
+  id: c.id, ref: c.ref, name: c.name, phone: c.phone, email: c.email, price: c.price, currency: c.currency, route: `${c.pickup} → ${c.dropoff}`,
+  sent_at: c.sent_at, sent_via: c.sent_via, completed: c.status === "completed", receipt_sent_at: c.receipt_sent_at, invited: !!c.review_invited_at, confirmed: c.status === "confirmed" || c.status === "assigned",
+});
 
-  async function emailQuote(c: DeskCard) {
-    if (!window.confirm(`Email quotation ${c.ref} (PDF) to ${c.email}?`)) return;
-    setBusy(c.id + "mail");
-    try {
-      await postJson(`/api/admin/quotations/${c.id}/send`, "POST", { template: "quotation" });
-      setFlash(`${c.name}: quotation emailed to ${c.email}. A copy went to info@.`);
-      router.refresh();
-    } catch (e) { setFlash(`${c.name}: email failed — ${e instanceof Error ? e.message : "unknown error"}. Check Email check in the menu.`); } finally { setBusy(null); }
-  }
+export default function DeskClient({ board, drivers, lastTemplate, lead }: { board: DeskBoard; drivers: Driver[]; lastTemplate: LastTemplate; lead: LeadDraft | null }) {
+  const router = useRouter();
+  const { openPdf, openReceipt, celebrate, refresh } = useCrm();
+  const [busy, setBusy] = useState<string | null>(null);
+  const pdfBtn = (c: DeskCard, strong = false) => c.price != null && (
+    <button className={`${strong ? primary : soft} min-h-10 px-3 text-xs`} onClick={() => openPdf(cardDoc(c))}><FileText className="h-3.5 w-3.5" /> {c.sent_at ? "View PDF" : "Send PDF"}</button>
+  );
+  const chat = (c: DeskCard) => c.phone && <WaBiz phone={c.phone} className={`${soft} min-h-10 px-3 text-xs [&>svg]:text-[#1da851]`}><span className="sr-only">Chat in WhatsApp Business</span></WaBiz>;
 
   async function act(c: DeskCard, action: "confirm" | "cancel" | "lost") {
     const ask = action === "confirm" ? `${c.name} confirmed the booking?` : action === "lost" ? `Mark ${c.name} as lost (did not book)?` : `Cancel ${c.name}'s ride? No email is sent.`;
@@ -481,16 +380,18 @@ export default function DeskClient({ board, drivers, lastTemplate }: { board: De
       const r = await fetch(`/api/admin/desk/${c.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Failed");
-      setFlash(action === "confirm" ? `${c.name}: booking confirmed.` : action === "lost" ? `${c.name}: marked lost.` : `${c.name}: cancelled.`);
+      if (action === "confirm") celebrate();
+      void refresh();
+      toast.success(action === "confirm" ? `${c.name}: booking confirmed.` : action === "lost" ? `${c.name}: marked lost.` : `${c.name}: cancelled.`);
       router.refresh();
-    } catch (e) { setFlash(e instanceof Error ? e.message : "Failed"); } finally { setBusy(null); }
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Failed"); } finally { setBusy(null); }
   }
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Ride Desk</h1>
-        <p className="text-sm text-slate-500">Every ride follows the same five steps. Work from left to right.</p>
+        <p className="text-sm text-slate-500">Paste a chat, check the PDF, send it. The CRM reminds you of the rest.</p>
         <ol className="mt-4 grid grid-cols-5 gap-2">
           {STEPS.map((s, i) => (
             <li key={s.t} className="flex flex-col items-center gap-1 rounded-xl bg-white p-2 text-center shadow-sm ring-1 ring-slate-200 sm:flex-row sm:text-left">
@@ -501,41 +402,29 @@ export default function DeskClient({ board, drivers, lastTemplate }: { board: De
         </ol>
       </div>
 
-      {flash && (
-        <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-800">
-          {flash}<button onClick={() => setFlash("")} aria-label="Dismiss"><X className="h-4 w-4" /></button>
-        </div>
-      )}
-
-      {created ? <Preview q={created} onClose={() => { setCreated(null); router.refresh(); }} /> : <NewEnquiry lastTemplate={lastTemplate} onCreated={(q) => { setCreated(q); router.refresh(); }} />}
+      <NewEnquiry lastTemplate={lastTemplate} lead={lead} onCreated={(q) => { openPdf(q); if (lead) router.replace("/admin/desk"); router.refresh(); void refresh(); }} />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Column title="Waiting for customer" hint="Quotation made. Has the customer said yes?" tone="bg-amber-400" items={board.quoted} render={(c) => (
           <Card key={c.id} c={c}>
-            {!c.sent_at && (c.email
-              ? <button className={`${soft} min-h-9 w-full px-3 text-xs`} disabled={busy !== null || c.price == null} onClick={() => emailQuote(c)}>{busy === c.id + "mail" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mail className="h-3.5 w-3.5" />} Not sent yet · Email quotation</button>
-              : <span className="w-full text-[11px] font-semibold text-amber-700">Not sent yet · no email · <Link className="underline" href={`/admin/quotations/${c.id}`}>add email</Link> or send on WhatsApp</span>)}
-            <button className={`${primary} min-h-9 flex-1 px-3 text-xs`} disabled={busy !== null || c.price == null} onClick={() => act(c, "confirm")}>{busy === c.id + "confirm" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />} Booking confirmed</button>
+            {pdfBtn(c, !c.sent_at)}{chat(c)}
+            <button className={`${c.sent_at ? primary : soft} min-h-10 flex-1 px-3 text-xs`} disabled={busy !== null || c.price == null} onClick={() => act(c, "confirm")}>{busy === c.id + "confirm" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />} Booking confirmed</button>
             <button className={`${soft} min-h-9 px-3 text-xs`} disabled={busy !== null} onClick={() => act(c, "lost")}>Lost</button>
           </Card>
         )} />
 
-        <Column title="Ride day — mark completed" hint="Today's or past rides that are still open." tone="bg-rose-500" items={board.toComplete} render={(c) => (
+        <Column title="Ride day" hint="Today's or past rides that are still open." tone="bg-rose-500" items={board.toComplete} render={(c) => (
           <Card key={c.id} c={c}>
-            {completing === c.id ? (
-              <CompleteForm c={c} drivers={drivers} onCancel={() => setCompleting(null)} onDone={(m) => { setCompleting(null); setFlash(m); router.refresh(); }} />
-            ) : (
-              <>
-                <button className={`${primary} min-h-9 flex-1 px-3 text-xs`} onClick={() => setCompleting(c.id)}><Flag className="h-3.5 w-3.5" /> Ride completed</button>
-                <button className={`${danger} min-h-9 px-3 text-xs`} disabled={busy !== null} onClick={() => act(c, "cancel")}>Cancelled</button>
-              </>
-            )}
+            <button className={`${primary} min-h-10 w-full px-3 text-xs`} onClick={() => openReceipt(cardDoc(c))}><Flag className="h-3.5 w-3.5" /> Ride completed, send receipt</button>
+            {chat(c)}{pdfBtn(c)}
+            <button className={`${danger} min-h-10 px-3 text-xs`} disabled={busy !== null} onClick={() => act(c, "cancel")}>Cancelled</button>
           </Card>
         )} />
 
-        <Column title="Upcoming rides" hint="Confirmed. Nothing to do until ride day." tone="bg-emerald-500" items={board.upcoming} render={(c) => (
+        <Column title="Upcoming rides" hint="Confirmed and waiting for the day." tone="bg-emerald-500" items={board.upcoming} render={(c) => (
           <Card key={c.id} c={c}>
-            <button className={`${danger} min-h-9 px-3 text-xs`} disabled={busy !== null} onClick={() => act(c, "cancel")}>Cancelled</button>
+            {pdfBtn(c, !c.sent_at)}{chat(c)}
+            <button className={`${danger} min-h-10 px-3 text-xs`} disabled={busy !== null} onClick={() => act(c, "cancel")}>Cancelled</button>
           </Card>
         )} />
       </div>
@@ -547,7 +436,7 @@ export default function DeskClient({ board, drivers, lastTemplate }: { board: De
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="text-xs uppercase tracking-wider text-slate-400"><tr><th className="p-2">Date</th><th className="p-2">Client / route</th><th className="p-2">Customer paid</th><th className="p-2">Driver</th><th className="p-2">Driver cost</th><th className="p-2">Profit</th><th className="p-2" /></tr></thead>
-              <tbody>{board.toFinish.map((r) => <FinishRowForm key={r.id} r={r} drivers={drivers} onSaved={(m) => { setFlash(m); router.refresh(); }} />)}</tbody>
+              <tbody>{board.toFinish.map((r) => <FinishRowForm key={r.id} r={r} drivers={drivers} onSaved={(m) => { toast.success(m); router.refresh(); void refresh(); }} />)}</tbody>
             </table>
           </div>
         </section>
@@ -557,14 +446,15 @@ export default function DeskClient({ board, drivers, lastTemplate }: { board: De
         <h3 className="mb-2 text-sm font-bold text-slate-900">Recently completed</h3>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {board.done.map((c) => (
-            <Link key={c.id} href={`/admin/quotations/${c.id}`} className="rounded-xl border border-slate-200 bg-white p-3 text-xs shadow-sm hover:border-emerald-300">
-              <div className="flex items-center justify-between gap-2"><span className="truncate font-semibold text-slate-900">{c.name}</span><Channel source={c.source} /></div>
+            <div key={c.id} className="flex flex-col rounded-xl border border-slate-200 bg-white p-3 text-xs shadow-sm">
+              <div className="flex items-center justify-between gap-2"><Link href={`/admin/quotations/${c.id}`} className="truncate font-semibold text-slate-900 hover:text-emerald-700">{c.name}</Link><Channel source={c.source} /></div>
               <p className="mt-1 text-slate-500">{day(c.trip_date)} · {money(c.price, c.currency)}</p>
-              <p className={`mt-1 font-semibold ${c.receipt_sent_at ? "text-emerald-700" : "text-slate-400"}`}>{c.receipt_sent_at ? "✓ Receipt + review link sent" : "No receipt sent"}</p>
-            </Link>
+              <p className={`mt-1 font-semibold ${c.receipt_sent_at ? "text-emerald-700" : "text-amber-800"}`}>{c.receipt_sent_at ? `Receipt sent ${stamp(c.receipt_sent_at)}` : "Receipt not sent"}</p>
+              <button className={`${soft} mt-2 min-h-10 px-3 text-xs`} onClick={() => openReceipt(cardDoc(c))}>{c.receipt_sent_at ? "Ask for a review" : "Send receipt"}</button>
+            </div>
           ))}
         </div>
-        <p className="mt-3 text-xs text-slate-400">Need something else (driver, costs, invoices)? Click a name to open the full booking. <Link href="/admin/quotations" className="inline-flex items-center gap-1 underline">All bookings <ExternalLink className="h-3 w-3" /></Link></p>
+        <p className="mt-3 text-xs text-slate-400">Click a name to open the full booking. <Link href="/admin/quotations" className="inline-flex items-center gap-1 underline">All bookings <ExternalLink className="h-3 w-3" /></Link></p>
       </section>
     </div>
   );

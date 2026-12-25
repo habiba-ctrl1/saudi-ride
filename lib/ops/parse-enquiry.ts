@@ -2,6 +2,10 @@
 // Rule: only report what the text actually says. Anything not found stays null and is listed in `missing`.
 // The owner always reviews/edits the result before anything is saved.
 
+import {
+  arabicDate, arabicLuggage, arabicName, arabicPassengers, arabicPrices, arabicRoute, arabicTime, arabicTripType, arabicVehicle, hasArabic, normalizeDigits, translatePlace,
+} from "@/lib/ops/parse-arabic";
+
 export type ParsedEnquiry = {
   customer_name: string | null;
   customer_phone: string | null;
@@ -63,6 +67,25 @@ function findDate(text: string, today: Date, warnings: string[]): string | null 
   return null;
 }
 
+const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+
+/** "today", "tomorrow", "Friday", "25/12": counted from the day the message was written. Always flagged for a check. */
+function findRelativeDate(text: string, base: Date, warnings: string[]): string | null {
+  const plus = (n: number) => new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate() + n)).toISOString().slice(0, 10);
+  const say = (iso: string, w: string) => { warnings.push(`Customer wrote "${w}". Read as ${iso}, please confirm.`); return iso; };
+  let m = text.match(/\b(?:on|date|dated?)\s*:?\s*(\d{1,2})[\/.](\d{1,2})\b(?![\/.\d])/i) ?? text.match(/(?:^|\s)(\d{1,2})\/(\d{1,2})(?![\/\d])/);
+  if (m) return buildDate(+m[1], +m[2], null, base, warnings);
+  m = text.match(/\bday after tomorrow\b/i);
+  if (m) return say(plus(2), m[0]);
+  m = text.match(/\b(?:tomorrow|tmrw|tmr|kal)\b/i);
+  if (m) return say(plus(1), m[0]);
+  m = text.match(new RegExp(`\\b(?:next |this |coming )?(${WEEKDAYS.join("|")})\\b`, "i"));
+  if (m) return say(plus(((WEEKDAYS.indexOf(m[1].toLowerCase()) - base.getUTCDay() + 7) % 7) || 7), m[0]);
+  m = text.match(/\b(?:today|tonight|right now|asap)\b/i);
+  if (m) return say(plus(0), m[0]);
+  return null;
+}
+
 function findTime(text: string): string | null {
   let m = text.match(/\b(\d{1,2})[:.](\d{2})\s*(am|pm|a\.m\.|p\.m\.)\b/i) ?? text.match(/\b(\d{1,2})()\s*(am|pm)\b/i);
   if (m) {
@@ -88,7 +111,7 @@ const VEHICLES: [RegExp, string][] = [
 ];
 
 const CLEAN_PLACE = (s: string) =>
-  s.replace(/\s+/g, " ").replace(/^[\s:,\-–]+|[\s.,;:!?\-–]+$/g, "").replace(/\s+(?:on|at|for|by|with|around|about|please|pls|and)\b.*$/i, "").trim();
+  s.replace(/\s+/g, " ").replace(/^[\s:,\-–]+|[\s.,;:!?\-–]+$/g, "").replace(/\s+(?:on|at|for|by|with|around|about|please|pls|and|today|tonight|tomorrow|tmrw|next|this|day after|early|morning|evening|(?:sun|mon|tues|wednes|thurs|fri|satur)day)\b.*$/i, "").trim();
 
 function findRoute(text: string): { pickup: string | null; dropoff: string | null } {
   const label = (names: string) => {
@@ -110,22 +133,47 @@ function findRoute(text: string): { pickup: string | null; dropoff: string | nul
   return { pickup, dropoff };
 }
 
-/** WhatsApp export line: "[12/10/2026, 3:45 pm] Name: text" or "12/10/2026, 15:45 - Name: text" */
-const WA_LINE = /^\s*\[?\d{1,2}[\/.]\d{1,2}[\/.]\d{2,4},?\s+\d{1,2}[:.]\d{2}(?::\d{2})?\s*(?:[ap]\.?m\.?)?\]?\s*(?:-\s*)?([^:]{1,40}):\s?(.*)$/i;
+/** Chat lines in every shape WhatsApp produces:
+ *   phone export   "[12/10/2026, 3:45 pm] Name: text"   "12/10/2026, 15:45 - Name: text"
+ *   copied on a PC "[3:45 pm, 12/10/2026] Name: text"
+ *  The date/time in front belongs to the message, never to the trip. */
+const AMPM = "(?:\\s*(?:[ap]\\.?\\s?m\\.?|ص|م))?";
+const DATE_PART = "\\d{1,4}[\\/.\\-]\\d{1,2}(?:[\\/.\\-]\\d{2,4})?";
+const TIME_PART = `\\d{1,2}[:.]\\d{2}(?::\\d{2})?${AMPM}`;
+const WA_LINE = new RegExp(`^\\s*\\[?(?:(${DATE_PART}),?\\s+${TIME_PART}|${TIME_PART},?\\s+(${DATE_PART}))\\]?\\s*(?:-\\s*)?([^:\\n]{1,60}?):\\s?(.*)$`, "i");
 
-function splitSenders(text: string): { sender: string | null; body: string }[] {
-  const out: { sender: string | null; body: string }[] = [];
+type Turn = { sender: string | null; body: string; stamp: string | null };
+
+function splitSenders(text: string): Turn[] {
+  const out: Turn[] = [];
   for (const line of text.split(/\r?\n/)) {
     const m = line.match(WA_LINE);
-    if (m) out.push({ sender: m[1].trim(), body: m[2] });
+    if (m) out.push({ sender: m[3].replace(/^~\s*/, "").trim(), body: m[4], stamp: m[1] ?? m[2] ?? null });
     else if (out.length) out[out.length - 1].body += "\n" + line;
-    else out.push({ sender: null, body: line });
+    else out.push({ sender: null, body: line, stamp: null });
   }
   return out;
 }
 
-function parseOne(text: string, customerSender: string | null, today: Date): ParsedEnquiry {
+/** Day the newest message was written. The order (day-first or month-first) depends on the phone's language, so the
+ *  reading that is in the past and closest to today wins. */
+function chatDay(turns: Turn[], today: Date): Date {
+  const DAY = 86400000;
+  let best = -Infinity;
+  for (const t of turns) {
+    const p = t.stamp?.split(/[\/.\-]/).map(Number);
+    if (!p || p.length < 3) continue;
+    const y = (n: number) => (n < 100 ? n + 2000 : n);
+    const reads = p[0] > 31 ? [[p[0], p[1], p[2]]] : [[y(p[2]), p[1], p[0]], [y(p[2]), p[0], p[1]]];
+    const ok = reads.filter(([, mo, d]) => mo >= 1 && mo <= 12 && d >= 1 && d <= 31).map(([yy, mo, d]) => Date.UTC(yy, mo - 1, d)).filter((x) => x <= today.getTime() + DAY);
+    if (ok.length) best = Math.max(best, Math.max(...ok));
+  }
+  return best === -Infinity ? today : new Date(best);
+}
+
+function parseOne(text: string, customerSender: string | null, today: Date, written: Date): ParsedEnquiry {
   const warnings: string[] = [];
+  const ar = hasArabic(text);
   const flat = text.replace(/[ \t]+/g, " ");
 
   const email = flat.match(/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/i)?.[0] ?? null;
@@ -141,19 +189,46 @@ function parseOne(text: string, customerSender: string | null, today: Date): Par
   if (nameM && !/^(?:Looking|Interested|Travelling|Traveling|Coming|Arriving|Planning)\b/.test(nameM[1])) name = nameM[1];
   if (name && /^\+?[\d\s\-]+$/.test(name)) name = null; // WhatsApp shows the number when contact isn't saved
 
+  if (ar) name = arabicName(flat) ?? name;
+
   const route = findRoute(flat);
-  const trip_date = findDate(flat, today, warnings);
-  const trip_time = findTime(flat);
+  let trip_date = findDate(flat, today, warnings);
+  let trip_time = findTime(flat);
+  if (ar) {
+    if (!route.pickup || !route.dropoff) {
+      const r = arabicRoute(flat);
+      route.pickup ??= r.pickup;
+      route.dropoff ??= r.dropoff;
+    }
+    // English labels with Arabic place names ("From: الرياض") are translated too.
+    for (const k of ["pickup", "dropoff"] as const) if (route[k] && hasArabic(route[k]!)) route[k] = translatePlace(route[k]!).text;
+    const left = [route.pickup, route.dropoff].filter((x): x is string => !!x && hasArabic(x));
+    if (left.length) warnings.push(`Part of the address is still in Arabic: ${left.join(" / ")}. It prints on the PDF as it is; you can type it in English.`);
+    if (!trip_date) {
+      const d = arabicDate(flat, written);
+      if (d && "iso" in d) { trip_date = d.iso; warnings.push(d.note); }
+      else if (d) trip_date = buildDate(d.d, d.m, d.y, today, warnings);
+    }
+    if (!trip_time) {
+      const t = arabicTime(flat);
+      trip_time = t.time;
+      if (t.note) warnings.push(t.note);
+    }
+  }
+  trip_date ??= findRelativeDate(flat, written, warnings);
 
   let passengers: number | null = null;
   const pax = flat.match(/\b(\d{1,2})\s*(?:pax|passengers?|persons?|people|adults?|guests?|travell?ers?|members?)\b/i) ?? flat.match(/\b(?:pax|passengers?|persons?|people)\s*[:=\-]?\s*(\d{1,2})\b/i);
   if (pax) { const n = +pax[1]; if (n >= 1 && n <= 60) passengers = n; }
 
+  if (ar) passengers ??= arabicPassengers(flat);
+
   const lug = flat.match(/\b(\d{1,2})\s*(?:big|large|small|medium|cabin|check-?in)?\s*(?:bags?|suitcases?|luggage|baggage|cases|trolleys?)\b/i) ?? flat.match(/\b(?:luggage|baggage|bags?)\s*[:=\-]?\s*(\d{1,2}[^\n.]{0,30})/i);
-  const luggage = lug ? lug[0].trim() : null;
+  const luggage = lug ? lug[0].trim() : ar ? arabicLuggage(flat) : null;
 
   let vehicle: string | null = null;
   for (const [re, v] of VEHICLES) if (re.test(flat)) { vehicle = v; break; }
+  if (ar) vehicle ??= arabicVehicle(flat);
 
   let trip_type: string | null = null;
   if (/\b(?:round[\s-]?trip|return (?:trip|journey)|and back|come back|two[\s-]?way|2[\s-]?way)\b/i.test(flat)) trip_type = "round_trip";
@@ -161,11 +236,17 @@ function parseOne(text: string, customerSender: string | null, today: Date): Par
   else if (/\b(?:airport|flight|arrival|arriving|terminal)\b/i.test(flat)) trip_type = "airport_transfer";
   else if (/\bone[\s-]?way\b/i.test(flat) || (route.pickup && route.dropoff)) trip_type = "one_way";
 
+  if (ar) {
+    const t = arabicTripType(flat);
+    if (t && (t === "round_trip" || !trip_type || trip_type === "one_way")) trip_type = t;
+  }
+
   const bud = flat.match(/\b(?:budget|max|up to|around|can pay|willing to pay)\s*(?:is|of|:)?\s*((?:sar|sr|riyals?|usd|\$|aed)?\s*\d[\d,]*(?:\.\d+)?\s*(?:sar|sr|riyals?|usd|aed)?)/i);
   const budget_text = bud ? bud[0].trim() : null;
 
   // Prices already quoted in the chat (any amount tagged SAR/SR/riyal that is not the stated budget).
   const prices = [...flat.matchAll(/(?:(?:sar|sr|rs\.?)\s*(\d[\d,]*)|(\d[\d,]*)\s*(?:sar|sr|riyals?))/gi)].map((x) => x[0].trim());
+  if (ar) prices.push(...arabicPrices(flat));
   const prior_quote_text = prices.filter((p) => !budget_text || !budget_text.includes(p)).slice(0, 6).join("; ") || null;
 
   const prefM = flat.match(/\b(?:prefer(?:s|red)?|require[sd]?|must have|child seat|baby seat|wheelchair|female driver|english[- ]speaking|arabic[- ]speaking|wifi|water)\b[^\n.]{0,80}/gi);
@@ -201,15 +282,16 @@ function splitTrips(text: string): string[] {
 }
 
 export function parseEnquiry(raw: string, today: Date = new Date()): ParseResult {
-  const text = raw.replace(/‎|‏/g, "").trim();
+  const text = normalizeDigits(raw).trim();
   const turns = splitSenders(text);
+  const written = chatDay(turns, today);
   const senders = [...new Set(turns.map((t) => t.sender).filter((s): s is string => !!s))];
   // Customer = the sender who is not the business. We cannot know which side is the owner, so if exactly one
   // sender looks like an unsaved number or the only sender, use it; with two senders leave name to be confirmed.
   let customerSender: string | null = null;
   if (senders.length === 1) customerSender = senders[0];
   else if (senders.length === 2) {
-    const own = senders.find((s) => /taxi|saudi|tsa|support|admin|driver/i.test(s));
+    const own = senders.find((s) => /taxi|saudi|tsa|support|admin|driver|تاكسي|السعودية|^you$/i.test(s));
     customerSender = senders.find((s) => s !== own) ?? null;
   }
   const customerText = senders.length >= 2 && customerSender
@@ -217,7 +299,7 @@ export function parseEnquiry(raw: string, today: Date = new Date()): ParseResult
     : turns.map((t) => t.body).join("\n");
 
   const parts = splitTrips(customerText);
-  const bookings = parts.map((p) => parseOne(p, customerSender, today));
+  const bookings = parts.map((p) => parseOne(p, customerSender, today, written));
   // Contact details usually appear once — share them across trips from the same chat.
   const shared = bookings.find((b) => b.customer_phone || b.customer_email);
   for (const b of bookings) {

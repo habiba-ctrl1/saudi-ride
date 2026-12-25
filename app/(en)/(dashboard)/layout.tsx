@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { openReviewCount } from "@/lib/ops/review";
 import { SidebarNav, MobileNav } from "@/components/admin/AdminNav";
 import { ReminderCenter } from "@/components/admin/crm/ReminderCenter";
+import { CrmActions } from "@/components/admin/crm/CrmActions";
+import { WaBusinessRouter, WaDesktopChoice } from "@/components/admin/crm/WaBiz";
 import "./crm.css";
 
 export default async function DashboardLayout({
@@ -26,6 +28,8 @@ export default async function DashboardLayout({
 
   return (
     <div className="crm flex h-screen bg-gray-50 overflow-hidden">
+      <CrmActions>
+      <WaBusinessRouter />
 
       {/* ── Sidebar ─────────────────────────────────────────────── */}
       <aside className="crm-side hidden md:flex w-64 flex-col shrink-0 bg-gradient-to-b from-slate-950 via-slate-900 to-emerald-950 text-slate-200">
@@ -42,7 +46,8 @@ export default async function DashboardLayout({
         <SidebarNav reviewCount={reviewCount} />
 
         {/* User + Sign out */}
-        <div className="p-4 border-t border-white/10 shrink-0 space-y-1">
+        <div className="p-4 border-t border-white/10 shrink-0 space-y-2">
+          <WaDesktopChoice />
           <div className="flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2">
             <div className="h-9 w-9 rounded-full bg-gradient-to-br from-emerald-400 to-sky-500 flex items-center justify-center text-white font-bold text-sm shrink-0 ring-2 ring-white/20">
               {initials}
@@ -77,11 +82,12 @@ export default async function DashboardLayout({
         </header>
 
         {/* Page content */}
-        <main className="crm-main flex-1 overflow-y-auto p-5 md:p-8">
+        <main className="crm-main flex-1 overflow-y-auto p-5 pb-28 md:p-8 md:pb-28">
           {children}
         </main>
       </div>
       <ReminderCenter />
+      </CrmActions>
     </div>
   );
 }

@@ -4,6 +4,7 @@
 // driver/vehicle was actually assigned on the record.
 // Look: same as the customer PDFs (logo header band, grey cards, green total box, yellow payment card).
 import { wrapper, row, table, strip, totalBox, payCard, termsList, cta, para, esc, receiptEmail } from "@/lib/email/templates";
+import { splitNotes } from "@/lib/ops/quote-template";
 import type { ReceiptInfo } from "@/lib/ops/payments";
 import { TRUSTPILOT_REVIEW_URL } from "@/lib/reviews";
 import { contactConfig } from "@/lib/config/contact";
@@ -51,18 +52,22 @@ const POLICY = [
 ];
 const PAY_CASH = row("Method", "Cash on pickup, paid directly to the driver, or by bank transfer");
 
+const PAY_BANK = row("Method", "Bank transfer. The account details are in your quotation PDF.");
+
 export function opsEmail(template: OpsTemplate, q: QuotationRow, receipt?: ReceiptInfo | null, opts?: { trustpilotInvite?: boolean }): { subject: string; html: string; attachQuotationPdf: boolean } {
   const name = esc(q.customer_name.trim());
   const cur = q.currency || "SAR";
   const ref = q.quote_reference;
+  // Same rule as the PDF, so the email never says "cash" next to a bank-transfer quotation.
+  const isBank = (splitNotes(q.luggage_notes).template.paymentMethod ?? "").toLowerCase().includes("bank");
 
   if (template === "quotation") {
     const body =
       para(`Dear <strong>${name}</strong>,`) +
       para("Thank you for choosing Taxi Saudi Arabia. As already confirmed with you on WhatsApp, your booking for a private chauffeur transfer is confirmed. Your quotation is below and attached as a PDF for your records.") +
       tripBlock(q) +
-      totalBox("Total (cash)", fmtMoney(q.quoted_price ?? 0, cur), q.valid_until ? `Valid until ${esc(fmtDate(q.valid_until))}` : undefined) +
-      payCard(PAY_CASH) +
+      totalBox(isBank ? "Total (bank transfer)" : "Total (cash)", fmtMoney(q.quoted_price ?? 0, cur), q.valid_until ? `Valid until ${esc(fmtDate(q.valid_until))}` : undefined) +
+      payCard(isBank ? PAY_BANK : PAY_CASH) +
       termsList(POLICY) +
       `<p style="margin:18px 0 4px;">${cta("Message us on WhatsApp", waLink(`Hello, regarding my booking ${ref}.`))}</p>` +
       para(`<span style="font-size:12px;color:#6B7280;">Need to change anything? Reply to this email or message us on WhatsApp. Electronic receipt available on request.</span>`);
@@ -78,7 +83,7 @@ export function opsEmail(template: OpsTemplate, q: QuotationRow, receipt?: Recei
       para(`Dear <strong>${name}</strong>,`) +
       para("We wanted to follow up on the quotation we sent for your trip. Would you like to go ahead? If your plans have changed or you need a different vehicle or time, tell us and we will update it.") +
       tripBlock(q) +
-      (q.quoted_price != null ? totalBox("Total (cash)", fmtMoney(q.quoted_price, cur)) : "") +
+      (q.quoted_price != null ? totalBox(isBank ? "Total (bank transfer)" : "Total (cash)", fmtMoney(q.quoted_price, cur)) : "") +
       termsList(POLICY) +
       `<p style="margin:18px 0 4px;">${cta("Yes, please book it", waLink(`Hello, please go ahead with quotation ${ref}.`))}</p>`;
     return {
@@ -93,8 +98,8 @@ export function opsEmail(template: OpsTemplate, q: QuotationRow, receipt?: Recei
       para(`Dear <strong>${name}</strong>,`) +
       para("Your booking is confirmed. Details are below; we will share your driver and vehicle details before pickup.") +
       tripBlock(q) +
-      (q.quoted_price != null ? totalBox("Total (cash)", fmtMoney(q.quoted_price, cur)) : "") +
-      payCard(PAY_CASH) +
+      (q.quoted_price != null ? totalBox(isBank ? "Total (bank transfer)" : "Total (cash)", fmtMoney(q.quoted_price, cur)) : "") +
+      payCard(isBank ? PAY_BANK : PAY_CASH) +
       termsList(POLICY) +
       `<p style="margin:18px 0 4px;">${cta("Change something? WhatsApp us", waLink(`Hello, about my booking ${ref}:`))}</p>`;
     return {

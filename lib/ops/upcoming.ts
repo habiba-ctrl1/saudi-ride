@@ -26,15 +26,21 @@ export type UpcomingLead = {
   m_quote_ref: string | null; m_quote_status: string | null; m_quote_price: number | null; m_quote_currency: string | null;
   m_fu_price: number | null; m_fu_status: string | null;
   sent_detail: string | null; sent_at: string | null; nudged_at: string | null;
+  /** owner's own marks */
+  hot: boolean | null; contacted_at: string | null; remind_on: string | null; contact_count: number;
+  /** the customer wrote again by email and nobody marked it as seen */
+  email_in: string | null; email_in_at: string | null;
   other_refs: string[]; stage: Stage; price_line: string | null;
   /** "lead" = lead_inbox row; "booking" = a quotation made on Ride Desk / Quotations that has no lead row */
   kind: "lead" | "booking"; booking_id: string | null;
+  /** bookings only: how the quotation PDF went out */
+  sent_via: string | null;
 };
 
 export async function getUpcoming(opts: { sync?: boolean } = {}): Promise<{ rows: UpcomingLead[]; today: string; syncError?: string }> {
   const sync = opts.sync === false ? { added: 0 } as { added: number; error?: string } : await syncWebsiteLeads();
   const today = ksaToday();
-  const raw = await prisma.$queryRawUnsafe<Omit<UpcomingLead, "other_refs" | "stage" | "price_line" | "kind" | "booking_id">[]>(
+  const raw = await prisma.$queryRawUnsafe<Omit<UpcomingLead, "other_refs" | "stage" | "price_line" | "kind" | "booking_id" | "sent_via">[]>(
     `SELECT l.id::text, l.reference, l.source, l.status, l.customer_name, l.customer_phone, l.customer_email, l.language, l.pickup, l.dropoff,
             l.trip_date::text, l.trip_time, l.trip_type, l.passengers, l.luggage, l.vehicle, l.notes, l.raw_text, l.prior_quote_text, l.missing,
             l.received_at::text, CASE WHEN l.trip_date IS NULL THEN NULL ELSE (l.trip_date - $1::date)::int END AS days_left,
@@ -42,7 +48,12 @@ export async function getUpcoming(opts: { sync?: boolean } = {}): Promise<{ rows
             CASE WHEN l.status <> 'lost' AND q.status::text IN ('confirmed','assigned','completed') THEN 'converted' ELSE l.status END AS effective_status,
             mq.quote_reference AS m_quote_ref, mq.status AS m_quote_status, mq.quoted_price AS m_quote_price, mq.currency AS m_quote_currency,
             mf.quoted_price AS m_fu_price, mf.status AS m_fu_status,
-            ps.detail AS sent_detail, ps.created_at AS sent_at, nd.created_at AS nudged_at
+            ps.detail AS sent_detail, ps.created_at AS sent_at, nd.created_at AS nudged_at,
+            (SELECT a.kind = 'hot' FROM lead_activity a WHERE a.lead_id = l.id AND a.kind IN ('hot','unhot') ORDER BY a.created_at DESC LIMIT 1) AS hot,
+            (SELECT max(a.created_at)::text FROM lead_activity a WHERE a.lead_id = l.id AND a.kind = 'contacted') AS contacted_at,
+            (SELECT a.detail FROM lead_activity a WHERE a.lead_id = l.id AND a.kind = 'remind' ORDER BY a.created_at DESC LIMIT 1) AS remind_on,
+            (SELECT count(*)::int FROM lead_activity a WHERE a.lead_id = l.id AND a.kind IN ('price_sent','nudged','contacted','info_asked')) AS contact_count,
+            em.detail AS email_in, em.created_at AS email_in_at
        FROM lead_inbox l
        LEFT JOIN quotations q ON q.id = l.quotation_id
        LEFT JOIN LATERAL (
@@ -61,6 +72,9 @@ export async function getUpcoming(opts: { sync?: boolean } = {}): Promise<{ rows
           ORDER BY f.created_at DESC LIMIT 1) mf ON true
        LEFT JOIN LATERAL (SELECT a.detail, a.created_at::text FROM lead_activity a WHERE a.lead_id = l.id AND a.kind = 'price_sent' ORDER BY a.created_at DESC LIMIT 1) ps ON true
        LEFT JOIN LATERAL (SELECT a.created_at::text FROM lead_activity a WHERE a.lead_id = l.id AND a.kind = 'nudged' ORDER BY a.created_at DESC LIMIT 1) nd ON true
+       LEFT JOIN LATERAL (SELECT a.detail, a.created_at::text FROM lead_activity a WHERE a.lead_id = l.id AND a.kind = 'email_in'
+                            AND NOT EXISTS (SELECT 1 FROM lead_activity s WHERE s.lead_id = l.id AND s.kind = 'email_seen' AND s.created_at > a.created_at)
+                          ORDER BY a.created_at DESC LIMIT 1) em ON true
       WHERE l.status <> 'lost' AND l.processing_status = 'ok'
         AND (l.trip_date >= $1::date OR (l.trip_date IS NULL AND l.received_at > now() - interval '21 days'))
       ORDER BY l.trip_date NULLS LAST, l.trip_time NULLS LAST, l.received_at DESC
@@ -78,7 +92,7 @@ export async function getUpcoming(opts: { sync?: boolean } = {}): Promise<{ rows
           ? "sent"
           : "pending";
     const price_line = priceLine(r);
-    const row: UpcomingLead = { ...r, other_refs: [], stage, price_line, kind: "lead", booking_id: null };
+    const row: UpcomingLead = { ...r, other_refs: [], stage, price_line, kind: "lead", booking_id: null, sent_via: null };
     const g = groups.get(key);
     if (!g) groups.set(key, row);
     else {
@@ -86,6 +100,13 @@ export async function getUpcoming(opts: { sync?: boolean } = {}): Promise<{ rows
       const rank = { pending: 0, sent: 1, confirmed: 2 } as const;
       if (rank[stage] > rank[g.stage]) { g.stage = stage; g.price_line = g.price_line ?? price_line; }
       for (const k of ["pickup", "dropoff", "trip_time", "vehicle", "luggage", "customer_email", "customer_name"] as const) if (!g[k] && r[k]) (g as Record<string, unknown>)[k] = r[k];
+      g.hot = g.hot || r.hot;
+      g.remind_on = [g.remind_on, r.remind_on].filter(Boolean).sort().pop() ?? null;
+      g.contact_count += r.contact_count;
+      g.sent_at = [g.sent_at, r.sent_at].filter(Boolean).sort().pop() ?? null;
+      g.nudged_at = [g.nudged_at, r.nudged_at].filter(Boolean).sort().pop() ?? null;
+      g.contacted_at = [g.contacted_at, r.contacted_at].filter(Boolean).sort().pop() ?? null;
+      if (!g.email_in && r.email_in) { g.email_in = r.email_in; g.email_in_at = r.email_in_at; }
       if (g.passengers == null && r.passengers != null) g.passengers = r.passengers;
     }
   }
@@ -96,10 +117,10 @@ export async function getUpcoming(opts: { sync?: boolean } = {}): Promise<{ rows
   const shownKeys = new Set([...groups.keys()]);
   const qs = await prisma.$queryRawUnsafe<{ id: string; quote_reference: string; source: string | null; status: string; customer_name: string; customer_phone: string | null; customer_email: string | null;
       pickup: string | null; dropoff: string | null; trip_date: string; trip_time: string | null; passengers: number | null; luggage: string | null; vehicle: string | null;
-      quoted_price: number | null; currency: string | null; created_at: string; days_left: number }[]>(
+      quoted_price: number | null; currency: string | null; created_at: string; days_left: number; sent_at: string | null; sent_via: string | null; nudged_at: string | null }[]>(
     `SELECT id::text, quote_reference, source::text, status::text, customer_name, customer_phone, customer_email, pickup_location AS pickup, drop_location AS dropoff,
             trip_date::text, trip_time::text, passengers_count AS passengers, luggage_notes AS luggage, vehicle_type_requested::text AS vehicle,
-            quoted_price::float, currency, created_at::text, (trip_date - $1::date)::int AS days_left
+            quoted_price::float, currency, created_at::text, (trip_date - $1::date)::int AS days_left, sent_at::text, sent_via::text, followup_at::text AS nudged_at
        FROM quotations
       WHERE COALESCE(is_test,false) = false AND trip_date >= $1::date AND status::text IN ('quoted','confirmed','assigned')
       ORDER BY trip_date, trip_time NULLS LAST LIMIT 300`, today);
@@ -114,9 +135,9 @@ export async function getUpcoming(opts: { sync?: boolean } = {}): Promise<{ rows
       pickup: q.pickup, dropoff: q.dropoff, trip_date: q.trip_date, trip_time: q.trip_time, trip_type: null, passengers: q.passengers, luggage: q.luggage, vehicle: q.vehicle,
       notes: null, raw_text: null, prior_quote_text: null, missing: [], received_at: q.created_at, days_left: q.days_left,
       quote_reference: q.quote_reference, quote_status: q.status, m_quote_ref: q.quote_reference, m_quote_status: q.status, m_quote_price: q.quoted_price, m_quote_currency: q.currency,
-      m_fu_price: null, m_fu_status: null, sent_detail: null, sent_at: null, nudged_at: null, other_refs: [], stage,
+      m_fu_price: null, m_fu_status: null, sent_detail: null, sent_at: q.sent_at, nudged_at: q.nudged_at, hot: null, contacted_at: null, remind_on: null, contact_count: 0, email_in: null, email_in_at: null, other_refs: [], stage,
       price_line: q.quoted_price != null ? `${q.currency ?? "SAR"} ${q.quoted_price.toLocaleString("en-US")} (${q.quote_reference})` : null,
-      kind: "booking", booking_id: q.id,
+      kind: "booking", booking_id: q.id, sent_via: q.sent_via,
     });
   }
   const rows = [...groups.values(), ...extra].sort((a, b) =>
@@ -128,7 +149,7 @@ function priceLine(r: Pick<UpcomingLead, "sent_detail" | "m_quote_price" | "m_qu
   if (r.sent_detail) {
     try {
       const d = JSON.parse(r.sent_detail) as { options: PriceOption[]; currency: string };
-      return d.options.map((o) => `${o.label} ${d.currency} ${o.price.toLocaleString("en-US")}`).join(" · ");
+      if (d.options.length) return d.options.map((o) => `${o.label} ${d.currency} ${o.price.toLocaleString("en-US")}`).join(" · ");
     } catch { /* fall through */ }
   }
   if (r.m_quote_price != null) return `${r.m_quote_currency ?? "SAR"} ${r.m_quote_price.toLocaleString("en-US")}${r.m_quote_ref ? ` (${r.m_quote_ref})` : ""}`;
@@ -165,7 +186,39 @@ export async function markPriceSent(leadId: string, input: { options: PriceOptio
   }
 }
 
-export async function markLeadSimple(leadId: string, action: "lost" | "info_asked" | "nudged" | "reopen", actor: string, note?: string) {
+export const SIMPLE_ACTIONS = ["lost", "info_asked", "nudged", "reopen", "contacted", "hot", "unhot", "regret_sent", "missed_closed", "email_seen", "remind", "price_given"] as const;
+export type SimpleAction = (typeof SIMPLE_ACTIONS)[number];
+
+export async function markLeadSimple(leadId: string, action: SimpleAction, actor: string, note?: string) {
+  if (action === "hot" || action === "unhot" || action === "email_seen") {
+    await logLeadActivity(leadId, action, note ?? null, actor);
+    return;
+  }
+  if (action === "remind") {
+    await logLeadActivity(leadId, "remind", new Date(Date.now() + 27 * 3600 * 1000).toISOString().slice(0, 10), actor); // tomorrow, Riyadh date
+    return;
+  }
+  if (action === "price_given") {
+    // She gave the price in the chat and does not remember or need the amount here.
+    await prisma.$executeRawUnsafe(`UPDATE lead_inbox SET status = 'quotation_sent', updated_at = now() WHERE id = $1::uuid AND status NOT IN ('confirmed','converted')`, leadId);
+    await logLeadActivity(leadId, "price_sent", JSON.stringify({ options: [], currency: "SAR", lang: "en" }), actor);
+    return;
+  }
+  if (action === "regret_sent" || action === "missed_closed") {
+    // Close every unanswered past enquiry of the same person, so nobody gets the apology twice.
+    const closed = await prisma.$queryRawUnsafe<{ id: string }[]>(
+      `UPDATE lead_inbox l SET status = 'lost', updated_at = now()
+         FROM lead_inbox me
+        WHERE me.id = $1::uuid AND (l.id = me.id OR (${PKEY("l.customer_phone")} = ${PKEY("me.customer_phone")} AND l.trip_date < $2::date))
+          AND l.status IN (${MISSED_STATUSES}) RETURNING l.id::text`, leadId, ksaToday());
+    for (const c of closed) await logLeadActivity(c.id, action, action === "regret_sent" ? "Apology opened in WhatsApp Business (trip date passed without a price)" : "Closed without a message", actor);
+    return;
+  }
+  if (action === "contacted") {
+    await prisma.$executeRawUnsafe(`UPDATE lead_inbox SET status = 'contacted', updated_at = now() WHERE id = $1::uuid AND status IN ('new','unreviewed')`, leadId);
+    await logLeadActivity(leadId, "contacted", note ?? null, actor);
+    return;
+  }
   if (action === "lost") {
     await prisma.$executeRawUnsafe(`UPDATE lead_inbox SET status = 'lost', updated_at = now() WHERE id = $1::uuid`, leadId);
     await prisma.$executeRawUnsafe(`UPDATE quote_followups SET status = 'lost', updated_at = now() WHERE source_lead_id = $1 AND status IN ('quoted','followed_up')`, leadId);
@@ -177,6 +230,72 @@ export async function markLeadSimple(leadId: string, action: "lost" | "info_aske
     await prisma.$executeRawUnsafe(`UPDATE lead_inbox SET status = 'new', updated_at = now() WHERE id = $1::uuid`, leadId);
   }
   await logLeadActivity(leadId, action === "lost" ? "status_changed" : action, note ?? (action === "lost" ? "Marked not interested from Upcoming board" : null), actor);
+}
+
+// ── Missed leads: the trip date passed and no price was ever sent ───────────────────────────────
+const MISSED_STATUSES = `'new','unreviewed','contacted','awaiting_info','quotation_in_prep','follow_up'`;
+const MISSED_DAYS = 45;
+
+export type MissedLead = {
+  id: string; reference: string; source: string; customer_name: string | null; customer_phone: string | null; customer_email: string | null; language: string | null;
+  pickup: string | null; dropoff: string | null; trip_date: string; days_ago: number; received_at: string; contacted_at: string | null;
+};
+
+/** One row per person. Anyone with a quotation, a follow-up, a sent price or a newer upcoming trip is left out. */
+export async function getMissed(): Promise<MissedLead[]> {
+  const rows = await prisma.$queryRawUnsafe<MissedLead[]>(
+    `SELECT l.id::text, l.reference, l.source, l.customer_name, l.customer_phone, l.customer_email, l.language, l.pickup, l.dropoff,
+            l.trip_date::text, ($1::date - l.trip_date)::int AS days_ago, l.received_at::text,
+            (SELECT max(a.created_at)::text FROM lead_activity a WHERE a.lead_id = l.id AND a.kind = 'contacted') AS contacted_at
+       FROM lead_inbox l
+      WHERE l.processing_status = 'ok' AND l.status IN (${MISSED_STATUSES}) AND l.quotation_id IS NULL
+        AND l.trip_date < $1::date AND l.trip_date >= $1::date - ${MISSED_DAYS}
+        AND COALESCE(l.customer_name,'') !~* '^test\\M'
+        AND NOT EXISTS (SELECT 1 FROM lead_activity a WHERE a.lead_id = l.id AND a.kind = 'price_sent')
+        AND NOT EXISTS (SELECT 1 FROM quotations q WHERE q.created_at > l.received_at - interval '2 days'
+              AND (${PKEY("q.customer_phone")} = ${PKEY("l.customer_phone")} OR lower(q.customer_email) = lower(NULLIF(l.customer_email,''))))
+        AND NOT EXISTS (SELECT 1 FROM quote_followups f WHERE f.source_lead_id = l.id::text OR ${PKEY("f.customer_phone")} = ${PKEY("l.customer_phone")})
+        AND NOT EXISTS (SELECT 1 FROM lead_inbox n WHERE n.trip_date >= $1::date AND ${PKEY("n.customer_phone")} = ${PKEY("l.customer_phone")})
+      ORDER BY l.trip_date DESC, l.received_at DESC LIMIT 500`, ksaToday());
+  const seen = new Set<string>();
+  return rows.filter((r) => {
+    const k = (r.customer_phone ?? "").replace(/\D/g, "").slice(-9) || r.customer_email?.toLowerCase() || r.id;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+// ── Price was sent, the date passed, no answer ──────────────────────────────────────────────────
+export type PastPriced = {
+  id: string; kind: "lead" | "booking"; reference: string; customer_name: string | null; customer_phone: string | null; customer_email: string | null; language: string | null;
+  pickup: string | null; dropoff: string | null; trip_date: string; days_ago: number; price: number | null; currency: string | null; asked_at: string | null;
+};
+/** Open quotations and priced leads whose date is over: ask once, then close. One row per person. */
+export async function getPastPriced(): Promise<PastPriced[]> {
+  const rows = await prisma.$queryRawUnsafe<PastPriced[]>(
+    `SELECT * FROM (
+       SELECT q.id::text, 'booking' AS kind, q.quote_reference AS reference, q.customer_name, q.customer_phone, q.customer_email, NULL::text AS language, q.pickup_location AS pickup,
+              q.drop_location AS dropoff, q.trip_date::text, ($1::date - q.trip_date)::int AS days_ago, q.quoted_price::float AS price, q.currency,
+              CASE WHEN q.followup_at >= (q.trip_date + 1)::timestamptz THEN q.followup_at::text END AS asked_at
+         FROM quotations q
+        WHERE NOT COALESCE(q.is_test,false) AND q.status::text IN ('new','quoted') AND q.quoted_price IS NOT NULL
+          AND q.trip_date < $1::date AND q.trip_date >= $1::date - ${MISSED_DAYS}
+          AND NOT EXISTS (SELECT 1 FROM quotations b WHERE b.id <> q.id AND b.status::text IN ('confirmed','assigned','completed') AND b.trip_date >= q.trip_date - 7 AND ${PKEY("b.customer_phone")} = ${PKEY("q.customer_phone")})
+       UNION ALL
+       SELECT l.id::text, 'lead', l.reference, l.customer_name, l.customer_phone, l.customer_email, l.language, l.pickup, l.dropoff, l.trip_date::text,
+              ($1::date - l.trip_date)::int, NULL, NULL,
+              (SELECT max(a.created_at)::text FROM lead_activity a WHERE a.lead_id = l.id AND a.kind = 'nudged' AND a.created_at >= (l.trip_date + 1)::timestamptz)
+         FROM lead_inbox l
+        WHERE l.processing_status = 'ok' AND l.status IN ('quotation_sent','follow_up') AND l.quotation_id IS NULL
+          AND l.trip_date < $1::date AND l.trip_date >= $1::date - ${MISSED_DAYS}
+          AND NOT EXISTS (SELECT 1 FROM quotations b WHERE b.created_at > l.received_at - interval '2 days' AND ${PKEY("b.customer_phone")} = ${PKEY("l.customer_phone")})
+     ) x ORDER BY trip_date DESC LIMIT 300`, ksaToday());
+  const seen = new Set<string>();
+  return rows.filter((r) => {
+    const k = (r.customer_phone ?? "").replace(/\D/g, "").slice(-9) || r.customer_email?.toLowerCase() || r.id;
+    return seen.has(k) ? false : (seen.add(k), true);
+  });
 }
 
 // ── Marketing list ──────────────────────────────────────────────────────────────────────────────

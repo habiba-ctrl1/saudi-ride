@@ -2,8 +2,11 @@ import { Metadata } from "next";
 import Link from "next/link";
 import {
   AlertTriangle, ArrowRight, CalendarCheck, CalendarClock, CalendarDays, CheckCircle2, CircleDollarSign,
-  ClipboardPaste, Inbox, MessageCircle, Plus, Sparkles, TrendingUp, UserX, Wallet,
+  ClipboardPaste, Inbox, Plus, Sparkles, TrendingUp, UserX, Wallet,
 } from "lucide-react";
+import { TodayQueue } from "@/components/admin/crm/TodayQueue";
+import { TravelScene } from "@/components/admin/crm/visuals";
+import { WaBizIcon } from "@/components/admin/crm/WaBiz";
 import { CountUp } from "@/components/admin/crm/CountUp";
 import { LiveBar } from "@/components/admin/crm/LiveBar";
 import { MoneyTrend, QuoteTrend } from "@/components/admin/crm/TrendChart";
@@ -11,7 +14,7 @@ import { getTrend } from "@/lib/ops/trend";
 import { getDashboard, type ForeignTotal, type Kpis, type RideRow } from "@/lib/ops/dashboard";
 import { getPkrRate } from "@/lib/ops/money";
 
-export const metadata: Metadata = { title: "Dashboard | Taxi Saudi Arabia Admin" };
+export const metadata: Metadata = { title: "Today | Taxi Saudi Arabia Admin" };
 export const dynamic = "force-dynamic";
 
 const sar = (n: number) => `SAR ${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
@@ -110,8 +113,8 @@ function RideList({ rows, empty }: { rows: RideRow[]; empty: string }) {
             </Pill>
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            <a href={`https://wa.me/${r.customer_phone.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer" title="Message on WhatsApp" aria-label={`WhatsApp ${r.customer_name}`}
-              className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:border-emerald-300 hover:text-emerald-600"><MessageCircle className="h-4 w-4" /></a>
+            <a href={`https://wa.me/${r.customer_phone.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer" title="Open in WhatsApp Business" aria-label={`WhatsApp ${r.customer_name}`}
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:border-emerald-300 hover:text-emerald-600"><WaBizIcon className="h-4 w-4" /></a>
             <Link href={`/admin/quotations/${r.id}`} className="inline-flex h-10 items-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700">Open</Link>
           </div>
         </li>
@@ -182,18 +185,21 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
   const trendQuotes = trend.reduce((a, t) => a + t.quotes, 0);
   const trendWon = trend.reduce((a, t) => a + t.won, 0);
   const winRate = trendQuotes ? Math.round((trendWon / trendQuotes) * 100) : null;
+  // The "Do these now" list above already covers rides to close, drivers, receipts, PDFs and follow-ups.
+  const alerts = d.alerts.filter((a) => a.key === "need_cost" || a.key === "unpaid");
   const urgentCount = d.alerts.filter((a) => ALERT_URGENT.has(a.key)).reduce((n, a) => n + a.items.length, 0);
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 pb-10">
       {/* header */}
-      <section className="crm-hero relative overflow-hidden rounded-3xl p-6 text-white shadow-xl shadow-emerald-900/20 md:p-8">
+      <section className="crm-hero relative overflow-hidden rounded-3xl p-6 pb-28 text-white shadow-xl shadow-emerald-900/20 md:p-8 md:pb-28">
+        <TravelScene hour={hour} />
         <div className="crm-blob pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-emerald-300/25 blur-3xl" />
         <div className="crm-blob pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-sky-300/20 blur-3xl" style={{ animationDelay: "-4s" }} />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div>
             <LiveBar light />
-            <h1 className="crm-keep mt-3 text-2xl font-extrabold tracking-tight text-white md:text-3xl">{greet} — here is your business today</h1>
+            <h1 className="crm-keep mt-3 text-2xl font-extrabold tracking-tight text-white md:text-3xl">{greet}. Here is your day.</h1>
             <p className="mt-1 text-sm text-emerald-50/90">{todayLabel} (Riyadh time){!rate && <span className="ml-2 text-amber-200">· PKR rate not set</span>}</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -217,6 +223,8 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         </div>
       </section>
 
+      <TodayQueue />
+
       {/* 1 — what is coming */}
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><span className="h-5 w-1.5 rounded-full bg-gradient-to-b from-emerald-400 to-teal-600" />What is coming up</h2>
@@ -230,12 +238,12 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
 
       {/* 2 — what needs doing */}
       <section className="space-y-3">
-        <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><span className="h-5 w-1.5 rounded-full bg-gradient-to-b from-rose-400 to-amber-500" />What needs your attention</h2>
-        {d.alerts.length === 0 ? (
-          <p className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-700"><CheckCircle2 className="h-5 w-5" /> Nothing needs attention. All up to date.</p>
+        <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><span className="h-5 w-1.5 rounded-full bg-gradient-to-b from-rose-400 to-amber-500" />Books to finish</h2>
+        {alerts.length === 0 ? (
+          <p className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-700"><CheckCircle2 className="h-5 w-5" /> Every completed ride has its payment and driver cost.</p>
         ) : (
           <div className="grid gap-3 lg:grid-cols-2">
-            {d.alerts.map((a, idx) => {
+            {alerts.map((a, idx) => {
               const urgent = ALERT_URGENT.has(a.key);
               return (
                 <div key={a.key} style={{ ["--i" as string]: idx }} className={`crm-rise relative overflow-hidden rounded-2xl border border-l-4 bg-white p-4 shadow-sm transition hover:shadow-md ${urgent ? "border-rose-200 border-l-rose-500 bg-gradient-to-r from-rose-50/70 to-white" : "border-slate-200 border-l-amber-400"}`}>
@@ -357,7 +365,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                       <div className="truncate text-slate-500">{l.origin} → {l.destination}{l.trip_date ? ` · ${l.trip_date.slice(0, 10)}` : ""}{l.vehicle_type ? ` · ${l.vehicle_type}` : ""}</div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                      {l.customer_phone && <a className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:border-emerald-300 hover:text-emerald-600" href={`https://wa.me/${l.customer_phone.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer" title="WhatsApp" aria-label={`WhatsApp ${l.customer_name ?? "customer"}`}><MessageCircle className="h-4 w-4" /></a>}
+                      {l.customer_phone && <a className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:border-emerald-300 hover:text-emerald-600" href={`https://wa.me/${l.customer_phone.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer" title="WhatsApp" aria-label={`WhatsApp ${l.customer_name ?? "customer"}`}><WaBizIcon className="h-4 w-4" /></a>}
                       <Link className="inline-flex h-10 items-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700" href={`/admin/quotations/new?${qs}`}>Quote</Link>
                     </div>
                   </li>

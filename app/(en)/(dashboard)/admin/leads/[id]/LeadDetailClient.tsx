@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { WaBizIcon } from "@/components/admin/crm/WaBiz";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, MessageCircle } from "lucide-react";
+import { Loader2, } from "lucide-react";
 import { LeadFields, draftToPayload, type LeadDraft } from "../LeadFields";
 import { LEAD_STATUSES, LEAD_STATUS_LABEL, type LeadRow, type LeadStatus } from "@/lib/ops/lead-constants";
 
@@ -47,7 +48,7 @@ export function LeadDetailClient({ lead, quotePrefill }: { lead: LeadRow; quoteP
           <input type="date" value={followup} onChange={(e) => setFollowup(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900" />
         </label>
         <div className="ml-auto flex items-center gap-3">
-          {lead.customer_phone && <a href={`https://wa.me/${lead.customer_phone.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-green-500"><MessageCircle className="h-4 w-4" /> WhatsApp</a>}
+          {lead.customer_phone && <a href={`https://wa.me/${lead.customer_phone.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-green-500"><WaBizIcon className="h-4 w-4" /> WhatsApp Business</a>}
           {lead.quotation_id ? (
             <Link href={`/admin/quotations/${lead.quotation_id}`} className="rounded-lg border border-emerald-200 px-4 py-2 text-xs font-bold text-emerald-700">Open {lead.quote_reference}</Link>
           ) : (

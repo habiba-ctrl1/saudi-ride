@@ -20,7 +20,8 @@ export async function POST(request: Request) {
   const num = (v: unknown) => (v === "" || v == null ? null : Number(v));
   const str = (v: unknown, n = 300) => (v == null ? null : String(v).slice(0, n));
   const input: DeskQuoteInput = {
-    channel: b.channel === "email" ? "email" : "whatsapp",
+    channel: b.channel === "email" || b.channel === "website" ? b.channel : "whatsapp",
+    lead_id: str(b.lead_id, 36),
     customer_name: str(b.customer_name, 120) ?? "",
     customer_phone: str(b.customer_phone, 40) ?? "",
     customer_email: str(b.customer_email, 160),

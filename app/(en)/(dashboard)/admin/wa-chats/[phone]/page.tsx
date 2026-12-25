@@ -17,7 +17,7 @@ export default async function WaChatPage({ params }: { params: Promise<{ phone: 
         <h1 className="text-xl font-bold text-slate-900">{name || `+${phone}`}</h1>
         <p className="text-xs text-slate-500">
           +{phone} · {messages.length} messages ·{" "}
-          <a href={`https://wa.me/${phone}`} target="_blank" rel="noopener noreferrer" className="text-emerald-700">Open in WhatsApp</a>
+          <a href={`https://wa.me/${phone}`} target="_blank" rel="noopener noreferrer" className="text-emerald-700">Open in WhatsApp Business</a>
         </p>
       </div>
       <div className="mx-auto max-w-2xl space-y-2">

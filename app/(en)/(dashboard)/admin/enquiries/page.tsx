@@ -1,6 +1,6 @@
 import { Metadata } from "next";
+import { WaBizIcon } from "@/components/admin/crm/WaBiz";
 import Link from "next/link";
-import { MessageCircle } from "lucide-react";
 import { listWebLeads, listWhatsAppEnquiries } from "@/lib/ops/enquiries";
 
 export const metadata: Metadata = { title: "Enquiries | Admin Dashboard" };
@@ -55,7 +55,7 @@ export default async function AdminEnquiriesPage({ searchParams }: { searchParam
                     <td className="p-3">{l.vehicle_type ?? "—"}</td>
                     <td className="whitespace-nowrap p-3 text-right">
                       {l.quoted ? <span className="text-green-500">already quoted</span> : <Link className="font-bold text-emerald-700 hover:underline" href={`/admin/quotations/new?${qs}`}>Create quotation</Link>}
-                      {l.customer_phone && <a className="ml-3 inline-block align-middle text-slate-600 hover:text-green-500" href={`https://wa.me/${l.customer_phone.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" /></a>}
+                      {l.customer_phone && <a className="ml-3 inline-block align-middle text-slate-600 hover:text-green-500" href={`https://wa.me/${l.customer_phone.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer"><WaBizIcon className="h-4 w-4" /></a>}
                     </td>
                   </tr>
                 );

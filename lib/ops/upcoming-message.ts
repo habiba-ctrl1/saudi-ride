@@ -3,6 +3,8 @@
 // cash to the driver or bank transfer, English- and Arabic-speaking drivers, fixed fare (no meter, no surge),
 // flight tracking (confirmed 2026-10-03). No vehicle models, no invented capacities.
 
+import { waMeLink } from "@/lib/wa-business";
+
 export type PriceOption = { label: string; price: number };
 export type MsgLang = "en" | "ar";
 
@@ -141,8 +143,7 @@ export function buildNudgeMessage(l: MsgLead, priceLine: string | null, lang: Ms
 }
 
 export function waLinkTo(phone: string, text?: string) {
-  const d = phone.replace(/[^0-9]/g, "");
-  return text ? `https://wa.me/${d}?text=${encodeURIComponent(text)}` : `https://wa.me/${d}`;
+  return waMeLink(phone, text);
 }
 
 /** Guess the message language from the lead's language field or an Arabic name. */
@@ -150,4 +151,43 @@ export function guessLang(language: string | null, name: string | null): MsgLang
   if ((language ?? "").toLowerCase().startsWith("ar")) return "ar";
   if (/[\u0600-\u06FF]/.test(name ?? "")) return "ar";
   return "en";
+}
+
+/** The trip date passed before we answered: apologise once and leave the door open. No discounts or promises. */
+export function buildRegretMessage(l: Pick<MsgLead, "customer_name" | "pickup" | "dropoff" | "trip_date">, lang: MsgLang): string {
+  const name = firstName(l.customer_name);
+  const route = [l.pickup, l.dropoff].filter(Boolean).join(lang === "ar" ? " إلى " : " to ");
+  return lang === "ar"
+    ? `مرحباً${name ? ` ${name}` : ""}، معك تاكسي السعودية (Taxi Saudi Arabia).\n\nنعتذر منك، لم نرَ طلبك${route ? ` (${route})` : ""}${l.trip_date ? ` ليوم ${fmtTripDate(l.trip_date, "ar")}` : ""} إلا متأخراً، ولم نتمكن من خدمتك هذه المرة.\n\nنتمنى أن تكون رحلتك قد تمت بخير. في رحلتك القادمة راسلنا هنا مباشرة وسنرسل لك السعر.\n\nشكراً لتواصلك معنا.`
+    : `Hello${name ? ` ${name}` : ""}, this is Taxi Saudi Arabia.\n\nWe are sorry. We saw your request${route ? ` (${route})` : ""}${l.trip_date ? ` for ${fmtTripDate(l.trip_date)}` : ""} too late and could not help you this time.\n\nWe hope your journey went well. For your next trip, please message us here and we will send you a price.\n\nThank you for contacting us.`;
+}
+
+/** Text that goes with the quotation PDF. */
+export function buildPdfMessage(d: { name: string; ref: string }, lang: MsgLang): string {
+  const name = firstName(d.name);
+  return lang === "ar"
+    ? `مرحباً ${name}، مرفق عرض السعر ${d.ref} من تاكسي السعودية (Taxi Saudi Arabia).\nيرجى مراجعة التفاصيل، وإذا احتجت أي تعديل راسلنا هنا.`
+    : `Hello ${name}, please find your quotation ${d.ref} from Taxi Saudi Arabia attached.\nPlease check the details and tell us here if anything needs to change.`;
+}
+
+/** After the ride. When Trustpilot sends its own invitation, point to that one: reviews written from it are marked "Verified". */
+export function buildReviewMessage(d: { name: string; ref: string; invited: boolean; reviewUrl: string }, lang: MsgLang): string {
+  const name = firstName(d.name);
+  if (lang === "ar") {
+    return `مرحباً ${name}، شكراً لسفرك مع تاكسي السعودية (${d.ref}).\n${d.invited
+      ? "أرسلنا الإيصال إلى بريدك الإلكتروني، وستصلك أيضاً دعوة تقييم من Trustpilot. نقدّر رأيك الصادق عبر الرابط الموجود في تلك الدعوة."
+      : `نقدّر رأيك الصادق عن الرحلة: ${d.reviewUrl}`}`;
+  }
+  return `Hello ${name}, thank you for travelling with Taxi Saudi Arabia (${d.ref}).\n${d.invited
+    ? "Your receipt is in your email. Trustpilot will also email you an invitation for this trip. We would be grateful for your honest review through the link in that email."
+    : `We would be grateful for your honest review of the trip: ${d.reviewUrl}`}`;
+}
+
+/** Price was sent, the date is over and they never answered: ask once. */
+export function buildPastAskMessage(l: Pick<MsgLead, "customer_name" | "pickup" | "dropoff" | "trip_date">, lang: MsgLang): string {
+  const name = firstName(l.customer_name);
+  const route = [l.pickup, l.dropoff].filter(Boolean).join(lang === "ar" ? " إلى " : " to ");
+  return lang === "ar"
+    ? `مرحباً${name ? ` ${name}` : ""}، معك تاكسي السعودية (Taxi Saudi Arabia).\nأرسلنا لك سعر رحلتك${route ? ` (${route})` : ""} ليوم ${fmtTripDate(l.trip_date, "ar")} ولم يصلنا رد منك.\nهل ما زلت تحتاج إلى سيارة؟ أرسل لنا التاريخ الجديد وسنرسل لك السعر.`
+    : `Hello${name ? ` ${name}` : ""}, this is Taxi Saudi Arabia.\nWe sent you a price for your trip${route ? ` (${route})` : ""} on ${fmtTripDate(l.trip_date)} and did not hear back.\nDo you still need a ride? Send us the new date and we will send you a price.`;
 }

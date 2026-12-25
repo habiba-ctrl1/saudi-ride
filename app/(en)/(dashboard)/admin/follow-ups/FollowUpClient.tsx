@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { WaBizIcon } from "@/components/admin/crm/WaBiz";
+import { openWaBusiness } from "@/lib/wa-business";
 import { useRouter } from "next/navigation";
-import { MessageCircle, Check, X, Trash2, Plus, Copy } from "lucide-react";
+import { Check, X, Trash2, Plus, Copy } from "lucide-react";
 import { FU_LABEL, followUpMessage, type FollowUp, type FuStatus } from "@/lib/ops/followup-constants";
 
 type Candidate = {
@@ -52,7 +54,7 @@ export default function FollowUpClient({ rows, candidates }: { rows: FollowUp[];
   function sendWa(f: FollowUp) {
     if (!f.customer_phone) return;
     const text = followUpMessage(f);
-    window.open(`https://wa.me/${f.customer_phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    openWaBusiness(f.customer_phone, text);
     // Ask afterwards so a click that never sent a message does not count as a follow-up.
     if (window.confirm(`Did you send the follow-up to ${f.customer_name}? OK = mark as followed up`)) call(f.id, `/api/admin/follow-ups/${f.id}`, "PATCH", { mark_followed_up: true });
   }
@@ -111,7 +113,7 @@ export default function FollowUpClient({ rows, candidates }: { rows: FollowUp[];
                   </td>
                   <td className="p-3">
                     <div className="flex flex-wrap justify-end gap-1.5">
-                      {f.customer_phone && <button className={btn} disabled={busy === f.id} onClick={() => sendWa(f)}><MessageCircle className="h-3.5 w-3.5" /> WhatsApp</button>}
+                      {f.customer_phone && <button className={btn} disabled={busy === f.id} onClick={() => sendWa(f)}><WaBizIcon className="h-3.5 w-3.5" /> WhatsApp Business</button>}
                       <button className={btn} title="Copy message" onClick={() => navigator.clipboard?.writeText(followUpMessage(f))}><Copy className="h-3.5 w-3.5" /></button>
                       {tab === "open" ? (<>
                         <button className={`${btn} hover:text-green-500`} disabled={busy === f.id} onClick={() => call(f.id, `/api/admin/follow-ups/${f.id}`, "PATCH", { status: "confirmed" })}><Check className="h-3.5 w-3.5" /> Confirmed</button>

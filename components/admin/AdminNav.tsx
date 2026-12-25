@@ -2,35 +2,33 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useCrm } from "@/components/admin/crm/CrmActions";
 import {
   LayoutDashboard, Car, BarChart3, LogOut, Tag, FileText, Receipt, UserCheck, CalendarClock, CalendarDays,
-  Users, DollarSign, Newspaper, BookOpen, Inbox, AlertTriangle, Star, MessageCircle, ClipboardList, Mail, LifeBuoy, Upload,
+  Users, DollarSign, Newspaper, BookOpen, Inbox, AlertTriangle, Star, MessageCircle, ClipboardList, Mail, LifeBuoy, Upload, Flame, ChevronDown,
 } from "lucide-react";
 
 type Item = { name: string; href: string; icon: React.ComponentType<{ className?: string }> };
 
-// Grouped by what the operator is doing. Nothing was removed — every old page is still reachable.
+// The five pages of the daily work are always open. Everything else sits in folded groups — nothing was removed.
+const DAILY: Item[] = [
+  { name: "Today", href: "/admin", icon: LayoutDashboard },
+  { name: "Leads", href: "/admin/upcoming", icon: Flame },
+  { name: "Ride Desk", href: "/admin/desk", icon: ClipboardList },
+  { name: "All bookings", href: "/admin/quotations", icon: FileText },
+  { name: "Calendar", href: "/admin/calendar", icon: CalendarDays },
+];
+
 const GROUPS: { title: string; tint: string; items: Item[] }[] = [
-  {
-    title: "Daily work",
-    tint: "text-emerald-400",
-    items: [
-      { name: "Upcoming Leads", href: "/admin/upcoming", icon: CalendarClock },
-      { name: "Ride Desk (start here)", href: "/admin/desk", icon: ClipboardList },
-      { name: "Follow-ups", href: "/admin/follow-ups", icon: CalendarClock },
-      { name: "All bookings", href: "/admin/quotations", icon: FileText },
-      { name: "Calendar", href: "/admin/calendar", icon: CalendarDays },
-      { name: "Needs Review", href: "/admin/review", icon: AlertTriangle },
-      { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
-    ],
-  },
   {
     title: "Leads & tracking",
     tint: "text-sky-400",
     items: [
       { name: "Lead Inbox", href: "/admin/leads", icon: Inbox },
+      { name: "Follow-ups", href: "/admin/follow-ups", icon: CalendarClock },
       { name: "WhatsApp Leads", href: "/admin/wa-leads", icon: MessageCircle },
       { name: "Marketing list", href: "/admin/marketing", icon: Users },
+      { name: "Needs Review", href: "/admin/review", icon: AlertTriangle },
     ],
   },
   {
@@ -105,35 +103,36 @@ function NavLink({ item, active, badge, small, dark, tint }: { item: Item; activ
   );
 }
 
+/** Live counts next to the menu names. */
+function useBadge(reviewCount: number) {
+  const { queue } = useCrm();
+  return (href: string) => (href === "/admin/review" ? reviewCount : href === "/admin" ? queue?.items.length : href === "/admin/upcoming" ? queue?.hotLeads : undefined) || undefined;
+}
+
 export function SidebarNav({ reviewCount }: { reviewCount: number }) {
   const isActive = useActive();
+  const badge = useBadge(reviewCount);
   return (
-    <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5" aria-label="Admin">
-      {GROUPS.map((g) => (
-        <div key={g.title}>
-          <div className="mb-1 px-3 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-slate-500">{g.title}</div>
-          <div className="space-y-0.5">
-            {g.items.map((i) => <NavLink key={i.href} item={i} dark tint={g.tint} active={isActive(i.href)} badge={i.href === "/admin/review" ? reviewCount : undefined} />)}
-          </div>
-        </div>
+    <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-5" aria-label="Admin">
+      <div className="space-y-0.5">{DAILY.map((i) => <NavLink key={i.href} item={i} dark tint="text-emerald-400" active={isActive(i.href)} badge={badge(i.href)} />)}</div>
+      {[...GROUPS, { title: "More tools", tint: "text-slate-400", items: MORE }].map((g) => (
+        <details key={g.title} className="group/nav" open={g.items.some((i) => isActive(i.href)) || undefined}>
+          <summary className="flex min-h-9 cursor-pointer select-none list-none items-center px-3 text-xs font-bold text-slate-400 hover:text-slate-200">{g.title}<ChevronDown className="ml-auto h-3.5 w-3.5 transition-transform group-open/nav:rotate-180" /></summary>
+          <div className="mt-1 space-y-0.5">{g.items.map((i) => <NavLink key={i.href} item={i} dark tint={g.tint} active={isActive(i.href)} badge={badge(i.href)} small />)}</div>
+        </details>
       ))}
-      <details className="group" open={MORE.some((i) => isActive(i.href))}>
-        <summary className="cursor-pointer select-none list-none px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-slate-500 hover:text-slate-300">More tools ▾</summary>
-        <div className="mt-1 space-y-0.5">
-          {MORE.map((i) => <NavLink key={i.href} item={i} dark active={isActive(i.href)} small />)}
-        </div>
-      </details>
     </nav>
   );
 }
 
 export function MobileNav({ reviewCount }: { reviewCount: number }) {
   const isActive = useActive();
+  const badge = useBadge(reviewCount);
   return (
     <details className="group">
       <summary className="flex h-10 cursor-pointer select-none list-none items-center rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-700">Menu</summary>
       <nav className="absolute right-3 top-14 max-h-[75vh] w-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-xl" aria-label="Admin">
-        {[...GROUPS.flatMap((g) => g.items), ...MORE].map((i) => <NavLink key={i.href} item={i} active={isActive(i.href)} badge={i.href === "/admin/review" ? reviewCount : undefined} />)}
+        {[...DAILY, ...GROUPS.flatMap((g) => g.items), ...MORE].map((i) => <NavLink key={i.href} item={i} active={isActive(i.href)} badge={badge(i.href)} />)}
         <Link href="/api/auth/signout" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50">
           <LogOut className="h-4 w-4 shrink-0" /> Sign Out
         </Link>

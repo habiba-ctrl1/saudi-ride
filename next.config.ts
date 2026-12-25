@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // IMAP reader for the CRM (lib/ops/gmail-intake.ts): plain Node packages, not to be bundled.
+  serverExternalPackages: ["imapflow", "mailparser"],
   // Hostinger deploy (scripts/deploy-hostinger.mjs) needs the standalone server;
   // normal local/Vercel builds are unchanged.
   output: process.env.HOSTINGER_BUILD === "1" ? "standalone" : undefined,

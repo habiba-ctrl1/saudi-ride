@@ -32,6 +32,10 @@ Font.register({
 // Breaking words at hyphens/slashes makes long route names ugly; keep default word breaking.
 Font.registerHyphenationCallback((w) => [w]);
 
+/** OpenSans has no Arabic letters (they printed as overlapping garbage). Text that contains Arabic uses the Arabic font,
+ *  which also has Latin letters and digits. A font list is not used: react-pdf 4.5 misplaces Arabic letters with one. */
+const ar = (t: string | null | undefined) => (/[\u0600-\u06FF]/.test(t ?? "") ? { fontFamily: "ArabicSans" } : {});
+
 export const LOGO = { data: readFileSync(path.join(process.cwd(), "lib/pdf/tsa-logo-green.png")), format: "png" as const };
 
 export const s = StyleSheet.create({
@@ -135,13 +139,13 @@ export function Header({ title, titleAr, badge, tick }: { title: string; titleAr
   );
 }
 
-export const KV = ({ k, v }: { k: string; v: string }) => <View style={s.kv}><Text style={s.k}>{k}</Text><Text style={s.v}>{v}</Text></View>;
+export const KV = ({ k, v }: { k: string; v: string }) => <View style={s.kv}><Text style={s.k}>{k}</Text><Text style={[s.v, ar(v)]}>{v}</Text></View>;
 
 export function Party({ title, name, nameAr, rows }: { title: string; name: string; nameAr?: string; rows: [string, string][] }) {
   return (
     <View style={s.party}>
       <Text style={s.h3}>{title}</Text>
-      <Text style={s.nm}>{name}</Text>
+      <Text style={[s.nm, ar(name)]}>{name}</Text>
       {nameAr ? <Text style={s.nmAr}>{nameAr}</Text> : <View style={{ height: px(8) }} />}
       {rows.map(([k, v]) => <KV key={k} k={k} v={v} />)}
     </View>
@@ -155,8 +159,8 @@ export function Strip({ service, dates, route }: { service: string; dates: strin
       <View style={[s.cell, s.cellDiv]}><Text style={s.cellK}>Dates</Text><Text style={s.cellV}>{dates}</Text></View>
       <View style={[s.cell, s.cellDiv]}>
         <Text style={s.cellK}>Route</Text>
-        <Text style={s.cellV}>{route[0]}</Text>
-        <View style={{ flexDirection: "row", alignItems: "flex-start", marginTop: 1 }}><View style={{ marginTop: 2 }}><Arrow /></View><Text style={[s.cellV, { marginTop: 0, flex: 1 }]}>{route[1]}</Text></View>
+        <Text style={[s.cellV, ar(route[0])]}>{route[0]}</Text>
+        <View style={{ flexDirection: "row", alignItems: "flex-start", marginTop: 1 }}><View style={{ marginTop: 2 }}><Arrow /></View><Text style={[s.cellV, { marginTop: 0, flex: 1 }, ar(route[1])]}>{route[1]}</Text></View>
       </View>
     </View>
   );
@@ -165,8 +169,8 @@ export function Strip({ service, dates, route }: { service: string; dates: strin
 export function VehicleCard({ name, desc, plate, marginTop }: { name: string; desc: string; plate?: string | null; marginTop: number }) {
   return (
     <View style={[s.veh, { marginTop }]}>
-      <Text style={s.vehH}>{name}</Text>
-      <Text style={s.vehP}>{desc}</Text>
+      <Text style={[s.vehH, ar(name)]}>{name}</Text>
+      <Text style={[s.vehP, ar(desc)]}>{desc}</Text>
       {plate ? <View style={s.plate}><Text style={s.plateK}>Assigned plate</Text><Text style={s.plateV}>{plate}</Text></View> : null}
     </View>
   );
@@ -181,7 +185,7 @@ export function ItemsTable({ items, marginTop }: { items: Item[]; marginTop: num
       </View>
       {items.map((it, i) => (
         <View key={i} style={s.tr} wrap={false}>
-          <View style={s.cDesc}><Text style={s.descMain}>{it.desc}</Text>{it.sub ? <Text style={s.descSub}>{it.sub}</Text> : null}</View>
+          <View style={s.cDesc}><Text style={[s.descMain, ar(it.desc)]}>{it.desc}</Text>{it.sub ? <Text style={[s.descSub, ar(it.sub)]}>{it.sub}</Text> : null}</View>
           <Text style={[s.num, s.cRate]}>{it.rate}</Text><Text style={[s.num, s.cQty]}>{it.qty}</Text><Text style={[s.num, s.cAmt]}>{it.amount}</Text>
         </View>
       ))}
@@ -192,7 +196,7 @@ export function ItemsTable({ items, marginTop }: { items: Item[]; marginTop: num
 export function Totals({ rows, grandLabel, grandValue, marginTop }: { rows?: [string, string][]; grandLabel: string; grandValue: string; marginTop: number }) {
   return (
     <View style={[s.totals, { marginTop }]} wrap={false}>
-      {rows?.map(([k, v]) => <View key={k} style={s.tRow}><Text style={s.tRowK}>{k}</Text><Text style={s.tRowV}>{v}</Text></View>)}
+      {rows?.map(([k, v]) => <View key={k} style={s.tRow}><Text style={s.tRowK}>{k}</Text><Text style={[s.tRowV, ar(v)]}>{v}</Text></View>)}
       <View style={s.grand}><Text style={s.grandT}>{grandLabel}</Text><Text style={s.grandT}>{grandValue}</Text></View>
     </View>
   );
@@ -212,7 +216,7 @@ export function Terms({ items, marginTop }: { items: string[]; marginTop: number
   return (
     <View style={[s.terms, { marginTop }]} wrap={false}>
       <Text style={s.h3}>Terms</Text>
-      {items.map((t, i) => <View key={i} style={s.li}><Text style={s.liDot}>•</Text><Text style={s.liT}>{t}</Text></View>)}
+      {items.map((t, i) => <View key={i} style={s.li}><Text style={s.liDot}>•</Text><Text style={[s.liT, ar(t)]}>{t}</Text></View>)}
     </View>
   );
 }

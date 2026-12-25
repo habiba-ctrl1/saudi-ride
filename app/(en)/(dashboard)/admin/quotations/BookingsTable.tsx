@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { WaBizIcon } from "@/components/admin/crm/WaBiz";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CheckCircle2, ChevronLeft, ChevronRight, FileText, Loader2, MessageCircle, Plus, Search, User, XCircle } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, FileText, Loader2, Plus, Search, User, XCircle } from "lucide-react";
 import { PAGE_SIZE, VIEW_GROUPS, VIEW_LABEL, type ListFilters, type ListRow, type View } from "@/lib/ops/list-shared";
 import { nextAction } from "@/lib/ops/next-action";
 import { STAGE_LABEL, effectiveStage } from "@/lib/ops/quote-stage";
@@ -217,7 +218,7 @@ export function BookingsTable({ rows, total, counts, view, filters, filterDriver
                 </div>
                 <div className="flex shrink-0 items-center gap-2 lg:ml-auto">
                   <Action r={r} />
-                  <a href={`https://wa.me/${r.customer_phone.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer" title="WhatsApp client" aria-label={`WhatsApp ${r.customer_name}`} className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:border-emerald-300 hover:text-emerald-600"><MessageCircle className="h-4 w-4" /></a>
+                  <a href={`https://wa.me/${r.customer_phone.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer" title="Open in WhatsApp Business" aria-label={`WhatsApp ${r.customer_name}`} className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:border-emerald-300 hover:text-emerald-600"><WaBizIcon className="h-4 w-4" /></a>
                   {r.client_id && <Link href={`/admin/clients/${r.client_id}`} title="Client history" aria-label="Client history" className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:border-emerald-300 hover:text-emerald-600"><User className="h-4 w-4" /></Link>}
                   {r.quoted_price != null && <a href={`/api/quotations/${r.id}/invoice`} title="Quotation PDF" aria-label="Quotation PDF" className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:border-emerald-300 hover:text-emerald-600"><FileText className="h-4 w-4" /></a>}
                   <Link href={`/admin/quotations/${r.id}`} className="inline-flex h-9 items-center rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700 hover:border-emerald-300">Open</Link>

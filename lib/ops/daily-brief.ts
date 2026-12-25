@@ -3,6 +3,7 @@
 //   1. Confirmed rides 3 days / 1 day / today away (only rides with status confirmed/assigned = PDF quotation sent + client said yes)
 //   2. Rides whose date passed and were never marked completed
 //   3. Priced but NOT confirmed — quotations (status 'quoted') + manual follow-ups, trip within 7 days: chase these
+//   3b. Finished rides without a receipt, quotations whose PDF was never sent
 //   4. Enquiries with a trip in the next 2 days and NO price on record: check whether a price was given
 // Empty sections are omitted; if everything is empty no email is sent. Dedupe for section 1 lives in booking_events.
 import { prisma } from "@/lib/prisma";
@@ -50,6 +51,18 @@ async function unpricedEnquiries(): Promise<Row[]> {
       ORDER BY l.trip_date, l.trip_time NULLS LAST LIMIT 30`);
 }
 
+/** The two "forgot to send it" lists: receipts of finished rides, and quotation PDFs of rides still ahead. */
+async function notSentYet(kind: "receipt" | "pdf"): Promise<Row[]> {
+  const cond = kind === "receipt"
+    ? `q.status::text = 'completed' AND q.receipt_sent_at IS NULL AND q.trip_date >= (now() AT TIME ZONE 'Asia/Riyadh')::date - 14 AND COALESCE(q.actual_amount_paid, 1) > 0`
+    : `q.status::text IN ('new','quoted','confirmed','assigned') AND q.quoted_price IS NOT NULL AND q.sent_at IS NULL AND q.trip_date >= (now() AT TIME ZONE 'Asia/Riyadh')::date`;
+  return prisma.$queryRawUnsafe<Row[]>(
+    `SELECT q.id::text, q.quote_reference ref, q.customer_name name, q.customer_phone phone, q.pickup_location pickup, q.drop_location dropoff, q.trip_date::text,
+            q.trip_time::text, NULL::float price, (q.trip_date - (now() AT TIME ZONE 'Asia/Riyadh')::date)::int days_left,
+            CASE WHEN NULLIF(trim(q.customer_email),'') IS NULL THEN 'No email saved' ELSE 'Ready to send' END note
+       FROM quotations q WHERE NOT COALESCE(q.is_test,false) AND ${cond} ORDER BY q.trip_date LIMIT 30`);
+}
+
 function section(title: string, color: string, hint: string, rows: Row[], link: (r: Row) => string, waMsg: (r: Row) => string, site: string) {
   if (!rows.length) return "";
   const line = (r: Row) => {
@@ -69,8 +82,10 @@ export async function sendDailyBrief(): Promise<{ sent: boolean; confirmed: stri
   const site = process.env.NEXT_PUBLIC_SITE_URL || "https://www.taxisaudiarabia.com";
   const to = process.env.ADMIN_EMAIL || "infotaxisaudiarabia@gmail.com";
   const [due, todo, priced, unpriced] = await Promise.all([findDueReminders(), getTodo(), pricedNotConfirmed(), unpricedEnquiries()]);
+  const receipts = await notSentYet("receipt");
+  const pdfs = await notSentYet("pdf");
   const toComplete = todo.toComplete;
-  if (!due.length && !toComplete.length && !priced.length && !unpriced.length) return { sent: false, confirmed: [], priced: 0, completeCheck: 0, unpriced: 0 };
+  if (!due.length && !toComplete.length && !priced.length && !unpriced.length && !receipts.length && !pdfs.length) return { sent: false, confirmed: [], priced: 0, completeCheck: 0, unpriced: 0 };
 
   const noDriver = due.filter((r) => !r.driver).length;
   const confirmedHtml = due.length ? `<div style="margin:0 0 16px"><div style="font-weight:800;font-size:15px;margin:0 0 4px">Confirmed rides coming up (${due.length})</div>
@@ -86,11 +101,16 @@ export async function sendDailyBrief(): Promise<{ sent: boolean; confirmed: stri
     (r) => `${site}/admin/leads/${r.id}`,
     (r) => `Hello ${r.name ?? ""}, regarding your transfer ${r.pickup ?? ""} to ${r.dropoff ?? ""} on ${r.trip_date}. Do you still need it?`, site);
 
+  const plain = (r: Row) => `Hello ${r.name ?? ""},`;
+  const toDesk = () => `${site}/admin`;
+  const receiptHtml = section("Ride done, receipt not sent", "#16A34A", "Open the CRM and press Send receipt. The client and Trustpilot get it.", receipts, toDesk, plain, site);
+  const pdfHtml = section("PDF not sent", "#7C3AED", "The quotation is made but not marked as sent.", pdfs, toDesk, plain, site);
+
   const html = `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:640px;margin:auto;background:#F9FAFB;padding:18px">
     <div style="background:#16A34A;color:#FACC15;font-weight:800;font-size:18px;padding:12px 16px;border-radius:10px">TSA — Daily brief</div>
-    <div style="padding:16px 0 0">${confirmedHtml}${completeHtml}${pricedHtml}${unpricedHtml}
+    <div style="padding:16px 0 0">${confirmedHtml}${completeHtml}${receiptHtml}${pdfHtml}${pricedHtml}${unpricedHtml}
     <p style="font-size:13px"><a href="${site}/admin/desk" style="color:#0F7A37;font-weight:700">Open Ride Desk</a></p></div></div>`;
-  const parts = [due.length && `${due.length} confirmed`, priced.length && `${priced.length} to chase`, unpriced.length && `${unpriced.length} unpriced`, toComplete.length && `${toComplete.length} to close`].filter(Boolean);
+  const parts = [due.length && `${due.length} confirmed`, priced.length && `${priced.length} to chase`, unpriced.length && `${unpriced.length} unpriced`, toComplete.length && `${toComplete.length} to close`, receipts.length && `${receipts.length} receipts`, pdfs.length && `${pdfs.length} PDFs`].filter(Boolean);
   const res = await sendEmailStrict(to, `${noDriver ? "⚠ " : ""}Daily brief: ${parts.join(" · ")}`, html);
   if (!res.ok) return { sent: false, confirmed: [], priced: priced.length, completeCheck: toComplete.length, unpriced: unpriced.length, error: res.error };
   for (const r of due) await prisma.$executeRawUnsafe(`INSERT INTO booking_events (quotation_id, kind, detail) VALUES ($1::uuid,$2,$3)`, r.id, r.kind, `Daily brief emailed to ${to}`);

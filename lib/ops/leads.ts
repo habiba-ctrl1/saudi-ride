@@ -48,6 +48,7 @@ export async function syncWebsiteLeads(): Promise<{ added: number; error?: strin
        SELECT 'website_request', 'quotation:' || q.id, 'new', q.customer_name, q.customer_phone, q.customer_email, q.pickup_location, q.drop_location,
               q.trip_date, q.trip_time::text, q.passengers_count, q.id, 'Quote request ' || COALESCE(q.quote_reference,'') || ' (added by sync)', q.created_at
        FROM quotations q WHERE q.source = 'website' AND COALESCE(q.is_test,false) = false AND q.created_at >= '2026-11-22'
+          AND NOT EXISTS (SELECT 1 FROM lead_inbox x WHERE x.quotation_id = q.id)
        ON CONFLICT (external_key) DO NOTHING`);
     const d = await prisma.$executeRawUnsafe(
       `INSERT INTO lead_inbox (source, external_key, status, customer_name, customer_phone, customer_email, pickup, dropoff, trip_date, passengers, notes, received_at)
