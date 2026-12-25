@@ -52,6 +52,13 @@ export function fmtTripDate(d: string | null, lang: MsgLang = "en"): string {
 
 const money = (cur: string, n: number) => `${cur} ${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 
+/** The price lines exactly as they stand in the message. */
+export function priceLines(options: PriceOption[], currency: string, lang: MsgLang): string {
+  return options.length ? options.map((o) => `• ${o.label}: ${money(currency, o.price)}`).join("\n") : lang === "ar" ? "• السعر: —" : "• Price: —";
+}
+/** Put new price lines into a text the owner already changed by hand. Leaves the text alone when the old lines are gone. */
+export const swapPriceLines = (text: string, before: string, after: string) => (text.includes(before) ? text.split(before).join(after) : text);
+
 export function buildQuoteMessage(l: MsgLead, options: PriceOption[], currency: string, lang: MsgLang, extraNote = ""): string {
   const name = firstName(l.customer_name);
   const opts = options.filter((o) => o.label.trim() && Number.isFinite(o.price) && o.price > 0);
@@ -68,9 +75,7 @@ export function buildQuoteMessage(l: MsgLead, options: PriceOption[], currency: 
       l.luggage && `• الأمتعة: ${l.luggage}`,
       round && "• ذهاب وعودة",
     ].filter(Boolean).join("\n");
-    const prices = opts.length
-      ? opts.map((o) => `• ${o.label}: ${money(currency, o.price)}`).join("\n")
-      : "• السعر: —";
+    const prices = priceLines(opts, currency, lang);
     return [
       `مرحباً ${name}، شكراً لتواصلك مع تاكسي السعودية (Taxi Saudi Arabia).`,
       "",
@@ -98,7 +103,7 @@ export function buildQuoteMessage(l: MsgLead, options: PriceOption[], currency: 
     l.luggage && `• Luggage: ${l.luggage}`,
     round && "• Return trip included",
   ].filter(Boolean).join("\n");
-  const prices = opts.length ? opts.map((o) => `• ${o.label}: ${money(currency, o.price)}`).join("\n") : "• Price: —";
+  const prices = priceLines(opts, currency, lang);
   return [
     `Hello ${name}, thank you for contacting Taxi Saudi Arabia.`,
     "",

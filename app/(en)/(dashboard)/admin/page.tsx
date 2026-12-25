@@ -1,11 +1,12 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import {
-  AlertTriangle, ArrowRight, CalendarCheck, CalendarClock, CalendarDays, CheckCircle2, CircleDollarSign,
+  AlertTriangle, ArrowRight, CalendarCheck, CalendarClock, ChevronDown, CalendarDays, CheckCircle2, CircleDollarSign,
   ClipboardPaste, Inbox, Plus, Sparkles, TrendingUp, UserX, Wallet,
 } from "lucide-react";
+import { HeroNumbers } from "@/components/admin/crm/HeroNumbers";
 import { TodayQueue } from "@/components/admin/crm/TodayQueue";
-import { TravelScene } from "@/components/admin/crm/visuals";
+import { CityThumb, TravelScene } from "@/components/admin/crm/visuals";
 import { WaBizIcon } from "@/components/admin/crm/WaBiz";
 import { CountUp } from "@/components/admin/crm/CountUp";
 import { LiveBar } from "@/components/admin/crm/LiveBar";
@@ -123,9 +124,35 @@ function RideList({ rows, empty }: { rows: RideRow[]; empty: string }) {
   );
 }
 
+/** Compact list like a departures board: when, who, where, and what is still missing. */
+function NextRides({ rows, today }: { rows: RideRow[]; today: string }) {
+  if (!rows.length) return <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">No confirmed rides ahead yet.</p>;
+  return (
+    <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      {rows.map((r) => {
+        const date = r.trip_date.slice(0, 10);
+        const left = Math.round((Date.parse(date) - Date.parse(today)) / 86400000);
+        return (
+          <li key={r.id} className="group flex flex-wrap items-center gap-3 px-4 py-3 transition-colors hover:bg-slate-50">
+            <CityThumb dropoff={r.drop_location} pickup={r.pickup_location} className="h-12 w-12" />
+            <Link href={`/admin/quotations/${r.id}`} className="min-w-0 flex-1 basis-52">
+              <b className="block text-slate-900"><bdi>{r.pickup_location}</bdi> → <bdi>{r.drop_location}</bdi></b>
+              <span className="text-sm text-slate-600">{r.customer_name} · {new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })}{r.trip_time ? `, ${r.trip_time.slice(0, 5)}` : ", time not set"}</span>
+            </Link>
+            <span className="flex flex-col items-end gap-1 text-xs font-bold">
+              <span className={`rounded-full px-2.5 py-1 ${left <= 0 ? "bg-rose-600 text-white" : left === 1 ? "bg-amber-200 text-amber-950" : "bg-sky-100 text-sky-900"}`}>{left < 0 ? "Started" : left === 0 ? "Today" : left === 1 ? "Tomorrow" : `In ${left} days`}</span>
+              {r.driver ? <span className="text-emerald-800">{r.driver}</span> : <span className="text-rose-700">No driver</span>}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 // Where each "needs attention" card sends you. Links use the list's real filters (view=…).
 const ALERT_LINK: Record<string, string> = {
-  no_driver: "/admin/quotations?view=upcoming", past_open: "/admin/quotations?view=confirmed", need_cost: "/admin/quotations?view=needcost",
+  no_driver: "/admin/quotations?view=upcoming", past_open: "/admin/quotations?view=confirmed", need_cost: "/admin/old-rides?tab=cost",
   unpaid: "/admin/quotations?view=unpaid", no_receipt: "/admin/quotations?view=paid", not_sent: "/admin/quotations?view=quotes", followup: "/admin/quotations?view=quotes",
 };
 const ALERT_URGENT = new Set(["no_driver", "past_open"]);
@@ -148,7 +175,7 @@ function MoneyBlock({ k, rate, fx }: { k: Kpis; rate: number | null; fx: Foreign
         </p>
       )}
       {k.missing_cost > 0 && (
-        <Link href="/admin/quotations?view=needcost" className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 hover:bg-amber-100">
+        <Link href="/admin/old-rides?tab=cost" className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 hover:bg-amber-100">
           <span><strong>{k.missing_cost} completed ride{k.missing_cost === 1 ? " has" : "s have"} no driver cost.</strong> Money received above includes them, but profit cannot be worked out until you enter what the driver was paid.</span>
           <span className="inline-flex shrink-0 items-center gap-1 font-semibold">Add costs <ArrowRight className="h-4 w-4" /></span>
         </Link>
@@ -171,6 +198,8 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
 
   const dayPlus = (n: number) => new Date(new Date(`${d.today}T00:00:00Z`).getTime() + n * 86400000).toISOString().slice(0, 10);
   const weekRides = d.upcomingRides.filter((r) => r.trip_date.slice(0, 10) <= dayPlus(7));
+  const ahead = [...d.todayRides, ...d.tomorrowRides, ...d.upcomingRides];
+  const weekTotal = d.todayRides.length + d.tomorrowRides.length + weekRides.length;
   const tab = (TABS.find((t) => t.key === sp.tab)?.key ?? "today") as (typeof TABS)[number]["key"];
   const counts: Record<(typeof TABS)[number]["key"], number> = {
     today: d.todayRides.length, tomorrow: d.tomorrowRides.length, week: weekRides.length, month: d.upcomingRides.length, waiting: d.openQuotesUpcoming.length,
@@ -187,7 +216,6 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
   const winRate = trendQuotes ? Math.round((trendWon / trendQuotes) * 100) : null;
   // The "Do these now" list above already covers rides to close, drivers, receipts, PDFs and follow-ups.
   const alerts = d.alerts.filter((a) => a.key === "need_cost" || a.key === "unpaid");
-  const urgentCount = d.alerts.filter((a) => ALERT_URGENT.has(a.key)).reduce((n, a) => n + a.items.length, 0);
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 pb-10">
@@ -205,36 +233,66 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
           <div className="flex flex-wrap gap-2">
             <Link href="/admin/quotations/new" className="inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-emerald-800 shadow-lg shadow-emerald-950/20 transition hover:-translate-y-0.5 hover:shadow-xl"><Plus className="h-4 w-4" /> New Quotation</Link>
             <Link href="/admin/desk" className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"><ClipboardPaste className="h-4 w-4" /> Paste a chat</Link>
-            <Link href="/admin/leads" className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"><Inbox className="h-4 w-4" /> Lead inbox</Link>
+            <Link href="/admin/upcoming" className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"><Inbox className="h-4 w-4" /> Leads</Link>
           </div>
         </div>
-        <div className="relative mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-          {[
-            { l: "Rides today", v: counts.today, p: "" },
-            { l: "Waiting for a reply", v: counts.waiting, p: "" },
-            { l: "Urgent items", v: urgentCount, p: "" },
-            { l: "Received this month", v: d.month.revenue, p: "SAR " },
-          ].map((x, i) => (
-            <div key={x.l} className="crm-rise rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur" style={{ ["--i" as string]: i + 1 }}>
-              <div className="text-2xl font-extrabold tabular-nums"><CountUp value={x.v} prefix={x.p} /></div>
-              <div className="text-xs font-medium text-emerald-50/80">{x.l}</div>
-            </div>
-          ))}
-        </div>
+        <HeroNumbers week={weekTotal} received={d.month.revenue} />
       </section>
 
       <TodayQueue />
 
-      {/* 1 — what is coming */}
+      {/* next rides, with a countdown */}
       <section className="space-y-3">
-        <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><span className="h-5 w-1.5 rounded-full bg-gradient-to-b from-emerald-400 to-teal-600" />What is coming up</h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Stat i={0} icon={CalendarCheck} label="Rides today" value={counts.today} tone="green" href="/admin/quotations?view=confirmed&preset=today" />
-          <Stat i={1} icon={CalendarClock} label="Rides tomorrow" value={counts.tomorrow} tone="sky" href="/admin/quotations?view=confirmed&preset=tomorrow" />
-          <Stat i={2} icon={CalendarDays} label="Rides in the next 7 days" value={counts.today + counts.tomorrow + weekRides.length} hint="including today and tomorrow" tone="violet" href="/admin/quotations?view=confirmed&preset=week" />
-          <Stat i={3} icon={UserX} label="Upcoming rides with no driver" value={d.noDriverUpcoming} tone={d.noDriverUpcoming ? "amber" : "green"} hint={d.noDriverUpcoming ? "Assign a driver" : "All covered"} href="/admin/quotations?view=upcoming" />
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><span className="h-5 w-1.5 rounded-full bg-gradient-to-b from-emerald-400 to-teal-600" />Next rides <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-900">{ahead.length + d.laterCount}</span></h2>
+          <Link href="/admin/calendar" className="text-sm font-semibold text-emerald-700 hover:underline">Calendar</Link>
         </div>
+        <NextRides rows={ahead.slice(0, 6)} today={d.today} />
       </section>
+
+      <details open={!!sp.range} className="group rounded-2xl border border-slate-200 bg-white/80 shadow-sm">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 hover:bg-white">
+          <span><b className="block text-slate-900">Money</b><span className="text-sm text-slate-600">Received, still to collect, profit and charts</span></span>
+          <ChevronDown className="h-5 w-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="space-y-6 border-t border-slate-100 p-5">
+      {/* 4 — money */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><span className="h-5 w-1.5 rounded-full bg-gradient-to-b from-emerald-400 to-teal-600" />Money — completed rides</h2>
+          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 text-sm font-semibold shadow-sm">
+            <Link href="/admin?range=month" className={`rounded-lg px-4 py-1.5 ${!showAll ? "bg-emerald-600 text-white" : "text-slate-600 hover:text-slate-900"}`}>This month</Link>
+            <Link href="/admin?range=all" className={`rounded-lg px-4 py-1.5 ${showAll ? "bg-emerald-600 text-white" : "text-slate-600 hover:text-slate-900"}`}>All time</Link>
+          </div>
+        </div>
+        <p className="text-sm text-slate-500">{showAll ? "Every completed ride so far." : "Rides whose trip date is this month."} Revenue only counts rides marked <strong>Paid</strong>.</p>
+        <MoneyBlock k={k} rate={rate} fx={showAll ? d.foreignAll : d.foreignMonth} />
+      </section>
+
+      {/* trends */}
+      {trend.length > 0 && (
+        <section className="grid gap-4 lg:grid-cols-5">
+          <div className="crm-rise rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm lg:col-span-3">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900"><TrendingUp className="h-4 w-4 text-emerald-600" /> Money, last 6 months</h2>
+              <div className="flex items-center gap-3 text-xs font-semibold text-slate-500">
+                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" /> Received</span>
+                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-violet-600" /> Profit</span>
+              </div>
+            </div>
+            <MoneyTrend data={trend} />
+            <p className="text-xs text-slate-400">SAR rides by trip month. Profit only counts rides where the driver cost is entered.</p>
+          </div>
+          <div className="crm-rise rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm lg:col-span-2" style={{ ["--i" as string]: 1 }}>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900"><Sparkles className="h-4 w-4 text-sky-600" /> Quotes that became bookings</h2>
+              {winRate != null && <span className="rounded-full bg-gradient-to-r from-sky-500 to-amber-500 px-3 py-1 text-xs font-bold text-white">{winRate}% booked</span>}
+            </div>
+            <QuoteTrend data={trend} />
+            <p className="text-xs text-slate-400">{trendWon} of {trendQuotes} quotations in 6 months were confirmed. Blue: quotations made, orange: became bookings.</p>
+          </div>
+        </section>
+      )}
 
       {/* 2 — what needs doing */}
       <section className="space-y-3">
@@ -270,13 +328,22 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         )}
       </section>
 
+        </div>
+      </details>
+
+      <details open={!!sp.tab} className="group rounded-2xl border border-slate-200 bg-white/80 shadow-sm">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 hover:bg-white">
+          <span><b className="block text-slate-900">Full schedule</b><span className="text-sm text-slate-600">Today, tomorrow, next 7 and 30 days, waiting for confirmation</span></span>
+          <ChevronDown className="h-5 w-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="space-y-6 border-t border-slate-100 p-5">
       {/* 3 — schedule */}
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><span className="h-5 w-1.5 rounded-full bg-gradient-to-b from-emerald-400 to-teal-600" />Ride schedule</h2>
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex gap-1 overflow-x-auto border-b border-slate-200 px-3 pt-3">
             {TABS.map((t) => (
-              <Link key={t.key} href={t.key === "today" ? "/admin" : `/admin?tab=${t.key}`} scroll={false}
+              <Link key={t.key} href={`/admin?tab=${t.key}`} scroll={false}
                 className={`-mb-px whitespace-nowrap rounded-t-lg border-b-2 px-4 py-2.5 text-sm font-semibold ${tab === t.key ? "border-emerald-600 bg-gradient-to-b from-white to-emerald-50 text-emerald-700" : "border-transparent text-slate-500 hover:bg-slate-50 hover:text-slate-800"}`}>
                 {t.label} <span className={`ml-1 rounded-full px-2 py-0.5 text-xs ${tab === t.key ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{counts[t.key]}</span>
               </Link>
@@ -289,43 +356,19 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         </div>
       </section>
 
-      {/* trends */}
-      {trend.length > 0 && (
-        <section className="grid gap-4 lg:grid-cols-5">
-          <div className="crm-rise rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm lg:col-span-3">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900"><TrendingUp className="h-4 w-4 text-emerald-600" /> Money, last 6 months</h2>
-              <div className="flex items-center gap-3 text-xs font-semibold text-slate-500">
-                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" /> Received</span>
-                <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-violet-600" /> Profit</span>
-              </div>
-            </div>
-            <MoneyTrend data={trend} />
-            <p className="text-xs text-slate-400">SAR rides by trip month. Profit only counts rides where the driver cost is entered.</p>
-          </div>
-          <div className="crm-rise rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm lg:col-span-2" style={{ ["--i" as string]: 1 }}>
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900"><Sparkles className="h-4 w-4 text-sky-600" /> Quotes that became bookings</h2>
-              {winRate != null && <span className="rounded-full bg-gradient-to-r from-sky-500 to-amber-500 px-3 py-1 text-xs font-bold text-white">{winRate}% booked</span>}
-            </div>
-            <QuoteTrend data={trend} />
-            <p className="text-xs text-slate-400">{trendWon} of {trendQuotes} quotations in 6 months were confirmed. Blue: quotations made, orange: became bookings.</p>
-          </div>
-        </section>
-      )}
-
-      {/* 4 — money */}
+      {/* 1 — what is coming */}
       <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><span className="h-5 w-1.5 rounded-full bg-gradient-to-b from-emerald-400 to-teal-600" />Money — completed rides</h2>
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 text-sm font-semibold shadow-sm">
-            <Link href="/admin" className={`rounded-lg px-4 py-1.5 ${!showAll ? "bg-emerald-600 text-white" : "text-slate-600 hover:text-slate-900"}`}>This month</Link>
-            <Link href="/admin?range=all" className={`rounded-lg px-4 py-1.5 ${showAll ? "bg-emerald-600 text-white" : "text-slate-600 hover:text-slate-900"}`}>All time</Link>
-          </div>
+        <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900"><span className="h-5 w-1.5 rounded-full bg-gradient-to-b from-emerald-400 to-teal-600" />What is coming up</h2>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Stat i={0} icon={CalendarCheck} label="Rides today" value={counts.today} tone="green" href="/admin/quotations?view=confirmed&preset=today" />
+          <Stat i={1} icon={CalendarClock} label="Rides tomorrow" value={counts.tomorrow} tone="sky" href="/admin/quotations?view=confirmed&preset=tomorrow" />
+          <Stat i={2} icon={CalendarDays} label="Rides in the next 7 days" value={counts.today + counts.tomorrow + weekRides.length} hint="including today and tomorrow" tone="violet" href="/admin/quotations?view=confirmed&preset=week" />
+          <Stat i={3} icon={UserX} label="Upcoming rides with no driver" value={d.noDriverUpcoming} tone={d.noDriverUpcoming ? "amber" : "green"} hint={d.noDriverUpcoming ? "Assign a driver" : "All covered"} href="/admin/quotations?view=upcoming" />
         </div>
-        <p className="text-sm text-slate-500">{showAll ? "Every completed ride so far." : "Rides whose trip date is this month."} Revenue only counts rides marked <strong>Paid</strong>.</p>
-        <MoneyBlock k={k} rate={rate} fx={showAll ? d.foreignAll : d.foreignMonth} />
       </section>
+
+        </div>
+      </details>
 
       {/* 5–6 — less urgent numbers, folded so the page stays calm. One click opens them. */}
       <details className="group rounded-2xl border border-slate-200 bg-white/80 shadow-sm">
@@ -346,7 +389,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
       </section>
 
       {/* 6 — enquiries + losses */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900"><Inbox className="h-4 w-4 text-emerald-600" /> New website enquiries <span className="text-slate-400">({d.leadsTotal7d} this week)</span></h2>
@@ -359,8 +402,8 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                   name: l.customer_name ?? "", phone: l.customer_phone ?? "", pickup: l.origin ?? "", drop: l.destination ?? "", date: (l.trip_date ?? "").slice(0, 10), time: (l.trip_date ?? "").slice(11, 16), vehicle: l.vehicle_type ?? "",
                 });
                 return (
-                  <li key={l.id} className="flex items-center justify-between gap-3 py-2.5">
-                    <div className="min-w-0">
+                  <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+                    <div className="min-w-0 flex-1 basis-40">
                       <div className="font-semibold text-slate-900">{l.customer_name ?? "No name"} <span className="font-normal text-slate-400">· {l.created_at.slice(0, 10)}</span></div>
                       <div className="truncate text-slate-500">{l.origin} → {l.destination}{l.trip_date ? ` · ${l.trip_date.slice(0, 10)}` : ""}{l.vehicle_type ? ` · ${l.vehicle_type}` : ""}</div>
                     </div>

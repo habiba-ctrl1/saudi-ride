@@ -181,25 +181,6 @@ export function clientQuotationEmail(d: QuotationEmailData) {
 }
 
 /** To the ADMIN when a new quotation arrives. */
-export function adminQuotationEmail(d: QuotationEmailData) {
-  const body = `
-    <p style="color:#49505a;font-size:14px;">A new quotation request needs pricing:</p>
-    ${table(
-      row("Reference", `<strong style="color:${GREEN};">${esc(d.quoteReference)}</strong>`) +
-      row("Customer", esc(d.customerName)) +
-      row("Phone / WhatsApp", `<a href="https://wa.me/${esc(d.customerPhone).replace(/[^0-9]/g, "")}" style="color:${GREEN};">${esc(d.customerPhone)}</a>`) +
-      (d.customerEmail ? row("Email", esc(d.customerEmail)) : "") +
-      row("Pick-up", esc(d.pickup)) +
-      row("Drop-off", esc(d.dropoff)) +
-      row("Date", esc(d.tripDate) + (d.tripTime ? ` at ${esc(d.tripTime)}` : "")) +
-      (d.passengers ? row("Passengers", esc(d.passengers)) : "")
-    )}
-    <p style="color:#8a8577;font-size:12px;margin-top:16px;">Action: send the price on WhatsApp, then mark it <strong>quoted</strong> in the admin panel.</p>`;
-  return {
-    subject: alertSubject("Lead", "Website quote", d.quoteReference, `${d.pickup} → ${d.dropoff}`),
-    html: wrapper("New Quotation Request", body, "Internal notification — Taxi Saudi Arabia operations."),
-  };
-}
 
 // ── Driver application ────────────────────────────────────────────────────────
 
@@ -377,22 +358,6 @@ export type ContactEmailData = {
 };
 
 /** To the ADMIN when the contact form is submitted. */
-export function adminContactEmail(d: ContactEmailData) {
-  const body = `
-    ${table(
-      row("Name", esc(d.name)) +
-      row("Email", `<a href="mailto:${esc(d.email)}" style="color:${GREEN};">${esc(d.email)}</a>`) +
-      (d.phone ? row("Phone", esc(d.phone)) : "") +
-      (d.service ? row("Service", esc(d.service)) : "")
-    )}
-    <div style="background:#faf7f0;border-left:3px solid ${GREEN};border-radius:6px;padding:14px 18px;margin-top:16px;color:#121417;font-size:13px;line-height:1.7;">
-      ${esc(d.message).replace(/\n/g, "<br/>")}
-    </div>`;
-  return {
-    subject: alertSubject("Contact", d.name, d.service),
-    html: wrapper("New Contact Message", body, "Internal notification — Taxi Saudi Arabia operations."),
-  };
-}
 
 /** Auto-reply to the CUSTOMER after the contact form. */
 export function clientContactAutoReply(d: ContactEmailData) {

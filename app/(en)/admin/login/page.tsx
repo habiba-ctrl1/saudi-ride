@@ -29,7 +29,9 @@ export default function AdminLoginPage() {
     if (result?.error) {
       setError(result.error === "TooManyAttempts" ? "Too many sign-in attempts. Please wait 15 minutes and try again." : "Invalid email or password. Please try again.");
     } else {
-      router.push("/admin");
+      // Back to the page she came from (e.g. the "Send price" button in an alert email). Only our own admin pages.
+      const back = new URLSearchParams(window.location.search).get("callbackUrl") ?? "";
+      router.push(/^\/admin(\/(?!login)[\w\-/]*)?(\?[\w\-=&%.]*)?$/.test(back) ? back : "/admin");
       router.refresh();
     }
   };

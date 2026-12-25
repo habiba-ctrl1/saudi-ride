@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { sendEmail, recordNotificationFailure } from "@/lib/notifications";
-import { adminContactEmail, clientContactAutoReply } from "@/lib/email/templates";
+import { clientContactAutoReply } from "@/lib/email/templates";
+import { leadAlertEmail } from "@/lib/email/lead-alert";
 import { rateLimit, BOOKING_LIMIT } from "@/lib/rate-limit";
 import { captureLead } from "@/lib/ops/lead-capture";
 
@@ -58,14 +59,14 @@ export async function POST(request: Request) {
     }
 
     // Central Lead Inbox at submit time (never throws; same external_key as the page-load sync).
-    await captureLead({
+    const captured = await captureLead({
       source: "contact_form", externalKey: `contact:${submissionId}`,
       name: data.name, phone: data.phone, email: data.email, notes: `Service: ${data.service}`, rawText: data.message,
     });
 
     // Notification is best-effort from here on — a failure here must not
     // pretend the enquiry was lost; it's already safely stored.
-    const adminMail = adminContactEmail(data);
+    const adminMail = leadAlertEmail({ leadId: captured.id, category: "Contact", kind: data.service, name: data.name, phone: data.phone, email: data.email, message: data.message });
     const replyMail = clientContactAutoReply(data);
 
     const [adminResult, replyResult] = await Promise.allSettled([

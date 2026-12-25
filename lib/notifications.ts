@@ -4,11 +4,17 @@ import nodemailer from "nodemailer";
 import twilio from "twilio";
 import { prisma } from "@/lib/prisma";
 import { alertSubject } from "@/lib/email/subjects";
+import { leadAlertEmail } from "@/lib/email/lead-alert";
 import { withTrustpilotData } from "@/lib/reviews";
 
 // Initialize Resend
 interface NotificationBooking {
   bookingRef: string;
+  /** Only for the owner alert: lead_inbox id and the trip date/time as the customer wrote it. */
+  leadId?: string | null;
+  tripDate?: string | null;
+  tripTime?: string | null;
+  notes?: string | null;
   customerName: string;
   customerPhone: string;
   customerEmail: string;
@@ -70,7 +76,7 @@ const twilioClient = twilioSid && twilioToken ? twilio(twilioSid, twilioToken) :
 
 // Configs
 const adminEmail = process.env.ADMIN_EMAIL || "infotaxisaudiarabia@gmail.com";
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://saudi-ride.vercel.app";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://taxisaudiarabia.com";
 const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "+966539388072";
 
 /**
@@ -404,55 +410,12 @@ export async function sendBookingReminder(booking: NotificationBooking) {
  */
 export async function sendAdminNotification(booking: NotificationBooking) {
   const ref = normalizeRef(booking.bookingRef);
-  const subject = alertSubject("Booking", "New booking", ref, booking.customerName);
-  const adminPanelLink = `${siteUrl}/admin/bookings`;
-
-  const html = `
-    <div style="font-family: sans-serif; padding: 25px; color: #111; max-width: 600px; border: 2px solid #C9A84C; border-radius: 16px; background-color: #fafafa;">
-      <h2 style="color: #C9A84C; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-top: 0;">🔔 New Reservation Received</h2>
-      <p>A new booking request has been received. Payment is collected from the customer on arrival — this is an enquiry to confirm and dispatch.</p>
-
-      <table style="width: 100%; border-collapse: collapse; margin-bottom: 25px;">
-        <tr>
-          <td style="padding: 8px 0; font-weight: bold; color: #666; width: 120px;">Reference ID:</td>
-          <td style="padding: 8px 0; color: #C9A84C; font-weight: bold; font-family: monospace;">${ref}</td>
-        </tr>
-        <tr>
-          <td style="padding: 8px 0; font-weight: bold; color: #666;">Customer Name:</td>
-          <td style="padding: 8px 0; color: #111; font-weight: bold;">${escapeHtml(booking.customerName)}</td>
-        </tr>
-        <tr>
-          <td style="padding: 8px 0; font-weight: bold; color: #666;">Phone:</td>
-          <td style="padding: 8px 0; color: #111;"><a href="tel:${encodeURIComponent(booking.customerPhone)}">${escapeHtml(booking.customerPhone)}</a></td>
-        </tr>
-        <tr>
-          <td style="padding: 8px 0; font-weight: bold; color: #666;">Email:</td>
-          <td style="padding: 8px 0; color: #111;"><a href="mailto:${encodeURIComponent(booking.customerEmail)}">${escapeHtml(booking.customerEmail)}</a></td>
-        </tr>
-        <tr>
-          <td style="padding: 8px 0; font-weight: bold; color: #666;">Route:</td>
-          <td style="padding: 8px 0; color: #111;">${escapeHtml(booking.pickupLocation)} → ${escapeHtml(booking.dropoffLocation)}</td>
-        </tr>
-        <tr>
-          <td style="padding: 8px 0; font-weight: bold; color: #666;">Vehicle:</td>
-          <td style="padding: 8px 0; color: #111;">${escapeHtml(booking.vehicle?.name || "Premium Fleet Vehicle")}</td>
-        </tr>
-        <tr>
-          <td style="padding: 8px 0; font-weight: bold; color: #666;">Fare:</td>
-          <td style="padding: 8px 0; color: #c0392b; font-weight: bold;">NOT SET — set the real price in Admin &gt; Bookings before quoting the customer</td>
-        </tr>
-      </table>
-
-      <div style="text-align: center; border-top: 1px solid #eee; padding-top: 20px;">
-        <a href="${adminPanelLink}" style="display: inline-block; background-color: #C9A84C; color: #0A0A0A; padding: 12px 30px; text-decoration: none; font-weight: bold; border-radius: 8px; font-size: 14px; text-transform: uppercase;">Manage In Admin Portal</a>
-      </div>
-    </div>
-  `;
-
-  // Trigger Email to Admin; return the result so callers can log failures.
-  const emailId = await sendEmail(adminEmail, subject, html, {
-    failureContext: { channel: "admin_email", bookingRef: ref },
+  const mail = leadAlertEmail({
+    leadId: booking.leadId ?? null, category: "Booking", kind: "Website booking", ref, name: booking.customerName, phone: booking.customerPhone, email: booking.customerEmail,
+    pickup: booking.pickupLocation, dropoff: booking.dropoffLocation, tripDate: booking.tripDate, tripTime: booking.tripTime,
+    vehicle: booking.vehicle?.name, passengers: booking.passengers, message: booking.notes,
   });
+  const emailId = await sendEmail(adminEmail, mail.subject, mail.html, { failureContext: { channel: "admin_email", bookingRef: ref } });
   return { email: emailId };
 }
 
@@ -562,6 +525,8 @@ export async function sendBookingCompletedSMS(booking: NotificationBooking) {
 
 export interface NotificationLead {
   id: string;
+  /** lead_inbox id, for the CRM buttons in the alert */
+  leadId?: string | null;
   origin: string;
   destination: string;
   tripDate?: string | null;
@@ -586,40 +551,12 @@ export interface NotificationLead {
  * sendAdminNotification() above, with the same honest not-a-lie return shape.
  */
 export async function sendLeadNotification(lead: NotificationLead) {
-  const subject = alertSubject("Lead", "Website calculator", `${lead.origin} → ${lead.destination}`);
-  const adminPanelLink = `${siteUrl}/admin`;
-
-  const rows = [
-    `<tr><td style="padding: 8px 0; font-weight: bold; color: #666; width: 120px;">Route:</td><td style="padding: 8px 0; color: #111; font-weight: bold;">${escapeHtml(lead.origin)} → ${escapeHtml(lead.destination)}</td></tr>`,
-    lead.tripDate ? `<tr><td style="padding: 8px 0; font-weight: bold; color: #666;">Date/Time:</td><td style="padding: 8px 0; color: #111;">${escapeHtml(lead.tripDate)}</td></tr>` : "",
-    lead.vehicleType ? `<tr><td style="padding: 8px 0; font-weight: bold; color: #666;">Vehicle:</td><td style="padding: 8px 0; color: #111;">${escapeHtml(lead.vehicleType)}</td></tr>` : "",
-    lead.customerName ? `<tr><td style="padding: 8px 0; font-weight: bold; color: #666;">Name:</td><td style="padding: 8px 0; color: #111;">${escapeHtml(lead.customerName)}</td></tr>` : "",
-    lead.customerPhone ? `<tr><td style="padding: 8px 0; font-weight: bold; color: #666;">Phone:</td><td style="padding: 8px 0; color: #111;"><a href="tel:${encodeURIComponent(lead.customerPhone)}">${escapeHtml(lead.customerPhone)}</a></td></tr>` : "",
-    lead.customerEmail ? `<tr><td style="padding: 8px 0; font-weight: bold; color: #666;">Email:</td><td style="padding: 8px 0; color: #111;"><a href="mailto:${encodeURIComponent(lead.customerEmail)}">${escapeHtml(lead.customerEmail)}</a></td></tr>` : "",
-    lead.tripType ? `<tr><td style="padding: 8px 0; font-weight: bold; color: #666;">Trip type:</td><td style="padding: 8px 0; color: #111;">${escapeHtml(lead.tripType)}</td></tr>` : "",
-    lead.returnDateTime ? `<tr><td style="padding: 8px 0; font-weight: bold; color: #666;">Return:</td><td style="padding: 8px 0; color: #111;">${escapeHtml(lead.returnDateTime)}</td></tr>` : "",
-    lead.hoursNeeded ? `<tr><td style="padding: 8px 0; font-weight: bold; color: #666;">Hours:</td><td style="padding: 8px 0; color: #111;">${escapeHtml(lead.hoursNeeded)}</td></tr>` : "",
-    lead.passengers ? `<tr><td style="padding: 8px 0; font-weight: bold; color: #666;">Passengers:</td><td style="padding: 8px 0; color: #111;">${escapeHtml(lead.passengers)}</td></tr>` : "",
-    lead.luggage ? `<tr><td style="padding: 8px 0; font-weight: bold; color: #666;">Luggage:</td><td style="padding: 8px 0; color: #111;">${escapeHtml(lead.luggage)}</td></tr>` : "",
-    lead.flightNumber ? `<tr><td style="padding: 8px 0; font-weight: bold; color: #666;">Flight:</td><td style="padding: 8px 0; color: #111;">${escapeHtml(lead.flightNumber)}</td></tr>` : "",
-    lead.notes ? `<tr><td style="padding: 8px 0; font-weight: bold; color: #666;">Notes:</td><td style="padding: 8px 0; color: #111;">${escapeHtml(lead.notes)}</td></tr>` : "",
-    `<tr><td style="padding: 8px 0; font-weight: bold; color: #666;">Source:</td><td style="padding: 8px 0; color: #111;">${escapeHtml(lead.source || "website")}</td></tr>`,
-  ].join("");
-
-  const html = `
-    <div style="font-family: sans-serif; padding: 25px; color: #111; max-width: 600px; border: 2px solid #C9A84C; border-radius: 16px; background-color: #fafafa;">
-      <h2 style="color: #C9A84C; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-top: 0;">🔔 New Quote Request (Website Widget)</h2>
-      <p>A visitor requested a quote and was handed off to WhatsApp. Follow up if they haven't messaged yet — they may not finish the chat.</p>
-      <table style="width: 100%; border-collapse: collapse; margin-bottom: 25px;">${rows}</table>
-      <div style="text-align: center; border-top: 1px solid #eee; padding-top: 20px;">
-        <a href="${adminPanelLink}" style="display: inline-block; background-color: #C9A84C; color: #0A0A0A; padding: 12px 30px; text-decoration: none; font-weight: bold; border-radius: 8px; font-size: 14px; text-transform: uppercase;">Open Admin Portal</a>
-      </div>
-    </div>
-  `;
-
-  const emailId = await sendEmail(adminEmail, subject, html, {
-    failureContext: { channel: "lead_admin_email", bookingRef: lead.id },
+  const mail = leadAlertEmail({
+    leadId: lead.leadId ?? null, kind: "Website form", name: lead.customerName, phone: lead.customerPhone, email: lead.customerEmail, pickup: lead.origin, dropoff: lead.destination,
+    tripDate: lead.tripDate, vehicle: lead.vehicleType, passengers: lead.passengers, luggage: lead.luggage,
+    extra: [["Trip type", lead.tripType?.replace(/_/g, " ")], ["Return", lead.returnDateTime], ["Hours", lead.hoursNeeded], ["Flight", lead.flightNumber]], message: lead.notes,
   });
+  const emailId = await sendEmail(adminEmail, mail.subject, mail.html, { failureContext: { channel: "lead_admin_email", bookingRef: lead.id } });
   return { email: emailId };
 }
 

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { LEAD_REF_SQL } from "@/lib/ops/lead-ref";
 import { recordNotificationFailure } from "@/lib/notifications";
 
 // Submit-time capture into the central Lead Inbox (Stage 1, 2026-11-22).
@@ -59,10 +60,10 @@ export async function captureLead(input: CaptureInput): Promise<{ id: string | n
     ].filter(Boolean) as string[];
 
     const rows = await prisma.$queryRawUnsafe<{ id: string }[]>(
-      `INSERT INTO lead_inbox (source, external_key, status, customer_name, customer_phone, customer_email, pickup, dropoff,
+      `INSERT INTO lead_inbox (reference, source, external_key, status, customer_name, customer_phone, customer_email, pickup, dropoff,
                                trip_date, trip_time, trip_type, passengers, luggage, vehicle, language, prior_quote_text,
                                notes, raw_text, quotation_id, missing, received_at)
-       VALUES ($1, $2, 'new', $3, $4, $5, $6, $7, $8::date, $9, $10, $11::int, $12, $13, $14, $15, $16, $17, $18::uuid, $19::text[], COALESCE($20::timestamptz, now()))
+       VALUES (${LEAD_REF_SQL}, $1, $2, 'new', $3, $4, $5, $6, $7, $8::date, $9, $10, $11::int, $12, $13, $14, $15, $16, $17, $18::uuid, $19::text[], COALESCE($20::timestamptz, now()))
        ON CONFLICT (external_key) DO NOTHING
        RETURNING id::text`,
       input.source, input.externalKey, name, phone, email, pickup, dropoff,
@@ -72,7 +73,10 @@ export async function captureLead(input: CaptureInput): Promise<{ id: string | n
       clean(input.notes, 2000), clean(input.rawText, 5000), input.quotationId ?? null, missing,
       input.receivedAt ? input.receivedAt.toISOString() : null,
     );
-    if (!rows.length) return { id: null, duplicateOf: null, created: false }; // already captured
+    if (!rows.length) { // already captured
+      const old = await prisma.$queryRawUnsafe<{ id: string }[]>(`SELECT id::text FROM lead_inbox WHERE external_key = $1`, input.externalKey);
+      return { id: old[0]?.id ?? null, duplicateOf: null, created: false };
+    }
 
     const id = rows[0].id;
     let duplicateOf: string | null = null;

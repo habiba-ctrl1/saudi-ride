@@ -5,18 +5,19 @@ import { usePathname } from "next/navigation";
 import { useCrm } from "@/components/admin/crm/CrmActions";
 import {
   LayoutDashboard, Car, BarChart3, LogOut, Tag, FileText, Receipt, UserCheck, CalendarClock, CalendarDays,
-  Users, DollarSign, Newspaper, BookOpen, Inbox, AlertTriangle, Star, MessageCircle, ClipboardList, Mail, LifeBuoy, Upload, Flame, ChevronDown,
+  Users, DollarSign, Newspaper, BookOpen, Inbox, AlertTriangle, Star, MessageCircle, ClipboardList, Mail, LifeBuoy, Upload, Flame, ChevronDown, Archive,
 } from "lucide-react";
 
 type Item = { name: string; href: string; icon: React.ComponentType<{ className?: string }> };
 
-// The five pages of the daily work are always open. Everything else sits in folded groups — nothing was removed.
+// The pages of the daily work are always open. Everything else sits in folded groups — nothing was removed.
 const DAILY: Item[] = [
   { name: "Today", href: "/admin", icon: LayoutDashboard },
   { name: "Leads", href: "/admin/upcoming", icon: Flame },
   { name: "Ride Desk", href: "/admin/desk", icon: ClipboardList },
   { name: "All bookings", href: "/admin/quotations", icon: FileText },
   { name: "Calendar", href: "/admin/calendar", icon: CalendarDays },
+  { name: "Old rides and leads", href: "/admin/old-rides", icon: Archive },
 ];
 
 const GROUPS: { title: string; tint: string; items: Item[] }[] = [

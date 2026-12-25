@@ -1,6 +1,7 @@
 // Universal Lead Inbox: one row per incoming enquiry, any source. Mirrors website `leads` + `contact_submissions`
 // idempotently (external_key). Status is never advanced by sending a quotation without an explicit action.
 import { prisma } from "@/lib/prisma";
+import { LEAD_REF_SQL } from "@/lib/ops/lead-ref";
 import { normPhone } from "@/lib/ops/quotations";
 
 import type { LeadRow, LeadSource, LeadStatus } from "@/lib/ops/lead-constants";
@@ -25,43 +26,44 @@ export async function logLeadActivity(leadId: string, kind: string, detail: stri
 
 /** Mirror website leads / contact submissions into the inbox. Idempotent; failures are recorded, never thrown. */
 export async function syncWebsiteLeads(): Promise<{ added: number; error?: string }> {
-  try {
-    const a = await prisma.$executeRawUnsafe(
-      `INSERT INTO lead_inbox (source, external_key, status, customer_name, customer_phone, customer_email, pickup, dropoff, trip_date, vehicle, language, prior_quote_text, notes, received_at, missing)
-       SELECT CASE WHEN l.quoted_price IS NOT NULL THEN 'website_quote' ELSE 'website_form' END, 'leads:' || l.id, CASE WHEN l.created_at > now() - interval '14 days' THEN 'new' ELSE 'unreviewed' END,
+  let added = 0;
+  const errors: string[] = [];
+  const run = async (sql: string) => {
+    try { added += Number(await prisma.$executeRawUnsafe(sql)); }
+    catch (e) { const m = e instanceof Error ? e.message : String(e); console.error("syncWebsiteLeads failed:", m); errors.push(m); }
+  };
+  await run(
+      `INSERT INTO lead_inbox (reference, source, external_key, status, customer_name, customer_phone, customer_email, pickup, dropoff, trip_date, vehicle, language, prior_quote_text, notes, received_at, missing)
+       SELECT ${LEAD_REF_SQL}, CASE WHEN l.quoted_price IS NOT NULL THEN 'website_quote' ELSE 'website_form' END, 'leads:' || l.id, CASE WHEN l.created_at > now() - interval '14 days' THEN 'new' ELSE 'unreviewed' END,
               NULLIF(l.customer_name,''), NULLIF(l.customer_phone,''), NULLIF(l.customer_email,''), NULLIF(l.origin,''), NULLIF(l.destination,''),
               CASE WHEN l.trip_date ~ '^\\d{4}-\\d{2}-\\d{2}' THEN left(l.trip_date,10)::date END, NULLIF(l.vehicle_type,''), l.locale,
               CASE WHEN l.quoted_price IS NOT NULL THEN 'Website calculator showed ' || l.currency || ' ' || l.quoted_price::text END,
               'Page: ' || COALESCE(l.page_url,'-') || ' | utm: ' || COALESCE(l.utm_source,'-'), l.created_at,
               ARRAY_REMOVE(ARRAY[CASE WHEN COALESCE(l.customer_name,'')='' THEN 'name' END, CASE WHEN COALESCE(l.customer_phone,'')='' THEN 'phone / WhatsApp' END], NULL)
-       FROM leads l ON CONFLICT (external_key) DO NOTHING`);
-    const b = await prisma.$executeRawUnsafe(
-      `INSERT INTO lead_inbox (source, external_key, status, customer_name, customer_phone, customer_email, notes, raw_text, received_at, missing)
-       SELECT 'contact_form', 'contact:' || c.id, CASE WHEN c.created_at > now() - interval '14 days' THEN 'new' ELSE 'unreviewed' END, c.name, NULLIF(c.phone,''), c.email, 'Service: ' || COALESCE(c.service,'-'), c.message, c.created_at,
+       FROM leads l WHERE NOT EXISTS (SELECT 1 FROM lead_inbox x WHERE x.external_key = 'leads:' || l.id) ON CONFLICT (external_key) DO NOTHING`);
+  await run(
+      `INSERT INTO lead_inbox (reference, source, external_key, status, customer_name, customer_phone, customer_email, notes, raw_text, received_at, missing)
+       SELECT ${LEAD_REF_SQL}, 'contact_form', 'contact:' || c.id, CASE WHEN c.created_at > now() - interval '14 days' THEN 'new' ELSE 'unreviewed' END, c.name, NULLIF(c.phone,''), c.email, 'Service: ' || COALESCE(c.service,'-'), c.message, c.created_at,
               ARRAY['pickup','drop-off','date']
-       FROM contact_submissions c ON CONFLICT (external_key) DO NOTHING`);
+       FROM contact_submissions c WHERE NOT EXISTS (SELECT 1 FROM lead_inbox x WHERE x.external_key = 'contact:' || c.id) ON CONFLICT (external_key) DO NOTHING`);
     // Safety net for submit-time capture (lib/ops/lead-capture.ts, live from 2026-11-22): quote requests and /book
     // bookings submitted from that date that are somehow missing from the inbox are added here. Older rows are not
     // imported (they were already handled on the Quotes & Bookings / Bookings pages).
-    const c = await prisma.$executeRawUnsafe(
-      `INSERT INTO lead_inbox (source, external_key, status, customer_name, customer_phone, customer_email, pickup, dropoff, trip_date, trip_time, passengers, quotation_id, notes, received_at)
-       SELECT 'website_request', 'quotation:' || q.id, 'new', q.customer_name, q.customer_phone, q.customer_email, q.pickup_location, q.drop_location,
+  await run(
+      `INSERT INTO lead_inbox (reference, source, external_key, status, customer_name, customer_phone, customer_email, pickup, dropoff, trip_date, trip_time, passengers, quotation_id, notes, received_at)
+       SELECT ${LEAD_REF_SQL}, 'website_request', 'quotation:' || q.id, 'new', q.customer_name, q.customer_phone, q.customer_email, q.pickup_location, q.drop_location,
               q.trip_date, q.trip_time::text, q.passengers_count, q.id, 'Quote request ' || COALESCE(q.quote_reference,'') || ' (added by sync)', q.created_at
        FROM quotations q WHERE q.source = 'website' AND COALESCE(q.is_test,false) = false AND q.created_at >= '2026-11-22'
           AND NOT EXISTS (SELECT 1 FROM lead_inbox x WHERE x.quotation_id = q.id)
        ON CONFLICT (external_key) DO NOTHING`);
-    const d = await prisma.$executeRawUnsafe(
-      `INSERT INTO lead_inbox (source, external_key, status, customer_name, customer_phone, customer_email, pickup, dropoff, trip_date, passengers, notes, received_at)
-       SELECT 'website_booking', 'booking:' || b.id, 'new', b."customerName", b."customerPhone", b."customerEmail", b."pickupLocation", b."dropoffLocation",
+  await run(
+      `INSERT INTO lead_inbox (reference, source, external_key, status, customer_name, customer_phone, customer_email, pickup, dropoff, trip_date, passengers, notes, received_at)
+       SELECT ${LEAD_REF_SQL}, 'website_booking', 'booking:' || b.id, 'new', b."customerName", b."customerPhone", b."customerEmail", b."pickupLocation", b."dropoffLocation",
               b."pickupDateTime"::date, b.passengers, '/book request ' || b."bookingRef" || ' (added by sync)', b."createdAt"
        FROM "Booking" b WHERE COALESCE(b."isTest",false) = false AND b."createdAt" >= '2026-11-22'
+          AND NOT EXISTS (SELECT 1 FROM lead_inbox x WHERE x.external_key = 'booking:' || b.id)
        ON CONFLICT (external_key) DO NOTHING`);
-    return { added: Number(a) + Number(b) + Number(c) + Number(d) };
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    console.error("syncWebsiteLeads failed:", msg);
-    return { added: 0, error: msg };
-  }
+  return errors.length ? { added, error: errors[0] } : { added };
 }
 
 export type LeadFilter = { status?: string; source?: string; q?: string; page?: number; pageSize?: number; quotedOnly?: boolean };
@@ -151,9 +153,9 @@ export async function createLead(input: NewLeadInput, actor: string): Promise<{ 
   const missing = REQUIRED.filter(([k]) => i[k] == null).map(([, l]) => l);
   const phone = i.customer_phone ? normPhone(i.customer_phone) : null;
   const rows = await prisma.$queryRawUnsafe<{ id: string; reference: string }[]>(
-    `INSERT INTO lead_inbox (source, status, customer_name, customer_phone, customer_email, language, pickup, dropoff, trip_date, trip_time, trip_type, passengers, luggage,
+    `INSERT INTO lead_inbox (reference, source, status, customer_name, customer_phone, customer_email, language, pickup, dropoff, trip_date, trip_time, trip_type, passengers, luggage,
         vehicle, budget_text, prior_quote_text, preferences, notes, raw_text, missing, group_key, client_id)
-     VALUES ($1,'new',$2,$3,$4,$5,$6,$7,$8::date,$9,$10,$11::int,$12,$13,$14,$15,$16,$17,$18,$19::text[],$20,
+     VALUES (${LEAD_REF_SQL},$1,'new',$2,$3,$4,$5,$6,$7,$8::date,$9,$10,$11::int,$12,$13,$14,$15,$16,$17,$18,$19::text[],$20,
         (SELECT id FROM clients WHERE phone = $3 LIMIT 1))
      RETURNING id::text, reference`,
     source, i.customer_name, phone, i.customer_email, i.language, i.pickup, i.dropoff, i.trip_date, i.trip_time, i.trip_type,

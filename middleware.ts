@@ -37,7 +37,8 @@ export async function middleware(request: NextRequest) {
 
       const loginUrl = isAdminRoute ? '/admin/login' : isVendorRoute ? '/vendor/login' : isSupplierRoute ? '/supplier/login' : '/login';
       const url = new URL(loginUrl, request.url);
-      url.searchParams.set('callbackUrl', encodeURI(request.url));
+      // Path only: behind the Hostinger proxy request.url carries an internal host.
+      url.searchParams.set('callbackUrl', pathname + request.nextUrl.search);
       return NextResponse.redirect(url);
     }
 

@@ -2,6 +2,7 @@
 // Read-only. Leads come from the Upcoming board, everything else from quotations. Times are Riyadh time.
 import { prisma } from "@/lib/prisma";
 import { getMissed, getUpcoming, ksaToday, type UpcomingLead } from "@/lib/ops/upcoming";
+import { ACTIVE_DAYS } from "@/lib/ops/active-window";
 import { nextStep } from "@/lib/ops/lead-heat";
 import { guessLang } from "@/lib/ops/upcoming-message";
 import { isHotLead, type QueueItem, type QueueKind, type WorkQueue } from "@/lib/ops/queue-shared";
@@ -23,16 +24,16 @@ async function rideRows(today: string): Promise<QRow[]> {
   return prisma.$queryRawUnsafe<QRow[]>(
     `WITH x AS (
        SELECT q.*, (now() AT TIME ZONE 'Asia/Riyadh') AS ksa,
-              CASE WHEN q.trip_type = 'multi_day' AND q.return_date IS NOT NULL THEN q.return_date ELSE q.trip_date END AS end_date
+              GREATEST(q.trip_date, q.return_date) AS end_date
          FROM quotations q
         WHERE NOT COALESCE(q.is_test,false) AND q.status::text IN ('new','quoted','confirmed','assigned','completed')
           AND q.trip_date >= $1::date - 60
      ), k AS (
        SELECT x.*, CASE
-         WHEN status::text IN ('confirmed','assigned') AND (end_date < $1::date
+         WHEN status::text IN ('confirmed','assigned') AND end_date >= $1::date - ${ACTIVE_DAYS} AND (end_date < $1::date
               OR (end_date = $1::date AND ksa > end_date + COALESCE(trip_time, time '16:00') + interval '2 hours')) THEN 'ride_done'
-         WHEN status::text = 'completed' AND receipt_sent_at IS NULL AND trip_date >= $1::date - 14 AND COALESCE(actual_amount_paid, 1) > 0 THEN 'receipt'
-         WHEN status::text IN ('new','quoted','confirmed','assigned') AND quoted_price IS NOT NULL AND sent_at IS NULL AND end_date >= $1::date THEN 'pdf'
+         WHEN status::text = 'completed' AND receipt_sent_at IS NULL AND trip_date >= $1::date - ${ACTIVE_DAYS} AND COALESCE(actual_amount_paid, 1) > 0 THEN 'receipt'
+         WHEN status::text IN ('new','quoted','confirmed','assigned') AND quoted_price IS NOT NULL AND sent_at IS NULL AND trip_date >= $1::date THEN 'pdf'
          WHEN status::text IN ('confirmed','assigned') AND partner_id IS NULL AND driver_name IS NULL AND assigned_driver_id IS NULL
               AND trip_date BETWEEN $1::date AND $1::date + 3 THEN 'driver'
          WHEN status::text IN ('new','quoted') AND quote_stage IN ('sent','follow_up') AND trip_date >= $1::date

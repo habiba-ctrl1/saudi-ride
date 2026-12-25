@@ -4,6 +4,7 @@
 // Built on the existing quotation / payment / comms functions — nothing here bypasses their audit trails.
 import { prisma } from "@/lib/prisma";
 import { createManualQuotation, updateQuotationStatus, type LeadSource, type TripType } from "@/lib/supabase/quotations";
+import { ACTIVE_DAYS } from "@/lib/ops/active-window";
 import { recordPayment } from "@/lib/ops/payments";
 import { sendOpsEmail } from "@/lib/ops/comms";
 import { logLeadActivity } from "@/lib/ops/leads";
@@ -19,6 +20,7 @@ export type DeskCard = {
   pickup: string;
   dropoff: string;
   trip_date: string | null;
+  end_date: string | null; // return date when there is one
   trip_time: string | null;
   price: number | null;
   currency: string;
@@ -32,10 +34,7 @@ export type DeskCard = {
   created_at: string;
 };
 
-/** A completed ride whose books are not closed yet (driver or driver cost missing). */
-export type FinishRow = DeskCard & { paid: number | null; driver_name: string | null; partner_id: string | null; driver_cost: number | null };
-
-export type DeskBoard = { quoted: DeskCard[]; upcoming: DeskCard[]; toComplete: DeskCard[]; done: DeskCard[]; toFinish: FinishRow[] };
+export type DeskBoard = { quoted: DeskCard[]; upcoming: DeskCard[]; toComplete: DeskCard[]; done: DeskCard[]; oldCount: number };
 
 /** The template (payment / included / not included / terms) of the most recent real quotation that has one.
  *  New quotations start from it, so every quote looks like the last one the owner sent. */
@@ -65,7 +64,7 @@ export async function getLeadDraft(id: string): Promise<LeadDraft | null> {
 }
 
 const COLS = `id::text, quote_reference AS ref, customer_name AS name, customer_phone AS phone, customer_email AS email,
-  pickup_location AS pickup, drop_location AS dropoff, trip_date::text, to_char(trip_time,'HH24:MI') AS trip_time,
+  pickup_location AS pickup, drop_location AS dropoff, trip_date::text, GREATEST(trip_date, return_date)::text AS end_date, to_char(trip_time,'HH24:MI') AS trip_time,
   quoted_price::float AS price, COALESCE(currency,'SAR') AS currency, status::text, source::text, sent_at::text, sent_via::text,
   receipt_sent_at::text, review_invited_at::text, payment_status::text, created_at::text`;
 
@@ -74,30 +73,26 @@ const ksaToday = () => new Date(Date.now() + 3 * 3600 * 1000).toISOString().slic
 
 export async function getBoard(): Promise<DeskBoard> {
   const today = ksaToday();
-  const [open, done, toFinish] = await Promise.all([
-    prisma.$queryRawUnsafe<DeskCard[]>(
-      `SELECT ${COLS} FROM quotations
-        WHERE NOT is_test AND status IN ('new','quoted','confirmed','assigned')
-        ORDER BY trip_date NULLS LAST, trip_time NULLS LAST LIMIT 300`),
-    prisma.$queryRawUnsafe<DeskCard[]>(
-      `SELECT ${COLS} FROM quotations WHERE NOT is_test AND status = 'completed'
-        ORDER BY trip_date DESC NULLS LAST LIMIT 12`),
-    prisma.$queryRawUnsafe<FinishRow[]>(
-      `SELECT ${COLS}, actual_amount_paid::float AS paid, driver_name, partner_id::text, driver_cost::float
-         FROM quotations
-        WHERE NOT is_test AND status = 'completed'
-          AND (driver_cost IS NULL OR (partner_id IS NULL AND driver_name IS NULL))
-        ORDER BY trip_date DESC NULLS LAST LIMIT 60`),
-  ]);
-  const quoted = open.filter((c) => c.status === "new" || c.status === "quoted");
+  // Only what is still active. Everything older is on /admin/old-rides.
+  const from = new Date(Date.parse(today) - ACTIVE_DAYS * 86400000).toISOString().slice(0, 10);
+  const all = await prisma.$queryRawUnsafe<DeskCard[]>(
+    `SELECT ${COLS} FROM quotations
+      WHERE NOT is_test AND status IN ('new','quoted','confirmed','assigned')
+      ORDER BY trip_date NULLS LAST, trip_time NULLS LAST LIMIT 400`);
+  const done = await prisma.$queryRawUnsafe<DeskCard[]>(
+    `SELECT ${COLS} FROM quotations WHERE NOT is_test AND status = 'completed' AND trip_date >= $1::date
+      ORDER BY trip_date DESC NULLS LAST LIMIT 12`, from);
+  const isQuote = (c: DeskCard) => c.status === "new" || c.status === "quoted";
+  const open = all.filter((c) => !c.trip_date || (isQuote(c) ? c.trip_date : c.end_date ?? c.trip_date).slice(0, 10) >= (isQuote(c) ? today : from));
+  const quoted = open.filter(isQuote);
   const booked = open.filter((c) => c.status === "confirmed" || c.status === "assigned");
   return {
     quoted,
     // A booked ride whose date has arrived needs the owner's "Ride completed" click.
-    upcoming: booked.filter((c) => !c.trip_date || c.trip_date.slice(0, 10) > today),
-    toComplete: booked.filter((c) => c.trip_date && c.trip_date.slice(0, 10) <= today),
+    upcoming: booked.filter((c) => !c.end_date || c.end_date.slice(0, 10) > today),
+    toComplete: booked.filter((c) => c.end_date && c.end_date.slice(0, 10) <= today),
     done,
-    toFinish,
+    oldCount: all.length - open.length,
   };
 }
 

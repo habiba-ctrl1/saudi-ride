@@ -7,7 +7,7 @@ import {
   ClipboardPaste, FileText, Send, CheckCircle2, Flag, Loader2, Mail, Globe, ExternalLink, AlertTriangle, Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
-import type { DeskBoard, DeskCard, FinishRow, LeadDraft } from "@/lib/ops/desk";
+import type { DeskBoard, DeskCard, LeadDraft } from "@/lib/ops/desk";
 import { vehicleKey } from "@/lib/ops/upcoming-message";
 import { WaBiz, WaBizIcon } from "@/components/admin/crm/WaBiz";
 import { CityThumb } from "@/components/admin/crm/visuals";
@@ -16,25 +16,7 @@ import type { QuoteTemplate } from "@/lib/ops/quote-template";
 import type { LookupResult } from "@/lib/pricing/lookup";
 import { QuoteTemplateEditor } from "@/components/admin/QuoteTemplateEditor";
 
-type Driver = { id: string; name: string; phone: string | null; kind: "main" | "local"; default_share_pct: number };
 type LastTemplate = { ref: string; template: Partial<QuoteTemplate> } | null;
-
-async function postJson(url: string, method: string, body: unknown) {
-  const r = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || `Request failed (${r.status})`);
-  return j;
-}
-
-function DriverSelect({ drivers, value, onChange }: { drivers: Driver[]; value: string; onChange: (v: string) => void }) {
-  return (
-    <select className={field} value={value} onChange={(e) => onChange(e.target.value)}>
-      <option value="">— choose driver —</option>
-      <optgroup label="Main drivers">{drivers.filter((d) => d.kind === "main").map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</optgroup>
-      <optgroup label="Local drivers">{drivers.filter((d) => d.kind === "local").map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</optgroup>
-    </select>
-  );
-}
 
 // ── styles (same light/emerald system as the rest of the admin) ──────────────────────────────
 const btn = "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:opacity-40";
@@ -330,40 +312,12 @@ function Column({ title, hint, tone, items, render }: { title: string; hint: str
   );
 }
 
-/** Completed ride with driver or driver cost missing: fill them in one line and see the profit. */
-function FinishRowForm({ r, drivers, onSaved }: { r: FinishRow; drivers: Driver[]; onSaved: (msg: string) => void }) {
-  const [driver, setDriver] = useState(r.partner_id ?? "");
-  const [cost, setCost] = useState(r.driver_cost != null ? String(r.driver_cost) : "");
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
-  const paid = r.paid;
-  const profit = paid != null && cost !== "" ? paid - Number(cost) : null;
-  async function save() {
-    setBusy(true); setErr("");
-    try {
-      await postJson(`/api/admin/quotations/${r.id}/finance`, "PATCH", { ...(driver && driver !== r.partner_id ? { partner_id: driver } : {}), ...(cost !== "" ? { driver_cost: Number(cost) } : {}) });
-      onSaved(`${r.name}: saved.${profit != null ? ` Profit ${r.currency} ${profit.toLocaleString("en-US")}.` : ""}`);
-    } catch (e) { setErr(e instanceof Error ? e.message : "Failed"); } finally { setBusy(false); }
-  }
-  return (
-    <tr className="border-t border-slate-100 align-top">
-      <td className="p-2 whitespace-nowrap text-xs"><div className="font-semibold text-slate-900">{day(r.trip_date)}</div><div className="text-slate-400">{r.ref}</div></td>
-      <td className="p-2 text-xs"><Link className="font-semibold text-slate-900 hover:text-emerald-700" href={`/admin/quotations/${r.id}`}>{r.name}</Link><div className="text-slate-500">{r.pickup} → {r.dropoff}</div></td>
-      <td className="p-2 whitespace-nowrap text-xs">{paid != null ? money(paid, r.currency) : <span className="text-amber-700">not recorded</span>}</td>
-      <td className="p-2 min-w-[11rem]">{r.partner_id || !r.driver_name ? <DriverSelect drivers={drivers} value={driver} onChange={setDriver} /> : <span className="text-xs text-slate-700">{r.driver_name}</span>}</td>
-      <td className="p-2 w-28"><input className={field} type="number" min={0} placeholder="cost" value={cost} onChange={(e) => setCost(e.target.value)} /></td>
-      <td className={`p-2 whitespace-nowrap text-xs font-bold ${profit == null ? "text-slate-400" : profit < 0 ? "text-rose-600" : "text-emerald-700"}`}>{profit == null ? "—" : `${r.currency} ${profit.toLocaleString("en-US")}`}</td>
-      <td className="p-2"><button className={`${primary} min-h-9 px-3 text-xs`} disabled={busy || (!driver && cost === "")} onClick={save}>{busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Save"}</button>{err && <div className="mt-1 text-xs text-rose-600">{err}</div>}</td>
-    </tr>
-  );
-}
-
 const cardDoc = (c: DeskCard): CrmDoc => ({
   id: c.id, ref: c.ref, name: c.name, phone: c.phone, email: c.email, price: c.price, currency: c.currency, route: `${c.pickup} → ${c.dropoff}`,
   sent_at: c.sent_at, sent_via: c.sent_via, completed: c.status === "completed", receipt_sent_at: c.receipt_sent_at, invited: !!c.review_invited_at, confirmed: c.status === "confirmed" || c.status === "assigned",
 });
 
-export default function DeskClient({ board, drivers, lastTemplate, lead }: { board: DeskBoard; drivers: Driver[]; lastTemplate: LastTemplate; lead: LeadDraft | null }) {
+export default function DeskClient({ board, lastTemplate, lead }: { board: DeskBoard; lastTemplate: LastTemplate; lead: LeadDraft | null }) {
   const router = useRouter();
   const { openPdf, openReceipt, celebrate, refresh } = useCrm();
   const [busy, setBusy] = useState<string | null>(null);
@@ -429,21 +383,10 @@ export default function DeskClient({ board, drivers, lastTemplate, lead }: { boa
         )} />
       </div>
 
-      {board.toFinish.length > 0 && (
-        <section className="rounded-2xl border border-amber-200 bg-white p-4 shadow-sm">
-          <h3 className="text-sm font-bold text-slate-900">Finish past rides <span className="ml-1 rounded-full bg-amber-100 px-2 text-xs text-amber-800">{board.toFinish.length}</span></h3>
-          <p className="mb-3 text-xs text-slate-500">These rides are completed but the driver or the driver cost is missing, so the profit is unknown. Choose the driver, type what you paid them, press Save.</p>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="text-xs uppercase tracking-wider text-slate-400"><tr><th className="p-2">Date</th><th className="p-2">Client / route</th><th className="p-2">Customer paid</th><th className="p-2">Driver</th><th className="p-2">Driver cost</th><th className="p-2">Profit</th><th className="p-2" /></tr></thead>
-              <tbody>{board.toFinish.map((r) => <FinishRowForm key={r.id} r={r} drivers={drivers} onSaved={(m) => { toast.success(m); router.refresh(); void refresh(); }} />)}</tbody>
-            </table>
-          </div>
-        </section>
-      )}
+      {board.oldCount > 0 && <p className="text-sm text-slate-600">{board.oldCount} older quotations are waiting for a yes or no in <Link href="/admin/old-rides" className="font-semibold text-emerald-700 underline">Old rides and leads</Link>. They are not shown here.</p>}
 
       <section>
-        <h3 className="mb-2 text-sm font-bold text-slate-900">Recently completed</h3>
+        <h3 className="mb-2 text-sm font-bold text-slate-900">Completed in the last 2 weeks</h3>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {board.done.map((c) => (
             <div key={c.id} className="flex flex-col rounded-xl border border-slate-200 bg-white p-3 text-xs shadow-sm">
@@ -454,7 +397,7 @@ export default function DeskClient({ board, drivers, lastTemplate, lead }: { boa
             </div>
           ))}
         </div>
-        <p className="mt-3 text-xs text-slate-400">Click a name to open the full booking. <Link href="/admin/quotations" className="inline-flex items-center gap-1 underline">All bookings <ExternalLink className="h-3 w-3" /></Link></p>
+        <p className="mt-3 text-xs text-slate-400">Click a name to open the full booking. <Link href="/admin/quotations" className="inline-flex items-center gap-1 underline">All bookings <ExternalLink className="h-3 w-3" /></Link> Older rides, driver costs and profit: <Link href="/admin/old-rides?tab=done" className="underline">Old rides</Link></p>
       </section>
     </div>
   );

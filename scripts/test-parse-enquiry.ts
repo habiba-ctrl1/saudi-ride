@@ -60,3 +60,29 @@ import { heatOf, nextStep } from "../lib/ops/lead-heat";
   ok(nextStep({ ...b, stage: "sent", sent_at: null }, "2026-12-25", now).step === "follow", "sent, time unknown");
   console.log("OK: heat and next step");
 }
+
+// Price lines inside a hand-edited message, lanes, and the owner's alert email
+import { buildQuoteMessage, priceLines, swapPriceLines } from "../lib/ops/upcoming-message";
+import { laneOf } from "../lib/ops/lead-heat";
+import { leadAlertEmail } from "../lib/email/lead-alert";
+{
+  const lead = { customer_name: "Ahmed", pickup: "Riyadh", dropoff: "Doha", trip_date: "2026-12-26", trip_time: "09:00", trip_type: null, passengers: 3, luggage: null, missing: [] };
+  for (const lang of ["en", "ar"] as const) {
+    const a = [{ label: "Sedan", price: 1500 }], b = [{ label: "SUV", price: 2100 }];
+    const own = buildQuoteMessage(lead, a, "SAR", lang) + "\nMy own line";
+    const next = swapPriceLines(own, priceLines(a, "SAR", lang), priceLines(b, "SAR", lang));
+    assert.ok(next.includes("2,100") && !next.includes("1,500") && next.includes("My own line"), `${lang} price swap`);
+    assert.ok(swapPriceLines(buildQuoteMessage(lead, [], "SAR", lang) + "\nx", priceLines([], "SAR", lang), priceLines(a, "SAR", lang)).includes("1,500"), `${lang} first price`);
+  }
+  const now = Date.parse("2026-12-25T09:00:00Z");
+  assert.equal(laneOf({ stage: "pending", hot: null, days_left: 1 }, "2026-12-25", now), "hot");
+  assert.equal(laneOf({ stage: "confirmed", hot: null, days_left: 1 }, "2026-12-25", now), "booked");
+  assert.equal(laneOf({ stage: "sent", hot: null, days_left: 1, sent_at: null }, "2026-12-25", now), "follow");
+  const id = "11111111-1111-4111-8111-111111111111";
+  const m = leadAlertEmail({ leadId: id, kind: "Quote form", name: "A <b>", phone: "+966 55 123 4567", pickup: "Riyadh", dropoff: "Doha", tripDate: "2026-12-26", tripTime: "09:00:00" }, "2026-12-25");
+  assert.ok(m.subject.startsWith("[TSA] Lead · HOT TOMORROW · "), m.subject);
+  assert.ok(m.html.includes(`https://taxisaudiarabia.com/admin/send/${id}`) && m.html.includes(`https://taxisaudiarabia.com/admin/leads/${id}`) && m.html.includes("A &lt;b&gt;") && m.html.includes("at 09:00<"), "alert buttons");
+  const f = leadAlertEmail({ leadId: null, kind: "Website form", phone: "+966551234567", tripDate: "2027-02-01" }, "2026-12-25");
+  assert.ok(!f.subject.includes("HOT") && f.html.includes("https://wa.me/966551234567"), "fallback");
+  console.log("OK: price swap, lanes, alert email");
+}

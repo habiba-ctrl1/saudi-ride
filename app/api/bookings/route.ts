@@ -154,7 +154,7 @@ export async function POST(request: Request) {
     });
 
     // Central Lead Inbox at submit time (never throws; idempotent on the booking id).
-    await captureLead({
+    const captured = await captureLead({
       source: "website_booking", externalKey: `booking:${booking.id}`,
       name: booking.customerName, phone: booking.customerPhone, email: booking.customerEmail,
       pickup: booking.pickupLocation, dropoff: booking.dropoffLocation,
@@ -167,6 +167,10 @@ export async function POST(request: Request) {
     // that fails is logged to notification_failures, never silently dropped.
     // We report the true per-channel result — never a fake "sent".
     const notified = await notifyNewBooking({
+      leadId: captured.id,
+      tripDate: String(finalDateTime).slice(0, 10),
+      tripTime: /T(\d{2}:\d{2})/.exec(String(finalDateTime))?.[1] ?? null,
+      notes: [booking.flightNumber && `Flight ${booking.flightNumber}`, booking.notes].filter(Boolean).join("\n") || null,
       bookingRef: booking.bookingRef,
       customerName: booking.customerName,
       customerPhone: booking.customerPhone,

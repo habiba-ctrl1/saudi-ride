@@ -186,7 +186,7 @@ export async function markPriceSent(leadId: string, input: { options: PriceOptio
   }
 }
 
-export const SIMPLE_ACTIONS = ["lost", "info_asked", "nudged", "reopen", "contacted", "hot", "unhot", "regret_sent", "missed_closed", "email_seen", "remind", "price_given"] as const;
+export const SIMPLE_ACTIONS = ["lost", "info_asked", "nudged", "reopen", "contacted", "hot", "unhot", "regret_sent", "missed_closed", "email_seen", "remind", "price_given", "price_undo"] as const;
 export type SimpleAction = (typeof SIMPLE_ACTIONS)[number];
 
 export async function markLeadSimple(leadId: string, action: SimpleAction, actor: string, note?: string) {
@@ -196,6 +196,21 @@ export async function markLeadSimple(leadId: string, action: SimpleAction, actor
   }
   if (action === "remind") {
     await logLeadActivity(leadId, "remind", new Date(Date.now() + 27 * 3600 * 1000).toISOString().slice(0, 10), actor); // tomorrow, Riyadh date
+    return;
+  }
+  if (action === "price_undo") {
+    // "I did not send it": keep the note as history under another name, so the lead asks for a price again.
+    const undone = await prisma.$queryRawUnsafe<{ id: string }[]>(
+      `UPDATE lead_activity SET kind = 'price_undone' WHERE id = (SELECT id FROM lead_activity WHERE lead_id = $1::uuid AND kind = 'price_sent' ORDER BY created_at DESC LIMIT 1)
+         AND created_at > now() - interval '1 day' RETURNING id::text`, leadId);
+    if (!undone.length) throw new Error("There is no price from today to take back");
+    const before = await prisma.$queryRawUnsafe<{ n: number }[]>(`SELECT count(*)::int n FROM lead_activity WHERE lead_id = $1::uuid AND kind = 'price_sent'`, leadId);
+    if (!before[0]?.n) {
+      await prisma.$executeRawUnsafe(`UPDATE lead_inbox SET status = 'new', prior_quote_text = CASE WHEN prior_quote_text LIKE 'Sent on WhatsApp %' THEN NULL ELSE prior_quote_text END, updated_at = now() WHERE id = $1::uuid AND status = 'quotation_sent'`, leadId);
+      // The reminder row made together with that price.
+      await prisma.$executeRawUnsafe(`DELETE FROM quote_followups WHERE source_lead_id = $1 AND status = 'quoted' AND followup_count = 0 AND created_at > now() - interval '1 day'`, leadId);
+    }
+    await logLeadActivity(leadId, "note", "Price was not sent after all", actor);
     return;
   }
   if (action === "price_given") {
@@ -230,6 +245,28 @@ export async function markLeadSimple(leadId: string, action: SimpleAction, actor
     await prisma.$executeRawUnsafe(`UPDATE lead_inbox SET status = 'new', updated_at = now() WHERE id = $1::uuid`, leadId);
   }
   await logLeadActivity(leadId, action === "lost" ? "status_changed" : action, note ?? (action === "lost" ? "Marked not interested from Upcoming board" : null), actor);
+}
+
+export type SendLeadRow = {
+  id: string; reference: string; status: string; customer_name: string | null; customer_phone: string | null; customer_email: string | null; language: string | null; pickup: string | null; dropoff: string | null;
+  trip_date: string | null; trip_time: string | null; trip_type: string | null; passengers: number | null; luggage: string | null; vehicle: string | null; notes: string | null; raw_text: string | null; missing: string[];
+  days_left: number | null; sent_detail: string | null; sent_at: string | null; q_ref: string | null; q_price: number | null; q_currency: string | null; booked: boolean;
+};
+/** One lead for the send page (/admin/send/:id), with the last price this person already got. */
+export async function getSendLead(id: string): Promise<(SendLeadRow & { price_line: string | null }) | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const r = (await prisma.$queryRawUnsafe<SendLeadRow[]>(
+    `SELECT l.id::text, l.reference, l.status, l.customer_name, l.customer_phone, l.customer_email, l.language, l.pickup, l.dropoff, l.trip_date::text, l.trip_time, l.trip_type, l.passengers, l.luggage, l.vehicle,
+            l.notes, l.raw_text, l.missing, (l.trip_date - $2::date)::int AS days_left, ps.detail AS sent_detail, ps.created_at AS sent_at,
+            q.quote_reference AS q_ref, q.quoted_price::float AS q_price, q.currency AS q_currency, (l.status IN ('confirmed','converted') OR COALESCE(q.status::text IN ('confirmed','assigned','completed'), false)) AS booked
+       FROM lead_inbox l
+       LEFT JOIN LATERAL (SELECT a.detail, a.created_at::text FROM lead_activity a WHERE a.lead_id = l.id AND a.kind = 'price_sent' ORDER BY a.created_at DESC LIMIT 1) ps ON true
+       LEFT JOIN LATERAL (SELECT q2.* FROM quotations q2 WHERE (q2.id = l.quotation_id OR ${PKEY("q2.customer_phone")} = ${PKEY("l.customer_phone")}) AND NOT COALESCE(q2.is_test,false)
+            AND q2.status::text <> 'cancelled' AND q2.quoted_price IS NOT NULL AND q2.trip_date >= $2::date - 1 ORDER BY (q2.id = l.quotation_id) DESC NULLS LAST, q2.created_at DESC LIMIT 1) q ON true
+      WHERE l.id = $1::uuid`, id, ksaToday()))[0];
+  if (!r) return null;
+  const line = priceLine({ sent_detail: r.sent_detail, m_quote_price: r.q_price, m_quote_currency: r.q_currency, m_quote_ref: r.q_ref, m_fu_price: null, prior_quote_text: null });
+  return { ...r, price_line: line ?? (r.sent_at || ["quotation_sent", "follow_up"].includes(r.status) ? "" : null) };
 }
 
 // ── Missed leads: the trip date passed and no price was ever sent ───────────────────────────────

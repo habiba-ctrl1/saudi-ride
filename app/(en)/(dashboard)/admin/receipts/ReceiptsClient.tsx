@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, FileText, Loader2, Mail, MessageCircle, Star, XCircle } from "lucide-react";
 import type { ReceiptRow } from "@/lib/ops/receipts";
+import { ACTIVE_DAYS } from "@/lib/ops/active-window";
 import { waLink } from "@/lib/ops/wa-text";
 
 const money = (n: number | null, cur = "SAR") => (n == null ? "—" : `${cur} ${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`);
@@ -21,10 +22,13 @@ export function ReceiptsClient({ ready, issued, tab, reviewUrl }: { ready: Recei
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [q, setQ] = useState("");
 
-  const isSent = (r: ReceiptRow) => r.email_status === "sent" || !!r.wa_sent_at;
+  const isSent = (r: ReceiptRow) => r.email_status === "sent" || !!r.wa_sent_at || !!r.receipt_sent_at;
   const all = [...ready, ...issued];
   const sentRows = all.filter(isSent);
-  const toSend = all.filter((r) => !isSent(r));
+  // Rides older than two weeks are history: no receipt is asked for them. They stay under "All paid rides".
+  const from = new Date(Date.now() + 3 * 3600_000 - ACTIVE_DAYS * 86400000).toISOString().slice(0, 10);
+  const toSend = all.filter((r) => !isSent(r) && r.trip_date.slice(0, 10) >= from);
+  const older = all.length - sentRows.length - toSend.length;
   const rows = (tab === "tosend" ? toSend : tab === "sent" ? sentRows : all).filter((r) => {
     const s = q.trim().toLowerCase();
     return !s || [r.customer_name, r.quote_reference, r.number ?? "", r.customer_phone].some((v) => v.toLowerCase().includes(s));
@@ -84,7 +88,7 @@ This only updates the status here. Nothing is sent to any customer.`)) return;
           ["Paid rides", all.length, "text-slate-900"],
           ["Receipt already sent", sentRows.length, "text-emerald-700"],
           ["Receipt not sent yet", toSend.length, toSend.length ? "text-amber-600" : "text-slate-900"],
-          ["Receipt not saved in system", ready.length, ready.length ? "text-amber-600" : "text-slate-900"],
+          ["Old rides, nothing to do", older, "text-slate-500"],
         ].map(([k, v, c]) => (
           <div key={k as string} className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
             <div className={`text-2xl font-bold ${c}`}>{v}</div>
@@ -126,7 +130,7 @@ This only updates the status here. Nothing is sent to any customer.`)) return;
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        {rows.length === 0 && <p className="p-12 text-center text-sm text-slate-400">{tab === "tosend" ? "Every paid ride already has its receipt sent." : "Nothing here."}</p>}
+        {rows.length === 0 && <p className="p-12 text-center text-sm text-slate-400">{tab === "tosend" ? "No receipt is waiting. Rides older than 2 weeks are not asked for." : "Nothing here."}</p>}
         <ul className="divide-y divide-slate-100">
           {rows.map((r) => (
             <li key={`${r.quotation_id}-${r.doc_id ?? "x"}`} className={`flex flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4 hover:bg-slate-50 ${sel.has(r.quotation_id) ? "bg-emerald-50/60" : ""}`}>

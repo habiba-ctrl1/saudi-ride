@@ -145,7 +145,7 @@ export async function getDashboard(pkrRate: number | null): Promise<Dashboard> {
            WHERE NOT is_test AND status IN ('new','quoted') AND quote_stage IN ('sent','follow_up') AND trip_date >= $1::date
              AND COALESCE(followup_at, sent_at) < now() - interval '2 days' ORDER BY COALESCE(followup_at, sent_at)`, today),
     q<A>(`SELECT id::text, quote_reference, customer_name, trip_date::text FROM quotations WHERE NOT is_test AND status IN ('new','quoted','confirmed','assigned') AND trip_date < $1::date
-           AND NOT (trip_type='multi_day' AND return_date >= $1::date) ORDER BY trip_date`, today),
+           AND COALESCE(return_date, trip_date) < $1::date ORDER BY trip_date`, today),
     q<A>(`SELECT id::text, quote_reference, customer_name, trip_date::text FROM quotations WHERE NOT is_test AND status='completed' AND financial_status<>'confirmed' ORDER BY trip_date`),
     q<A>(`SELECT id::text, quote_reference, customer_name, trip_date::text FROM quotations WHERE NOT is_test AND status='completed' AND payment_status<>'paid' AND NOT (actual_amount_paid = 0 AND financial_status='confirmed') ORDER BY trip_date`),
     q<A>(`SELECT id::text, quote_reference, customer_name, trip_date::text FROM quotations x WHERE NOT is_test AND status='completed' AND payment_status='paid'

@@ -51,7 +51,7 @@ export function QueueButtons({ i, onDone, onLeave }: { i: QueueItem; onDone: (ke
   const wa = i.phone ? <WaBiz phone={i.phone} className={plain}><span className="sr-only sm:not-sr-only">Chat</span></WaBiz> : null;
   switch (i.kind) {
     case "price": return (<>
-      <Link href={`/admin/upcoming?lead=${i.id}`} onClick={onLeave} className={main}><Send className="h-4 w-4" /> Send price</Link>{wa}
+      <Link href={`/admin/send/${i.id}`} onClick={onLeave} className={main}><Send className="h-4 w-4" /> Send price</Link>{wa}
       <button type="button" className={plain} disabled={busy} onClick={() => note(lead, { action: "contacted" }, `${i.name}: marked as contacted`)}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <PhoneCall className="h-4 w-4" />} Contacted</button>
     </>);
     case "reply": return (<>
@@ -132,7 +132,7 @@ export function TodayQueue() {
       {shown.length > 8 && <button type="button" className={`${plain} w-full`} onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show ${shown.length - 8} more`}</button>}
 
       {!!queue?.missed && (
-        <Link href="/admin/upcoming?tab=missed" className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600 shadow-sm hover:border-slate-300">
+        <Link href="/admin/old-rides/leads" className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600 shadow-sm hover:border-slate-300">
           <HeartHandshake className="h-5 w-5 shrink-0 text-violet-600" /><span className="flex-1"><b className="text-slate-900">{queue.missed} missed leads.</b> Their travel date passed without a price. Send a short sorry message, or close them.</span><span className="font-semibold text-emerald-700">Open</span>
         </Link>
       )}

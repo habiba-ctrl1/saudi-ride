@@ -6,6 +6,7 @@
 import { ImapFlow } from "imapflow";
 import { simpleParser } from "mailparser";
 import { prisma } from "@/lib/prisma";
+import { LEAD_REF_SQL } from "@/lib/ops/lead-ref";
 import { logLeadActivity } from "@/lib/ops/leads";
 import { normPhone } from "@/lib/ops/quotations";
 import { parseEnquiry } from "@/lib/ops/parse-enquiry";
@@ -90,8 +91,8 @@ async function save(m: { mid: string; address: string; name: string | null; subj
   }
   // A client with a live quotation or booking but no lead row (made on Ride Desk): open a linked lead so the email is seen.
   const booked = await prisma.$queryRawUnsafe<{ id: string }[]>(
-    `INSERT INTO lead_inbox (source, external_key, status, customer_name, customer_phone, customer_email, pickup, dropoff, trip_date, trip_time, passengers, quotation_id, client_id, received_at)
-     SELECT 'email', $2, 'quotation_sent', q.customer_name, q.customer_phone, q.customer_email, q.pickup_location, q.drop_location, q.trip_date, to_char(q.trip_time,'HH24:MI'), q.passengers_count, q.id, q.client_id, $3::timestamptz
+    `INSERT INTO lead_inbox (reference, source, external_key, status, customer_name, customer_phone, customer_email, pickup, dropoff, trip_date, trip_time, passengers, quotation_id, client_id, received_at)
+     SELECT ${LEAD_REF_SQL}, 'email', $2, 'quotation_sent', q.customer_name, q.customer_phone, q.customer_email, q.pickup_location, q.drop_location, q.trip_date, to_char(q.trip_time,'HH24:MI'), q.passengers_count, q.id, q.client_id, $3::timestamptz
        FROM quotations q WHERE lower(q.customer_email) = $1 AND NOT COALESCE(q.is_test,false) AND q.status::text IN ('new','quoted','confirmed','assigned')
         AND q.trip_date >= (now() AT TIME ZONE 'Asia/Riyadh')::date ORDER BY q.trip_date LIMIT 1
      ON CONFLICT (external_key) DO NOTHING RETURNING id::text`, m.address, `gmail:${m.mid}`, m.date.toISOString());
@@ -103,9 +104,9 @@ async function save(m: { mid: string; address: string; name: string | null; subj
   const name = m.name && !m.name.includes("@") ? m.name : b?.customer_name ?? null;
   const missing = ([[name, "name"], [b?.customer_phone, "phone / WhatsApp"], [b?.pickup, "pickup"], [b?.dropoff, "drop-off"], [b?.trip_date, "date"], [b?.trip_time, "time"], [b?.passengers, "passengers"], [b?.vehicle, "vehicle"]] as [unknown, string][]).filter(([v]) => v == null).map(([, l]) => l);
   const rows = await prisma.$queryRawUnsafe<{ id: string }[]>(
-    `INSERT INTO lead_inbox (source, external_key, status, customer_name, customer_phone, customer_email, language, pickup, dropoff, trip_date, trip_time, trip_type,
+    `INSERT INTO lead_inbox (reference, source, external_key, status, customer_name, customer_phone, customer_email, language, pickup, dropoff, trip_date, trip_time, trip_type,
                              passengers, luggage, vehicle, budget_text, preferences, notes, raw_text, missing, received_at)
-     VALUES ('email',$1,'new',$2,$3,$4,$5,$6,$7,$8::date,$9,$10,$11::int,$12,$13,$14,$15,$16,$17,$18::text[],$19::timestamptz)
+     VALUES (${LEAD_REF_SQL},'email',$1,'new',$2,$3,$4,$5,$6,$7,$8::date,$9,$10,$11::int,$12,$13,$14,$15,$16,$17,$18::text[],$19::timestamptz)
      ON CONFLICT (external_key) DO NOTHING RETURNING id::text`,
     `gmail:${m.mid}`, name, b?.customer_phone ? normPhone(b.customer_phone) : null, m.address, b?.language ?? null, b?.pickup ?? null, b?.dropoff ?? null,
     b?.trip_date ?? null, b?.trip_time ?? null, b?.trip_type ?? null, b?.passengers ?? null, b?.luggage ?? null, b?.vehicle ?? null, b?.budget_text ?? null,

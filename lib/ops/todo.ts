@@ -1,6 +1,7 @@
 // What the owner should act on now. Feeds the CRM reminder popup and the daily "to-do" email to the owner.
 // Same rules as the dashboard's "needs attention" cards (lib/ops/dashboard.ts), so the numbers match.
 import { prisma } from "@/lib/prisma";
+import { ACTIVE_DAYS } from "@/lib/ops/active-window";
 import { sendEmailStrict } from "@/lib/notifications";
 
 export type TodoItem = { id: string; ref: string; name: string; trip_date: string; phone: string | null; extra: string | null };
@@ -22,8 +23,8 @@ export async function getTodo(): Promise<Todo> {
         WHERE NOT is_test AND status IN ('new','quoted') AND quote_stage IN ('sent','follow_up') AND trip_date >= $1::date
           AND COALESCE(followup_at, sent_at) < now() - interval '2 days' ORDER BY trip_date LIMIT 40`),
     q(`SELECT ${COLS}, NULL extra FROM quotations
-        WHERE NOT is_test AND status IN ('confirmed','assigned') AND trip_date < $1::date
-          AND NOT (trip_type='multi_day' AND return_date >= $1::date) ORDER BY trip_date DESC LIMIT 40`),
+        WHERE NOT is_test AND status IN ('confirmed','assigned') AND trip_date < $1::date AND COALESCE(return_date, trip_date) >= $1::date - ${ACTIVE_DAYS}
+          AND COALESCE(return_date, trip_date) < $1::date ORDER BY trip_date DESC LIMIT 40`),
     q(`SELECT ${COLS}, NULL extra FROM quotations
         WHERE NOT is_test AND status IN ('confirmed','assigned') AND partner_id IS NULL AND driver_name IS NULL AND assigned_driver_id IS NULL
           AND trip_date BETWEEN $1::date AND $1::date + 3 ORDER BY trip_date LIMIT 40`),

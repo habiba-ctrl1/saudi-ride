@@ -32,3 +32,10 @@ export function nextStep(l: HeatLead, today: string, now = Date.now()): { step: 
   if ((l.contact_count ?? 0) >= 3) return { step: "follow", text: "Last try, then close it" };
   return { step: "follow", text: close ? "Ride is close: ask yes or no now" : "Ask if they want to confirm" };
 }
+
+/** The single place on the Leads page where this lead is shown. */
+export type Lane = Heat | "follow" | "waiting" | "booked";
+export function laneOf(l: HeatLead, today: string, now = Date.now()): Lane {
+  const s = nextStep(l, today, now).step;
+  return s === "confirmed" ? "booked" : s === "price" ? heatOf(l) : s;
+}

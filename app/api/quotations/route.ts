@@ -4,7 +4,8 @@ import { authOptions } from "@/lib/auth";
 import { createQuotation, listQuotations, type QuotationFilters, type TripType } from "@/lib/supabase/quotations";
 import type { DriverVehicleType } from "@/lib/supabase/drivers";
 import { sendEmail, recordNotificationFailure } from "@/lib/notifications";
-import { adminQuotationEmail, clientQuotationEmail } from "@/lib/email/templates";
+import { clientQuotationEmail } from "@/lib/email/templates";
+import { leadAlertEmail } from "@/lib/email/lead-alert";
 import { captureLead } from "@/lib/ops/lead-capture";
 
 const adminEmail = process.env.ADMIN_EMAIL || "infotaxisaudiarabia@gmail.com";
@@ -71,7 +72,7 @@ export async function POST(request: Request) {
     }
 
     // Central Lead Inbox at submit time (never throws; idempotent on the quotation id).
-    await captureLead({
+    const captured = await captureLead({
       source: "website_request", externalKey: `quotation:${row.id}`, quotationId: row.id,
       name: customerName, phone: customerPhone, email: customerEmail || null, pickup, dropoff,
       tripDate, tripTime: body.travelTime ? String(body.travelTime) : null, tripType,
@@ -91,7 +92,10 @@ export async function POST(request: Request) {
       tripTime: body.travelTime ? String(body.travelTime) : null,
       passengers: Number.isFinite(passengers) && passengers >= 1 ? passengers : null,
     };
-    const adminMail = adminQuotationEmail(emailData);
+    const adminMail = leadAlertEmail({
+      leadId: captured.id, kind: "Quote form", ref: row.quote_reference, name: customerName, phone: customerPhone, email: customerEmail || null, pickup, dropoff, tripDate,
+      tripTime: emailData.tripTime, vehicle: vehicleType, passengers: emailData.passengers, extra: [["Trip type", tripType.replace(/_/g, " ")]], message: body.notes ? String(body.notes).slice(0, 500) : null,
+    });
     const sends = [
       sendEmail(adminEmail, adminMail.subject, adminMail.html, {
         failureContext: { channel: "quotation_admin_email", bookingRef: row.quote_reference },

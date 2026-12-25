@@ -16,6 +16,7 @@ export type ReceiptRow = {
   amount: number | null;
   currency: string;
   review_invited_at: string | null; // when a Trustpilot request was sent / recorded
+  receipt_sent_at: string | null; // same mark the Ride Desk and Today queue use
   issued_at: string | null;
   payment_method: string | null;
   email_status: "sent" | "failed" | null; // latest receipt email attempt
@@ -32,7 +33,7 @@ export async function getReceiptCenter(): Promise<{ ready: ReceiptRow[]; issued:
     (SELECT created_at::text FROM communication_log c WHERE c.quotation_id=q.id AND c.template='receipt' AND c.channel IN ('email','email_manual') AND c.status='sent' ORDER BY c.created_at DESC LIMIT 1) email_at,
     (SELECT created_at::text FROM communication_log c WHERE c.quotation_id=q.id AND c.template='receipt' AND c.channel='whatsapp' AND c.status='sent' ORDER BY c.created_at DESC LIMIT 1) wa_sent_at`;
   const base = `q.id::text quotation_id, q.quote_reference, q.customer_name, q.customer_phone, q.customer_email, q.pickup_location, q.drop_location,
-    q.trip_date::text, q.payment_method_used payment_method, COALESCE(q.currency,'SAR') currency, q.review_invited_at::text review_invited_at, ${comm}`;
+    q.trip_date::text, q.payment_method_used payment_method, COALESCE(q.currency,'SAR') currency, q.review_invited_at::text review_invited_at, q.receipt_sent_at::text receipt_sent_at, ${comm}`;
 
   const [issued, ready] = await Promise.all([
     prisma.$queryRawUnsafe<ReceiptRow[]>(

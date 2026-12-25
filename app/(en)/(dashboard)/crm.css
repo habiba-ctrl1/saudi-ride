@@ -26,6 +26,8 @@
 /* Softer grey for helper text so the main facts stand out. */
 .crm .text-slate-400 { color: #94a3b8; }
 .crm .text-xs { line-height: 1.5; }
+/* The site root is colour-scheme dark, which paints empty checkboxes black on our white cards. */
+.crm input[type="checkbox"] { color-scheme: light; }
 
 /* globals.css forces every .text-white to the dark foreground colour for the public site.
    Inside the CRM, white text on coloured buttons and banners must stay white. :not(#crm-x) lifts specificity. */

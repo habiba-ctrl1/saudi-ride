@@ -98,7 +98,7 @@ export async function sendDailyBrief(): Promise<{ sent: boolean; confirmed: stri
     (r) => (r.ref === "FOLLOW-UP" ? `${site}/admin/follow-ups` : `${site}/admin/quotations/${r.id}`),
     (r) => `Hello ${r.name ?? ""}, following up on your transfer ${r.pickup ?? ""} to ${r.dropoff ?? ""} on ${r.trip_date}${r.price != null ? ` (SAR ${r.price})` : ""}. Would you like us to confirm the booking?`, site);
   const unpricedHtml = section("Enquiry — no price on record", "#6B7280", "Trip in the next 2 days and no quotation exists. Check: did you give a price? If yes, create the quotation so it stops showing here.", unpriced,
-    (r) => `${site}/admin/leads/${r.id}`,
+    (r) => `${site}/admin/send/${r.id}`,
     (r) => `Hello ${r.name ?? ""}, regarding your transfer ${r.pickup ?? ""} to ${r.dropoff ?? ""} on ${r.trip_date}. Do you still need it?`, site);
 
   const plain = (r: Row) => `Hello ${r.name ?? ""},`;

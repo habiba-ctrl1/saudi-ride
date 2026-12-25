@@ -8,28 +8,29 @@ const STEPS: { title: string; where: string; href: string; lines: string[] }[] =
   {
     title: "1. Din ki shuruaat: Today", where: "Menu → Today", href: "/admin",
     lines: [
+      "Upar 4 number hain, neeche \"Do these now\" aur \"Next rides\". Money aur Full schedule dabane se khulte hain.",
       "\"Do these now\" list mein har kaam ek line mein hota hai, aur us ke saath wohi button jo us kaam ko khatam karta hai. Upar se neeche chalti jao.",
       "Laal kinare wale kaam urgent hain. Kaam ho jaye to line khud hat jati hai.",
       "\"Gmail connected\" button dabane se nayi customer emails usi waqt check hoti hain. Warna CRM khula ho to har 5 minute mein khud check hoti hain.",
     ],
   },
   {
-    title: "2. Price bhejna", where: "Leads → Hot", href: "/admin/upcoming?tab=hot",
+    title: "2. Price bhejna", where: "Leads", href: "/admin/upcoming",
     lines: [
-      "Hot: 3 din ke andar safar. Warm: 4 se 14 din. Cold: us ke baad, ya date hi nahi batayi. Aag wale button se khud bhi hot laga sakti ho.",
-      "Upar 7 din ki line hai (aaj, kal, parson). Kisi din par dabao to sirf us din ke log dikhte hain: kis ko price chahiye, kis ko follow up, aur kaunsi ride booked hai.",
-      "Har card par agla kaam likha hota hai. Price pehle de chuki ho to \"Price already given\" dabao. Baad mein karna ho to \"Remind tomorrow\".",
-      "\"Send price\" dabao, price likho, phir \"Send on WhatsApp Business\". Message tayyar khulta hai, send aap dabati ho.",
-      "Baat ho gayi magar price nahi diya? \"Contacted\" dabao. Agle din tak yaad nahi dilaya jayega.",
+      "Hot: 3 din ke andar safar aur price nahi gaya. Follow up: price ja chuka, ab poochna hai. Warm: 4 se 14 din. Cold: us ke baad ya date nahi. Har lead sirf ek jagah hoti hai.",
+      "7 din ki line mein kisi din par dabao: us din ke sab log dikhte hain. Laal \"No price yet\" matlab price nahi gaya, hara \"Price given\" matlab chala gaya.",
+      "\"Send price\" dabao, car chuno, price likho. Baaki message tayyar hota hai. Phir \"Send on WhatsApp Business\" aur chat mein send.",
+      "Ghalti se dab gaya? \"I did not send it\" dabao, lead wapas aa jati hai.",
+      "Price chat mein pehle de chuki ho to \"Price already given\". Baad mein karna ho to \"Remind tomorrow\".",
+      "Nayi lead ki email mein \"Send price on WhatsApp\" button seedha usi customer ki screen kholta hai.",
     ],
   },
   {
-    title: "3. Jo leads reh gayin", where: "Leads → Date passed", href: "/admin/upcoming?tab=missed",
+    title: "3. Jin ki date guzar gayi", where: "Old rides and leads → Leads", href: "/admin/old-rides/leads",
     lines: [
-      "Jin ki date guzar gayi aur price nahi gaya, woh yahan alag hoti hain.",
-      "\"Go one by one\" dabao: ek ek kar ke maafi ka message WhatsApp Business mein khulta hai (English ya Arabic).",
-      "Chat mein price de chuki thi to \"Price was given\" dabao. Purani leads ek saath select kar ke band bhi kar sakti ho.",
-      "Neeche woh log hain jinhein price gaya magar jawab nahi aaya: ek dafa poocho, phir band karo.",
+      "Purani leads yahan alag rehti hain, taake Leads page saaf rahe. Yahan kuch bhi urgent nahi.",
+      "\"Never got a price\": \"Go one by one\" dabao, maafi ka message WhatsApp Business mein khulta hai. Ya select kar ke band kar do.",
+      "\"Got a price, no answer\": ek dafa poocho, phir band karo.",
       "Ek waqt mein thode message bhejo. Bohat saare ek saath bhejne se WhatsApp number block kar sakta hai.",
     ],
   },
@@ -55,8 +56,13 @@ const STEPS: { title: string; where: string; href: string; lines: string[] }[] =
     ],
   },
   {
-    title: "7. Purani rides ka hisaab", where: "Ride Desk → Finish past rides", href: "/admin/desk",
-    lines: ["Driver chuno, driver cost likho, \"Save\" dabao. Profit wahin dikh jata hai."],
+    title: "7. Purani rides aur bachat", where: "Old rides and leads → Rides", href: "/admin/old-rides",
+    lines: [
+      "2 hafte se purani ride par CRM receipt ya review nahi mangta. Details marketing aur agli booking ke liye save rehti hain.",
+      "\"Did these happen?\": ride hui thi to \"Ride happened\" dabao, customer ne kitna diya aur driver ko kitna gaya likho, \"Mark completed\". Bachat wahin dikhti hai. Customer ko kuch nahi jata.",
+      "Ride nahi hui to \"Did not happen\" dabao.",
+      "\"Completed rides\": har mahine ki rides, kitna aaya aur kitni bachat. \"Driver cost missing\" dabao to sirf adhoora hisaab dikhta hai.",
+    ],
   },
   {
     title: "8. WhatsApp Business", where: "Har page par", href: "/admin",

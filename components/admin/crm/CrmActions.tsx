@@ -7,6 +7,7 @@ import { CheckCircle2, Copy, Download, ExternalLink, FileText, Loader2, Mail, Re
 import type { WorkQueue } from "@/lib/ops/queue-shared";
 import { buildPdfMessage, buildReviewMessage, guessLang } from "@/lib/ops/upcoming-message";
 import { openWaBusiness } from "@/lib/wa-business";
+import { stampKsa as stamp } from "@/lib/ops/stamp";
 import { WaBiz, WaBizIcon } from "@/components/admin/crm/WaBiz";
 import { Confetti } from "@/components/admin/crm/visuals";
 
@@ -26,12 +27,7 @@ export async function crmPost(url: string, body: unknown, method = "POST") {
 }
 export const errText = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong");
 
-/** Postgres "2026-12-25 10:00:00+00" -> "25 Dec, 13:00" (Riyadh). */
-export function stamp(s: string | null | undefined): string {
-  if (!s) return "";
-  const d = new Date(s.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00"));
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("en-GB", { timeZone: "Asia/Riyadh", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-}
+export { stampKsa as stamp } from "@/lib/ops/stamp";
 
 type Gmail = { ok: boolean; configured: boolean; added: number; replies: number; error?: string; at: string };
 type Ctx = {
@@ -177,6 +173,22 @@ function AddEmail({ id, onSaved, why }: { id: string; onSaved: (e: string) => vo
   );
 }
 
+const FLOW = ["Details", "PDF sent", "Confirmed", "Receipt", "Review"];
+/** Where this booking stands, shown on top of the PDF and receipt windows. `done` = finished steps. */
+function FlowSteps({ done }: { done: number }) {
+  return (
+    <ol className="mb-4 flex" aria-label="Steps of this booking">
+      {FLOW.map((t, i) => (
+        <li key={t} aria-current={i === done ? "step" : undefined} className="relative flex flex-1 flex-col items-center gap-1 text-center text-[11px] font-semibold">
+          {i > 0 && <span className={`absolute right-1/2 top-3.5 h-0.5 w-full transition-colors duration-500 ${i <= done ? "bg-emerald-500" : "bg-slate-200"}`} />}
+          <span className={`relative z-10 flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition-colors duration-500 ${i < done ? "bg-emerald-600 text-white" : i === done ? "bg-amber-300 text-amber-950 ring-4 ring-amber-100" : "bg-slate-200 text-slate-600"}`}>{i < done ? <CheckCircle2 className="h-4 w-4" /> : i + 1}</span>
+          <span className={i <= done ? "text-slate-900" : "text-slate-600"}>{t}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 // ── Quotation PDF: look at it, send it, see that it went ─────────────────────────────────────
 function PdfWindow({ doc, onClose, onChanged, celebrate }: { doc: CrmDoc; onClose: () => void; onChanged: () => void; celebrate: () => void }) {
   const [email, setEmail] = useState(doc.email ?? "");
@@ -228,6 +240,7 @@ function PdfWindow({ doc, onClose, onChanged, celebrate }: { doc: CrmDoc; onClos
 
   return (
     <CrmWindow wide title={`${doc.justCreated ? "PDF ready: " : "Quotation "}${doc.ref}`} icon={<FileText className="h-5 w-5" />} sub={`${doc.name}${doc.route ? ` · ${doc.route}` : ""}${doc.price != null ? ` · ${doc.currency} ${doc.price.toLocaleString("en-US")}` : ""}`} onClose={onClose}>
+      <FlowSteps done={doc.completed ? (doc.receipt_sent_at ? 4 : 3) : confirmed ? 3 : sent ? 2 : 1} />
       {now ? (
         <div className="mb-4 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4" role="status">
           <span className="crm-send flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><Send className="h-6 w-6" /></span>
@@ -263,7 +276,7 @@ function PdfWindow({ doc, onClose, onChanged, celebrate }: { doc: CrmDoc; onClos
       )}
       {sent && !doc.completed && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-sm text-slate-600">
-          {confirmed ? <span className="flex items-center gap-2 font-semibold text-emerald-700"><CheckCircle2 className="h-4 w-4" /> Booking confirmed</span> : <><span>Did the customer say yes?</span><button type="button" className={soft} disabled={busy !== null} onClick={confirmBooking}>{busy === "confirm" ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4 text-emerald-600" />} Booking confirmed</button></>}
+          {confirmed ? <span className="flex items-center gap-2 font-semibold text-emerald-700"><CheckCircle2 className="h-4 w-4" /> Booking confirmed. After the ride, Today asks you for the receipt.</span> : <><span>Did the customer say yes?</span><button type="button" className={soft} disabled={busy !== null} onClick={confirmBooking}>{busy === "confirm" ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4 text-emerald-600" />} Booking confirmed</button></>}
         </div>
       )}
     </CrmWindow>
@@ -313,6 +326,7 @@ function ReceiptWindow({ doc, onClose, onChanged, celebrate }: { doc: CrmDoc; on
 
   return (
     <CrmWindow title={sent ? "All done" : doc.receipt_sent_at ? "Receipt and review" : completed ? "Send the receipt" : "Ride finished?"} icon={<Receipt className="h-5 w-5" />} sub={`${doc.name} · ${doc.ref}${doc.route ? ` · ${doc.route}` : ""}`} onClose={onClose}>
+      <FlowSteps done={sent || doc.receipt_sent_at ? 4 : 3} />
       {sent ? (
         <div className="space-y-3" role="status">
           {[["Ride completed and payment saved", true], [`Receipt emailed to ${done.recipient}`, true], [done.invited ? "Trustpilot was told: it will email the customer an invitation" : "Trustpilot was not told this time (already invited, part payment, or not set up)", !!done.invited]].map(([t, ok], i) => (

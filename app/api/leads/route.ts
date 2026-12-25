@@ -82,7 +82,7 @@ export async function POST(request: Request) {
     }
 
     // Central Lead Inbox at submit time (never throws; same external_key as the page-load sync).
-    await captureLead({
+    const captured = await captureLead({
       source: base.quotedPrice != null ? "website_quote" : "website_form", externalKey: `leads:${lead.id}`,
       name: base.customerName, phone: base.customerPhone, email: base.customerEmail,
       pickup: base.origin, dropoff: base.destination, tripDate: base.tripDate, tripType: extras.tripType,
@@ -97,7 +97,7 @@ export async function POST(request: Request) {
     // notifyNewBooking(): attempt the alert, log (don't throw) on failure.
     let notified = false;
     try {
-      const r = await sendLeadNotification({ ...lead, ...extras });
+      const r = await sendLeadNotification({ ...lead, ...extras, leadId: captured.id });
       notified = !!r.email;
       // Email failure is already recorded with the real error by sendEmail() itself.
     } catch (err) {
